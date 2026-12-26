@@ -7,7 +7,7 @@
 <title>Compare: the book and a new hand</title>
 <!-- preview.balthazar.sh/compare (Dec 26 — Fred: "generate art as you want, can you do it in a /compare page…
      learn my art style and go ham"). One picture at a time, full screen (two books at once is too much for a phone).
-     "Yours" is the real book in a frame, made only while it is showing. "Mine" is gen/free/ painted into free-art/.
+     "Yours" is the real book in a frame, made only while it is showing. "Mine" is gen/free/ (attic/free-book/). The whole book in that hand is /newbook.
      Older versions of this page (live vs new, live vs first person) are in git. -->
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/fonts/garamond.css">
@@ -23,7 +23,9 @@
   #who { bottom: calc(18px + env(safe-area-inset-bottom)); }
   button { font: inherit; color: #f7ecd2; background: none; border: 0; border-radius: 999px; min-height: 44px; padding: 0 17px; cursor: pointer; }
   button[aria-pressed="true"] { background: #f4c95a; color: #1c1640; }
-  button:focus-visible { outline: 2px solid #fff2b8; outline-offset: 2px; }
+  .bar a { color: #ffe08a; text-decoration: none; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; }
+  @media (max-width: 420px) { #scenes button, #scenes a { padding: 0 10px; } }
+  button:focus-visible, .bar a:focus-visible { outline: 2px solid #fff2b8; outline-offset: 2px; }
   @media (hover: hover) { button:not([aria-pressed="true"]):hover { background: rgba(247, 236, 210, .16); } }
   @media (max-width: 420px) { button { padding: 0 14px; font-size: 16px; } }
 </style>
@@ -31,7 +33,7 @@
 <body>
 <div id="stage"><img id="still" alt="" hidden><canvas id="cv"></canvas></div>
 <nav class="bar" id="scenes" aria-label="Picture">
-  <button data-s="came">He came</button><button data-s="paid">He paid</button><button data-s="ran">He ran</button>
+  <button data-s="came">He came</button><button data-s="paid">He paid</button><button data-s="ran">He ran</button><a href="/newbook">Whole book</a>
 </nav>
 <div class="bar" id="who" role="group" aria-label="Whose painting">
   <button data-w="yours">Yours</button><button data-w="mine">Mine</button><button id="again">Paint it again</button>
@@ -39,10 +41,11 @@
 <script>
 (function () {
   var S = {
-    came: { page: 9, alt: 'A deep dark gorge. A gold path zigzags down the cliff from a bright slit of sky. At the bottom the Light, a person made only of light, kneels in the flowers and holds out both hands to a small child in blue.' },
-    paid: { page: 12, alt: 'The whole night sky spirals down onto the Light on the cross. A small child in blue kneels at His feet in a patch of flowers. Far away one little house is lit.' },
-    ran: { page: 15, alt: 'The Light, a person made only of light, runs down the road with His arms open, from a house with its door left open. A small child in blue stands before Him.' }
+    came: { page: 9, n: '10', alt: 'A deep dark gorge. A gold path zigzags down the cliff from a bright slit of sky. At the bottom the Light, a person made only of light, kneels in the flowers and holds out both hands to a small child in blue.' },
+    paid: { page: 12, n: '13', alt: 'The whole night sky spirals down onto the Light on the cross. A small child in blue kneels at His feet in a patch of flowers. Far away one little house is lit.' },
+    ran: { page: 15, n: '16', alt: 'The Light, a person made only of light, runs down the road from the Father\'s house with both hands out. A small child in blue reaches back to Him.' }
   };
+  var V = '6dd8094d';
   var $ = function (q) { return document.querySelector(q); }, stage = $('#stage'), cv = $('#cv'), still = $('#still');
   var scene = 'ran', who = 'mine', frame = null, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { var h = location.hash.slice(1).split('-'); if (S[h[0]]) scene = h[0]; if (h[1] === 'yours') who = 'yours'; } catch (e) {}
@@ -79,11 +82,11 @@
   var shape = function () { return innerWidth < innerHeight ? 'portrait' : 'land'; };
   var run = 0;
   function mine() {
-    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=ee71b5c7';
+    var id = ++run, base = '/free-book/' + S[scene].n + '-' + shape() + '.webp?v=' + V;
     cancelAnimationFrame(raf); still.alt = S[scene].alt; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', S[scene].alt);
     if (!gl || gl.isContextLost()) { cv.hidden = true; still.hidden = false; still.src = base; return; }
     cv.hidden = false; still.hidden = true;
-    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=ee71b5c7')]).then(function (r) {
+    Promise.all([load(base), load(base.replace('.webp', '-map.webp'))]).then(function (r) {
       if (id !== run || who !== 'mine') return;
       if (tex.p) { gl.deleteTexture(tex.p); gl.deleteTexture(tex.m); }
       tex.p = upload(0, r[0]); tex.m = upload(1, r[1]); cur = { a: r[0].width / r[0].height, w: r[0].width, h: r[0].height }; start = performance.now(); draw(start);

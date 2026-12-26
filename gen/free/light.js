@@ -23,7 +23,39 @@ const POSE={
   {root:[78,40,64],c:[[74,42,42,230,34,32],[230,34,32,392,-8,23],...fan(400,-10,-.16,.92,-1)]},
   {root:[-78,40,64],c:[[-74,42,42,-230,34,32],[-230,34,32,-392,-8,23],...fan(-400,-10,Math.PI+.16,.92,1)]},
   {hip:[0,345,88],c:[[-14,-10,34,-4,30,46],[-78,44,42,78,44,42],[0,92,80,2,214,58],[2,214,58,0,316,68]]}],wounds:[[-408,-10,9],[408,-10,9],[-9,706,9],[52,176,11]]}};
-for(const p of Object.values(POSE))p.g.push({head:1,c:[[p.head[0],p.head[1]-p.head[2]*.10,p.head[2],p.head[0]+p.head[2]*.03,p.head[1]+p.head[2]*.20,p.head[2]*.86]]});
+// ── the whole book needs Him doing many things: name the joints, and He is built the same way every time (Dec 26)
+function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];
+ for(const l of o.legs||[])g.push({root:[l[0],l[1],95],c:[[l[0],l[1],62,l[2],l[3],50],[l[2],l[3],50,l[4],l[5],32],[l[4],l[5],31,l[6],l[7],23]]});
+ for(const a of o.arms||[])(a.back?B:F).push({over:a.over,root:[a.p[0],a.p[1],78],c:[[a.p[0],a.p[1],44,a.p[2],a.p[3],36],[a.p[2],a.p[3],36,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.08,a.f||1)]});
+ const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
+ const T={hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-(o.sw||76),ch[1]-14,45,ch[0]+(o.sw||76),ch[1]-14,45],[ch[0],ch[1]+22,86,wx,wy,68],[wx,wy,68,hip[0],hip[1],75]]};
+ return{a:o.a,h:o.h||940,head:[head[0],head[1],94],g:[...B,...g,T,...F],wounds:o.wounds};}
+const L1=[415,600,404,780,400,942,382,968],L2=[485,600,496,780,500,942,518,968],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,985]};
+const mir=p=>p.map((v,i)=>i%2?v:900-v),HP=Math.PI/2;
+Object.assign(POSE,{
+ // running, leaning into it, both hands already out for the child (Luke 15:20). Faces left.
+ ran:man({head:[352,150],ch:[418,330],hip:[540,585],a:[330,930],h:900,sw:60,arms:[{back:1,p:[392,318,270,250,150,196],a:Math.PI+.42,f:1},{p:[470,335,372,440,226,424],a:Math.PI+.12,f:1}],legs:[[575,585,690,716,842,690,884,756],[510,596,372,690,366,868,300,900]]}),
+ walk:man({...S0,head:[440,128],arms:[{back:1,p:[384,322,322,460,292,590],a:HP+.3,f:-1},{p:[520,322,588,452,574,588],a:HP+.1,f:1}],legs:[[480,600,548,770,612,922,588,966],[425,600,404,780,344,940,300,960]]}),
+ open:man({...S0,arms:[{p:[376,322,276,436,160,470],a:Math.PI-.22,f:-1},{p:mir([376,322,276,436,160,470]),a:.22,f:1}]}),
+ wide:man({...S0,arms:[{p:[376,312,250,310,112,250],a:Math.PI+.42,f:1},{p:mir([376,312,250,310,112,250]),a:-.42,f:-1}],wounds:[[96,242,9],[804,242,9],[392,962,8],[508,962,8]]}),
+ up:man({...S0,arms:[{p:[380,310,268,236,190,96],a:-HP-.36,f:1},{p:mir([380,310,268,236,190,96]),a:-HP+.36,f:-1}]}),
+ reach:man({...S0,head:[462,128],arms:[{back:1,p:[384,322,330,462,318,598],a:HP+.1,f:-1},{p:[520,318,664,350,806,308],a:-.22,f:-1}]}),
+ hold:man({...S0,head:[458,130],arms:[{back:1,p:[384,322,322,456,330,590],a:HP,f:-1},{p:[516,314,628,216,676,76],a:-HP+.2,f:-1}]}),
+ // seen from behind, walking, His hand let down to the child's height
+ lead:man({...S0,arms:[{p:[380,322,292,440,226,566],a:HP+.42,f:-1},{p:[520,322,578,456,570,592],a:HP,f:1}],legs:[[415,600,402,780,404,952,392,974],[485,600,512,764,520,900,530,934]]}),
+ // the child on His arm (Luke 15:5). Faces right; the near arm goes round him.
+ carry:man({...S0,head:[404,134],ch:[420,322],hip:[436,590],arms:[{back:1,p:[470,330,580,420,690,400],a:-.3,f:-1},{over:1,p:[400,338,500,498,668,486],a:-.22,f:-1}],legs:[[415,600,372,770,300,916,322,958],[470,600,520,768,556,938,600,962]]}),
+ // one arm keeps the door, the other says come in (Rev 3:8, 22:17)
+ door:man({...S0,arms:[{p:[380,316,250,290,120,262],a:Math.PI+.05,f:1},{p:[520,322,628,430,744,498],a:.42,f:1}]}),
+ // kneeling close, an arm round him
+ near:{...POSE.came,h:760},
+ // only His arm, reaching down out of heaven (John 1:3)
+ arm:{a:[0,0],h:900,g:[{c:[[-900,-760,150,-420,-330,112],[-420,-330,112,-90,-60,66],...fan(-70,-44,.62,2.3,-1)]}]},
+ hands:{a:[0,0],h:900,g:[{c:[[-560,-760,92,-420,-420,78],[-420,-420,76,-262,-190,50],...fan(-250,-172,.95,1.75,1)]},{c:[[560,-760,92,420,-420,78],[420,-420,76,262,-190,50],...fan(250,-172,Math.PI-.95,1.75,-1)]}]}
+});
+POSE.came.h=860;POSE.paid.h=820;
+for(const p of Object.values(POSE))if(p.head&&!p.g.some(g=>g.head))p.g.push({head:1,c:[[p.head[0],p.head[1]-p.head[2]*.10,p.head[2],p.head[0]+p.head[2]*.03,p.head[1]+p.head[2]*.20,p.head[2]*.86]]});
+for(const p of Object.values(POSE))p.g.sort((a,b)=>(a.over?1:0)-(b.over?1:0));
 const seg=(b,x,y)=>{const dx=b[3]-b[0],dy=b[4]-b[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-b[0])*dx+(y-b[1])*dy)/L)),r=b[2]+(b[5]-b[2])*t;return[Math.hypot(x-b[0]-dx*t,y-b[1]-dy*t)-r,r,dx/Math.sqrt(L),dy/Math.sqrt(L)];};
 // distance to a group (soft joints), with the way the paint should run and how thick the limb is there
 function limb(g,x,y){let d=1e3,r=30,ux=0,uy=0,W=0,k=16;for(const b of g.c){const[q,rr,a,c]=seg(b,x,y),h=Math.max(0,Math.min(1,.5+.5*(d-q)/k));d=d+(q-d)*h-k*h*(1-h);const w=Math.exp(-Math.max(-60,q)/9);let sg=(ux*a+uy*c)<0?-1:1;ux+=a*w*sg;uy+=c*w*sg;W+=w;r=r+(rr-r)*h;}const n=Math.hypot(ux,uy)||1;return[d,r,ux/n,uy/n];}

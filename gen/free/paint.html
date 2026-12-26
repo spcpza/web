@@ -30,4 +30,4 @@ window.figures=async function(o){const W=o.w,H=o.h,P=prog(VQ,o.src.replace(/(#ve
   gl.finish();gl.disable(gl.SCISSOR_TEST);G.fa=A;G.fb=B;G.fw=W;G.fh=H;return k+' figure tiles';};
 const toURL=(px,W,H,type,q)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);d.data.set(px);g.putImageData(d,0,0);return c.toDataURL(type||'image/png',q);};
 window.under=function(){const {W,H,c}=G,d=new Uint8ClampedArray(W*H*4);for(let i=0;i<W*H*4;i+=4){d[i]=c[i]*255;d[i+1]=c[i+1]*255;d[i+2]=c[i+2]*255;d[i+3]=255;}window.__url=toURL(d,W,H,'image/jpeg',.93);return window.__url.length;};
-</script><script src="light.js"></script><script src="painter.js"></script><script>window.ready=true;</script>
+</script><script src="light.js"></script><script src="fx.js"></script><script src="painter.js"></script><script>window.ready=true;</script>

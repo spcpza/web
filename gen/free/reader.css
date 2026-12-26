@@ -1,0 +1,6 @@
+    /* ── the new hand (gen/free/): one painting per page, one shared canvas that lets it lean and breathe ── */
+    .page img.art { filter: none; object-position: 50% 50%; transform: scale(1.087); }
+    .page img.art:not([src]) { visibility: hidden; }
+    .page canvas.free { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+    .page canvas.free.on { opacity: 1; }
+    .cover .scrim { opacity: .75; }

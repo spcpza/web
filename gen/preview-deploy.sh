@@ -12,11 +12,14 @@ node gen/minify.mjs --check | tail -1
 SNAP="${PREVIEW_SNAP:-/tmp/balthazar-preview-snap}"
 mkdir -p "$SNAP"
 rsync -a --delete --exclude .git --exclude attic --exclude node_modules --exclude .wrangler ./ "$SNAP/"
+# the new-hand book (/newbook): its pictures live in attic/ (not in git, never on the live site) and are added here only
+[ -f newbook.html ] && rsync -a --delete attic/free-book/ "$SNAP/free-book/"
 python3 - "$SNAP" <<'E'
 import sys, os
 from PIL import Image
 bad = []
-for d in ('plates-vg', 'cast'):
+for d in ('plates-vg', 'cast', 'free-book'):
+    if not os.path.isdir(os.path.join(sys.argv[1], d)): continue
     for f in os.listdir(os.path.join(sys.argv[1], d)):
         if f.lower().endswith(('.jpg', '.webp', '.png', '.avif')):
             try: Image.open(os.path.join(sys.argv[1], d, f)).load()
