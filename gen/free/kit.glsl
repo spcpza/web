@@ -22,17 +22,19 @@ vec2 mapT(vec3 p){ vec2 r=vec2(1e3,0.); for(int i=0;i<NT;i++){ vec2 q=tree(p,TR[
 float rock(vec3 p,vec3 at,vec3 s){ p-=at; return (ell(p,s)-.16*s.y*(n3(p*2.6/s.y+at.x)-.5)-.05*s.y*(n3(p*7./s.y)-.5))*.7; }
 vec2 mapO(vec3 p){ vec2 r=vec2((p.y-ground(p.xz))*GK,1.); if(NTREE>0){vec2 t=mapT(p); if(t.x<r.x) r=t;} vec2 q=objs(p); if(q.x<r.x) r=q; return r; }
 vec2 map(vec3 p){ return mapO(p); }
-vec3 nrm(vec3 p,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*map(p+k.xyy*e).x+k.yyx*map(p+k.yyx*e).x+k.yxy*map(p+k.yxy*e).x+k.xxx*map(p+k.xxx*e).x);}
+// one piece of the scene by itself; OGB: what is built nearer than this belongs to the ground (a bridge, a rock, a room)
+vec2 mapS(vec3 p){ if(SEL.x==0) return mapO(p); if(SEL.x==3) return tree(p,TR[SEL.y],float(SEL.y)); vec2 q=objs(p); if(SEL.x==4) return vec2(max(max(q.x,OGB-p.z),(ground(p.xz)-.30-p.y)*.7),q.y); vec2 r=vec2((p.y-ground(p.xz))*GK,1.); q.x=max(q.x,p.z-OGB); return q.x<r.x?q:r; }
+vec3 nrm(vec3 p,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*mapS(p+k.xyy*e).x+k.yyx*mapS(p+k.yyx*e).x+k.yxy*mapS(p+k.yxy*e).x+k.xxx*mapS(p+k.xxx*e).x);}
 float shadow(vec3 o,vec3 d,float mx,float k){float t=.06,s=1.;for(int i=0;i<60;i++){float h=mapO(o+d*t).x;s=min(s,k*h/t);if(s<.01||t>mx)break;t+=clamp(h,.04,1.6);}return clamp(s,0.,1.);}
 float ao(vec3 p,vec3 n){float s=0.,w=1.;for(int i=1;i<5;i++){float h=.07*float(i*i);s+=w*max(0.,h-map(p+n*h).x);w*=.55;}return clamp(1.-1.5*s,0.,1.);}
-vec2 proj(vec3 p){vec3 q=p-CAM.xyz;return vec2(q.x/q.z*CAM.w*RES.y/RES.x+.5-LENS.y,LENS.x-q.y/q.z*CAM.w);}
+vec2 proj(vec3 p){vec3 q=p-CAM.xyz;return vec2(q.x/q.z*CAM.w*(1./ASP)+.5-LENS.y,LENS.x-q.y/q.z*CAM.w);}
 vec3 pal(float v){v=clamp(v,0.,1.)*5.;vec3 c=mix(SP[0],SP[1],smoothstep(0.,1.,v));c=mix(c,SP[2],smoothstep(1.,2.,v));c=mix(c,SP[3],smoothstep(2.,3.,v));c=mix(c,SP[4],smoothstep(3.,4.,v));return mix(c,SP[5],smoothstep(4.,5.,v));}
 vec3 ram(float v,vec3 r[5]){v=clamp(v,0.,1.)*4.;vec3 c=mix(r[0],r[1],smoothstep(0.,1.,v));c=mix(c,r[2],smoothstep(1.,2.,v));c=mix(c,r[3],smoothstep(2.,3.,v));return mix(c,r[4],smoothstep(3.,4.,v));}
 float vort(vec2 p,vec2 c,float r,float s){vec2 d=p-c;return s*exp(-dot(d,d)/(r*r));}
 float psi(vec2 p,vec2 g){ float s=p.y+.10*sin(p.x*3.1+p.y*2.+SEED)+.05*sin(p.x*6.7-1.+SEED);
  if(PORT>.5) s+=VS*(vort(p,g+vec2(-.20,-.20),.115,.26)+vort(p,g+vec2(.17,-.235),.105,-.25)+vort(p,g+vec2(.18,.12),.09,.2)); else s+=VS*(vort(p,g+vec2(-.40,-.30),.20,.42)+vort(p,g+vec2(.36,-.40),.22,-.46)+vort(p,g+vec2(-.98,-.16),.24,-.42)+vort(p,g+vec2(1.0,-.2),.22,.42)+vort(p,g+vec2(.62,.10),.14,.26));
  float r=length((p-g)*vec2(1.,1.1)),i=PORT>.5?.09:.15; return mix(r*1.3,s,smoothstep(i,i*2.7,r));}
-void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=RES.x/RES.y; vec2 p=vec2(uv.x*A,uv.y),g=GP*vec2(A,1.),d=(p-g)*vec2(.95,1.05); float r=length(d),a=atan(d.y,d.x),v,band,n; vec2 in_=-d/max(r,1e-4),tn=vec2(-d.y,d.x)/max(r,1e-4);
+void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=ASP; vec2 p=vec2(uv.x*A,uv.y),g=GP*vec2(A,1.),d=(p-g)*vec2(.95,1.05); float r=length(d),a=atan(d.y,d.x),v,band,n; vec2 in_=-d/max(r,1e-4),tn=vec2(-d.y,d.x)/max(r,1e-4);
 #if SKY==0
  vec2 e=vec2(.002,0); float s0=psi(p,g); vec2 gr=vec2(psi(p+e,g)-psi(p-e,g),psi(p+e.yx,g)-psi(p-e.yx,g)); fl=normalize(vec2(-gr.y,gr.x)+1e-6); n=fbm(vec2(s0*13.,dot(p,vec2(.8,.3))*1.6)); band=.5+.5*sin(s0*(PORT>.5?40.:17.)+n*8.+2.*fbm(p*3.)); v=1.-smoothstep(.01,GR,r+.10*(n-.5)+.05*(band-.5));
 #elif SKY==1
@@ -49,17 +51,17 @@ void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=RES.x/RES.y; vec2 p=vec2(uv.
 }
 float ridge(float x,float k){return .030+.028*sin(x*2.1+k*2.+SEED)+.018*sin(x*5.3+k)+.010*n2(vec2(x*14.,k));}
 void main(){
- vec2 px=gl_FragCoord.xy+OFF,uv=vec2(px.x/RES.x,1.-px.y/RES.y); vec3 rd=normalize(vec3((uv.x-.5+LENS.y)*RES.x/RES.y/CAM.w,(LENS.x-uv.y)/CAM.w,1.)),ro=CAM.xyz;
- float t=.5;vec2 h=vec2(0);bool hit=false; if(LAND) for(int i=0;i<280;i++){h=map(ro+rd*t);if(h.x<.0006*t){hit=true;break;}t+=h.x;if(t>95.)break;}
- if(!hit){ vec3 c;vec2 f;sky(uv,c,f); float A=RES.x/RES.y,y=LENS.x-uv.y,x=uv.x*A,m=0.,r2=ridge(x+.4,3.)+.035,r1=ridge(x,1.)+.008; if(RIDGE){ if(y<r2){c=mix(RC[0],RC[1],smoothstep(r2-.05,r2,y));f=normalize(vec2(1.,-.25*cos(x*5.)));m=2.;} if(y<r1){c=mix(RC[2],RC[3],smoothstep(r1-.04,r1,y));f=normalize(vec2(1.,-.3*cos(x*7.)));m=2.;} } o0=vec4(c,m);o1=vec4(f,1000.,.5);return; }
- vec3 p=ro+rd*t; h=map(p); vec4 hq=HQ; float mt=h.y; vec3 n=nrm(p,.0012*t+.0004);
+ vec2 px=gl_FragCoord.xy+OFF,uv=vec2((px.x/RES.x-.5)*OV+.5,1.-px.y/RES.y); vec3 rd=normalize(vec3((uv.x-.5+LENS.y)*ASP/CAM.w,(LENS.x-uv.y)/CAM.w,1.)),ro=CAM.xyz;
+ float t=.5;vec2 h=vec2(0);bool hit=false; if(LAND&&SEL.x!=1) for(int i=0;i<280;i++){h=mapS(ro+rd*t);if(h.x<.0006*t){hit=true;break;}t+=h.x;if(t>95.)break;}
+ if(!hit){ vec3 c;vec2 f;sky(uv,c,f); float A=ASP,y=LENS.x-uv.y,x=uv.x*A,m=0.,r2=ridge(x+.4,3.)+.035,r1=ridge(x,1.)+.008; if(RIDGE){ if(y<r2){c=mix(RC[0],RC[1],smoothstep(r2-.05,r2,y));f=normalize(vec2(1.,-.25*cos(x*5.)));m=2.;} if(y<r1){c=mix(RC[2],RC[3],smoothstep(r1-.04,r1,y));f=normalize(vec2(1.,-.3*cos(x*7.)));m=2.;} } o0=vec4(c,m);o1=vec4(f,1000.,.5);if(SEL.x>1)o0.a=-1.;return; }
+ vec3 p=ro+rd*t; h=mapS(p); vec4 hq=HQ; float mt=h.y; vec3 n=nrm(p,.0012*t+.0004);
  vec3 L=LP-p; float dl=length(L); L/=dl; vec3 S=normalize(SD); float sh=LK>0.?shadow(p+n*.02,L,dl-LCLR,9.):0.,at=1./(1.+LF*dl*dl),sd=SK>0.?shadow(p+n*.03,S,40.,10.):0.,A0=ao(p,n),wrap=mt>=40.&&mt<45.&&mt!=42.?.35:.12;
  float key=LK*max((dot(n,L)+wrap)/(1.+wrap),0.)*sh*at,back=SK*max((dot(n,S)+wrap)/(1.+wrap),0.)*sd,rim=pow(1.-max(dot(n,-rd),0.),2.5)*max(dot(n,S)+.5,0.)*SK;
  float v=AMB*A0+AMB*.8*max(n.y,0.)*A0+key+back+.30*rim*(.3+sd); v=.86*(1.-exp(-1.22*v)); key*=.6; vec3 c,tg=vec3(0,1,0),dn=normalize(vec3(0,-1,0)+n*n.y); float nn=n3(p*2.3);
  float hz=smoothstep(12.,55.,t);
  if(mt==1.){ float w=water(p.xz),r=road(p.xz); r=smoothstep(.35,.65,r+.30*(n2(p.xz*5.)-.5)); vec3 gr=ram(v*1.02+.08*(nn-.5),GRS); float field=n2(p.xz*vec2(.16,.10)+3.+SEED); gr=mix(gr,ram(v*1.02+.05,GR2),smoothstep(.52,.66,field)*FIELD); 
    vec3 e=ram(v*1.08+.08+.10*(nn-.5),ERT); c=mix(gr,e,r); mt=r>.5?3.:1.; float zz=.4; tg=r>.5&&!BARE?normalize(vec3(.35*(nn-.5),ground(p.xz+vec2(0,zz))-ground(p.xz),zz)):normalize(cross(n,vec3(.25*sin(p.x*.4),0,1.)));
-   if(w>.5){ mt=4.; vec3 rf=reflect(rd,normalize(vec3(.10*(n2(p.xz*vec2(3.,9.))-.5),1.,.10*(n2(p.xz*vec2(2.,7.)+4.)-.5)))); vec2 ru=vec2((rf.x/max(rf.z,.05)*CAM.w*RES.y/RES.x+.5-LENS.y),LENS.x-abs(rf.y)/max(rf.z,.05)*CAM.w); vec3 sc;vec2 sf; sky(clamp(ru,vec2(-.5,0.),vec2(1.5,1.)),sc,sf); float rp=n2(p.xz*vec2(1.6,7.)+SEED); c=mix(ram(.12+v*.72+.30*(rp-.5),WTR),sc,.26+.22*rp); c=mix(c,vec3(1.,.97,.86),.7*smoothstep(.80,.92,rp)*clamp(v*1.4,0.,1.)); tg=vec3(1.,0.,.12*(rp-.5)); }
+   if(w>.5){ mt=4.; vec3 rf=reflect(rd,normalize(vec3(.10*(n2(p.xz*vec2(3.,9.))-.5),1.,.10*(n2(p.xz*vec2(2.,7.)+4.)-.5)))); vec2 ru=vec2((rf.x/max(rf.z,.05)*CAM.w*(1./ASP)+.5-LENS.y),LENS.x-abs(rf.y)/max(rf.z,.05)*CAM.w); vec3 sc;vec2 sf; sky(clamp(ru,vec2(-.5,0.),vec2(1.5,1.)),sc,sf); float rp=n2(p.xz*vec2(1.6,7.)+SEED); c=mix(ram(.12+v*.72+.30*(rp-.5),WTR),sc,.26+.22*rp); c=mix(c,vec3(1.,.97,.86),.7*smoothstep(.80,.92,rp)*clamp(v*1.4,0.,1.)); tg=vec3(1.,0.,.12*(rp-.5)); }
    c=mix(c,HZC,hz*HZ); }
  else if(mt==30.){ float w=HB+.34*max(-n.z,0.)+.25*max(n.y,0.)+.26*A0-.20-.30*max(n.x,0.)+.5*key; vec3 q=hq.xyz; w+=.16*smoothstep(7.,0.,length(q-vec3(0,1.,-3.))); float win=0.; vec2 k=vec2(abs(q.x),q.y);
    if(hq.w>0.){ win=max(win,step(length(vec2(k.x,(k.y-6.4)*.8)),.52)); win=max(win,step(abs(k.x-4.7),.26)*step(abs(k.y-3.6),.55)); win=max(win,step(abs(k.x-2.75),.24)*step(abs(k.y-2.2),.5)); win=max(win,step(abs(k.x-7.3),.2)*step(abs(k.y-1.6),.4)); } else { win=max(win,step(abs(k.x-.8),.26)*step(abs(k.y-1.35),.34)); win=max(win,step(k.x,.32)*step(k.y,1.3)); }
@@ -78,5 +80,5 @@ void main(){
  else if(mt==60.){ c=ram(v+.10*(nn-.5),WAL); tg=abs(n.y)>.6?vec3(1,0,0):vec3(0,1,0); }
  else { c=ram(v*1.05+.12*(nn-.5),CLO); tg=normalize(vec3(1.,.1,.3)); }
  if(mt>=40.&&mt<52.) c=mix(c,HZC,.42*hz*HZ*1.4);
- vec2 a=proj(p),b=proj(p+tg*.02*t),f=(b-a)*vec2(RES.x/RES.y,1.); f=length(f)>1e-6?normalize(f):vec2(0,1); o0=vec4(c,mt);o1=vec4(f,t,v);
+ vec2 a=proj(p),b=proj(p+tg*.02*t),f=(b-a)*vec2(ASP,1.); f=length(f)>1e-6?normalize(f):vec2(0,1); o0=vec4(c,mt);o1=vec4(f,t,v);
 }

@@ -52,7 +52,7 @@ def main():
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
     with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs))
-    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + '-depth.webp', 'rb').read() for f in fs)).hexdigest()[:8]
+    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-bg.webp', '-ob.webp', '.json'))).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
     s = sub(r'<script type="application/ld\+json">.*?</script>\s*', '', s)

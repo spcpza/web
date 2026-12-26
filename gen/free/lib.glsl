@@ -2,7 +2,9 @@
 precision highp float; precision highp int;
 layout(location=0) out vec4 o0; // rgb colour, a = material
 layout(location=1) out vec4 o1; // flow.xy (screen, y down), depth, light value
-uniform vec2 RES, OFF; uniform vec4 CAM; uniform vec4 LENS; // CAM xyz pos, w focal(heights) ; LENS x=horizon(0..1 from top) y=yaw shift
+uniform vec2 RES, OFF; uniform float OV; uniform ivec2 SEL; // OV: painted this much wider than the page, for the tilt. SEL: 0 all · 1 sky · 2 ground · 3 tree y · 4 what is built
+#define ASP (RES.x/RES.y/OV)
+ uniform vec4 CAM; uniform vec4 LENS; // CAM xyz pos, w focal(heights) ; LENS x=horizon(0..1 from top) y=yaw shift
 #define PI 3.14159265
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}

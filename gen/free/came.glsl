@@ -27,15 +27,16 @@ vec2 him(vec3 p0){ float bd=length(p0-HP-vec3(0,.7,.1)); if(bd>1.9) return vec2(
  float my=clamp((.60-p.y)/.58,0.,1.); float c=length((p.xz-vec2(0.,.05+.05*my))*vec2(1.,1.))-mix(.165,.43,pow(my,1.05))-.016*sin(a*7.+2.)*my; c=smax(abs(c)-.022,p.y-.60,.03); c=smax(c,-(p.z+.03+.17*my),.03); c=smax(c,.015-p.y,.02); c=smin(c,rc(p,vec3(-.115,.565,.01),vec3(.115,.565,.01),.070,.070),.05); if(c*.75<r.x) r=vec2(c*.75,21.);
  if(hn<r.x) r=vec2(hn,22.); vec2 h=headD(headOf(p),0.,0.); h.x*=.200; if(h.x<r.x) r=h; r.x*=HS; return r;}
 vec2 mapO(vec3 p){ vec2 r=vec2((p.y-floorY(p.xz))*.8,1.),q; {vec3 k=p-KP; k.xz=rot(-.72)*k.xz; if(SEEN>.5){q=kidKneel(k/KS,1.); q.x*=KS;} else q=vec2(1e3,10.);} if(q.x<r.x) r=q; q=rock(p); if(q.x<r.x) r=q; return r;}
+vec2 mapS(vec3 p){ return mapO(p); }
 //#common
 //#face
-void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=RES.x/RES.y; vec2 p=vec2(uv.x*A,uv.y),g=proj(W0+vec3(.1,1.2,0));g.x*=A; vec2 d=p-g; float r=length(d); vec2 tn=vec2(-d.y,d.x)/max(r,1e-4);
+void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=ASP; vec2 p=vec2(uv.x*A,uv.y),g=proj(W0+vec3(.1,1.2,0));g.x*=A; vec2 d=p-g; float r=length(d); vec2 tn=vec2(-d.y,d.x)/max(r,1e-4);
  float a=atan(d.y,d.x),n=fbm(p*7.),band=.5+.5*sin(r*95.+a*2.+n*5.); fl=normalize(tn+.35*d/max(r,1e-4)*sin(a*3.+n*4.)+1e-5); float v=1.-smoothstep(.0,PORT>.5?.20:.34,r+.03*(n-.5));
  col=mix(hx(0x141a5e),hx(0x2a4cc0),smoothstep(.0,.35,v)); col=mix(col,hx(0x4fa8e0),smoothstep(.30,.55,v)); col=mix(col,hx(0xffc870),smoothstep(.55,.75,v)); col=mix(col,hx(0xfff6cc),smoothstep(.76,.95,v)); col=mix(col,hx(0x6f86e8),.4*band*smoothstep(.6,.1,v)); 
  for(int i=0;i<14;i++){float f=float(i);vec2 c=g+vec2((h11(f*3.1+.7)-.5)*(PORT>.5?.5:1.4),(h11(f*5.3+2.)-.55)*.26);float R=.006+.009*h11(f+9.);float q=length(p-c);if(length(c-g)>.08)col=mix(col,mix(hx(0x9fd8ff),hx(0xfffbe0),smoothstep(R,R*.4,q)),smoothstep(R*2.2,R*.5,q));}}
 void main(){
- vec2 px=gl_FragCoord.xy+OFF,uv=vec2(px.x/RES.x,1.-px.y/RES.y); vec3 rd=normalize(vec3((uv.x-.5+LENS.y)*RES.x/RES.y/CAM.w,(LENS.x-uv.y)/CAM.w,1.)),ro=CAM.xyz;
- vec3 m=march(ro,rd,60.); if(m.z<.5){vec3 c;vec2 f;sky(uv,c,f);o0=vec4(c,0.);o1=vec4(f,1000.,.5);return;}
+ vec2 px=gl_FragCoord.xy+OFF,uv=vec2((px.x/RES.x-.5)*OV+.5,1.-px.y/RES.y); vec3 rd=normalize(vec3((uv.x-.5+LENS.y)*ASP/CAM.w,(LENS.x-uv.y)/CAM.w,1.)),ro=CAM.xyz;
+ vec3 m=SEL.x==1?vec3(0):march(ro,rd,60.); if(m.z<.5){vec3 c;vec2 f;sky(uv,c,f);o0=vec4(c,SEL.x>1?-1.:0.);o1=vec4(f,1000.,.5);return;}
  float t=m.x,mt=m.y; vec3 p=ro+rd*t,n=nrm(p,.0012*t+.0004),dn=normalize(vec3(0,-1,0)+n*n.y),tg=dn,c; float nn=n3(p*2.3); SEEN=1.;
  vec3 L=HP+vec3(0,1.0,-.35)-p; float dl=length(L); L/=dl; float sh=shadow(p+n*.02,L,dl-.3,8.),A0=ao(p,n); if(PORT>.5&&p.x>0.&&p.z<2.5) sh=mix(sh,.75,smoothstep(1.6,2.2,p.x)); 
  float key=max((dot(n,L)+.15)/1.15,0.)*mix(.25,1.,sh)/(1.+.075*dl*dl); float tr=trail(p); float tl=exp(-max(tr-.62,0.)*1.15)*(.40+.60*max(n.y,0.)+.12*nn);

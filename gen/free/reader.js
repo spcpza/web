@@ -1,10 +1,10 @@
 /* The pictures of the new-hand book. Every page is a plain <img>; the page you are on is also drawn on ONE shared
-   canvas, where it leans with the phone and its brush marks sway. Only this page and its two neighbours are in memory. */
+   canvas, where the phone's tilt lets you step to the side of it. Only this page and its two neighbours are in memory. */
 (function () {
   var book = document.getElementById('book'), pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shape = function () { return innerWidth < innerHeight ? 'portrait' : 'land'; };
-  var url = function (i, map) { return '/free-book/' + pages[i].dataset.n + '-' + shape() + (map || '') + '.webp?v=' + ART_V; };
+  var url = function (i, map) { return '/free-book/' + pages[i].dataset.n + '-' + shape() + (map || '.webp') + '?v=' + ART_V; };
   var at = function () { return Math.max(0, Math.min(pages.length - 1, Math.round(book.scrollLeft / Math.max(1, book.clientWidth)))); };
   var art = pages.map(function (p) { return p.querySelector('img.art'); });
   art.forEach(function (im, i) { im.decoding = 'async'; im.draggable = false; im.addEventListener('error', function () {    // a dropped download is asked for again, three times
@@ -27,37 +27,54 @@
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
   // ── the canvas ──
   var cv = document.createElement('canvas'), gl = null, U = {}, tex = [], cur = null, raf = 0, job = 0, tx = 0, ty = 0, sx = 0, sy = 0; cv.className = 'free'; cv.setAttribute('aria-hidden', 'true');
-  var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-  // P the painting · M its map: r = when each mark was laid, g = nearness, b = which way the brush went · Z smooth depth (gen/free/depth.py)
-  // The lean: near things travel further than far ones. Z is so smooth that the step below always settles on ONE point of the
-  // painting, so nothing can ever be seen twice (no after-images); LEAN must match T in depth.py, which measures exactly that.
-  var LEAN = { portrait: [.040, .014], land: [.026, .014] };
-  var FS = 'precision highp float;varying vec2 v;uniform sampler2D P,M,Z;uniform vec2 K,C,T,PX;uniform float t;' +
-    'void main(){vec2 o=(v-.5)*K+.5+C,u=o;for(int i=0;i<8;i++)u=o+T*(texture2D(Z,u).r-.6);vec4 m=texture2D(M,u);' +
-    'float a=(m.b-.5)*6.28318;vec2 d=vec2(cos(a),sin(a));float far=1.-smoothstep(.36,.60,texture2D(Z,u).r);' +
-    'float w=sin(t*1.5+m.r*37.+dot(u,vec2(5.,3.)))*far;gl_FragColor=vec4(texture2D(P,u+d*PX*w*1.5).rgb,1.);}';
+  // A stage, not a cloth. The page is drawn from whole things: a sky, the ground, and every tree, house and person as a flat piece of its own that is
+  // never bent, only stood nearer or further (gen/free/painter.js, THE PIECES). Tilting steps the reader to the side: each piece slides by 1/distance,
+  // the ground runs from the far edge to your feet by the same rule, so everyone's feet stay on it. d: 0 = the sky, 1 = where the child stands.
+  // Only what moves in the world moves by itself: skies run along their swirls, trees lean in the wind from the root, fire flickers. People hold still.
+  var STEP = { portrait: [.060, .020], land: [.034, .012] };       // gen/free/towebp.py checks the same numbers
+  var VS = 'attribute vec4 p,q;varying vec2 v,b;varying float k,l;uniform vec2 K,C,T;uniform float t,S;' +
+    'void main(){vec2 o=p.xy-T*(q.x-.45);float g=.6+.4*sin(t*.37+p.x*2.5);' +
+    'if(q.z==2.)o.x+=q.y*g*(sin(t*.9-p.x*5.)+.35*sin(t*2.3-p.x*9.))*S;if(q.z==3.)o.x+=q.y*(.6*sin(t*6.1+p.y*40.)+.4*sin(t*9.7+p.y*63.))*S;if(q.z==4.)o+=q.y*vec2(sin(t*.7+q.w),cos(t*.9+q.w*2.))*S;' +
+    'v=p.zw;b=p.xy;k=q.z;l=q.w;vec2 s=(o-.5-C)/K;gl_Position=vec4(s.x*2.,-s.y*2.,0.,1.);}';
+  var FS = 'precision highp float;varying vec2 v,b;varying float k,l;uniform sampler2D P,F;uniform vec2 L,PX;uniform float t,S;' +
+    'void main(){vec2 s=v;float w=0.;if(k==1.){vec2 f=texture2D(F,vec2(v.x,l)).rg*2.-1.004;float a=dot(b,vec2(7.,4.))+1.1*sin(b.y*8.+1.3)+.9*sin(b.x*6.-b.y*5.),g=.62+.38*sin(t*.41+b.x*3.+b.y*2.);w=(.72*sin(t*.95-a)+.28*sin(t*2.15-a*1.9+1.))*g;s+=f*PX*11.*S*w;w=.07*sin(t*.95-a+1.2)*g*S;}' +
+    'vec4 c=texture2D(P,s);if(c.a<.004)discard;vec2 e=PX*1.5;vec3 m=vec3(.3,.59,.11);vec2 r=vec2(dot(texture2D(P,s+vec2(e.x,0.)).rgb-texture2D(P,s-vec2(e.x,0.)).rgb,m),dot(texture2D(P,s+vec2(0.,e.y)).rgb-texture2D(P,s-vec2(0.,e.y)).rgb,m));' +
+    'c.rgb*=1.+w+clamp(dot(r,L),-.3,.3)*smoothstep(.97,1.,c.a);gl_FragColor=c;}';                                        // the ridges of paint catch the light as you turn
   function boot() {
     try {
       gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return;      // no WebGL 2: the plain pictures are the book
       var mk = function (k, src) { var s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-      var pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      ['P', 'M', 'Z', 'K', 'C', 'T', 'PX', 't'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(U.P, 0); gl.uniform1i(U.M, 1); gl.uniform1i(U.Z, 2); tex = [];
+      var pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 'q'); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+      ['P', 'F', 'K', 'C', 'T', 'PX', 'L', 'S', 't'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(U.F, 2); tex = []; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.clearColor(.1, .08, .2, 1);
     } catch (e) { console.warn(e); gl = null; }
   }
   boot();
   function upload(k, im) {
     if (tex[k]) gl.deleteTexture(tex[k]); var t = tex[k] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); if (!k) gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, k ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (im.fn) { var d = new Uint8Array(im.fn * im.fn * 4); for (var i = 0; i < im.fn * im.fn; i++) { d[i * 4] = im.flow[i * 2] * 1.27 + 128; d[i * 4 + 1] = im.flow[i * 2 + 1] * 1.27 + 128; d[i * 4 + 3] = 255; } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, im.fn, im.fn, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); }
+    else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, im.fn ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  // set the stage: the sky, the ground as a net that runs from far to near, then each thing upright on its own board
+  function stage(j) {
+    var V = [], bw = j.bg[0], bh = j.bg[1], ow = j.ob[0], oh = j.ob[1], x0 = (j.W - j.w) / 2, X = function (x) { return (x - x0) / j.w; }, Y = function (y) { return y / j.h; };
+    var board = function (x, y, w, h, u, v, tw, th, f, rows) { for (var r = 0; r < rows; r++) { var a = [0, 1, 0, 0, 1, 1], b = [0, 0, 1, 1, 0, 1]; for (var c = 0; c < 6; c++) { var fx = a[c], fy = (r + b[c]) / rows; V.push(X(x + w * fx), Y(y + h * fy), (u + w * fx) / tw, (v + h * fy) / th); V.push.apply(V, f(fx, fy)); } } };
+    board(0, 0, j.W, j.sky, 0, 0, bw, bh, function (a, b) { return [0, 0, 1, b]; }, 1);
+    var g = j.ground, n1 = V.length / 8;
+    if (g) for (var q = 0; q < g.ny; q++) for (var p = 0; p < g.nx; p++) [[0, 0], [1, 0], [0, 1], [0, 1], [1, 0], [1, 1]].forEach(function (c) { var i = p + c[0], k = q + c[1], fx = i / g.nx, fy = k / g.ny; V.push(X(j.W * fx), Y(g.y + g.h * fy), fx, (g.t + g.h * fy) / bh, g.net[k * (g.nx + 1) + i], 0, 0, 0); });
+    var n2 = V.length / 8;
+    j.things.forEach(function (o, i) { var tree = o.k === 'tree', fire = o.k === 'fire', H = o.h / j.w; board(o.x, o.y, o.w, o.h, o.u, o.v, ow, oh, function (a, b) { var up = Math.max(0, ((tree ? o.r - o.y : o.h * .8) - o.h * b) / o.h);
+      return tree ? [o.d, up * up * H * .020, 2, 0] : fire ? [o.d, up * up * H * .035, 3, 0] : o.a ? [o.d, .006, 4, i * 1.7] : [o.d, 0, 0, 0]; }, tree || fire ? 8 : 1); });
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); return [n1, n2, V.length / 8];
   }
   function ready(im) { return new Promise(function (ok, no) { if (im.complete && im.naturalWidth) return ok(im); im.addEventListener('load', function () { ok(im); }, { once: true }); setTimeout(no, 20000); }); }
   function wakeUp(i) {                                      // the page has settled: bring its picture to life
-    if (!gl || gl.isContextLost()) return; var id = ++job, u = url(i), m = new Image(), z = new Image(); if (cur && cur.u === u) return; m.src = url(i, '-map'); z.src = url(i, '-depth');
-    Promise.all([ready(art[i]), ready(m), ready(z)]).then(function () {
+    if (!gl || gl.isContextLost()) return; var id = ++job, u = url(i), bg = new Image(), ob = new Image(); if (cur && cur.u === u) return; bg.src = url(i, '-bg.webp'); ob.src = url(i, '-ob.webp');
+    Promise.all([fetch(url(i, '.json')).then(function (r) { return r.json(); }), ready(art[i]), ready(bg), ready(ob)]).then(function (R) {
       if (id !== job || at() !== i || !gl || gl.isContextLost()) return; cancelAnimationFrame(raf); cv.classList.remove('on');
-      upload(0, art[i]); upload(1, m); upload(2, z); cur = { i: i, u: u, t0: performance.now() + 420, lean: LEAN[shape()], w: art[i].naturalWidth, h: art[i].naturalHeight }; art[i].after(cv); draw.last = 0; draw(performance.now());
+      var j = R[0], n = stage(j); upload(0, bg); upload(1, ob); upload(2, j); bg.src = ob.src = ''; cur = { i: i, u: u, t0: performance.now() + 420, step: STEP[shape()], n: n, bg: j.bg, ob: j.ob }; art[i].after(cv); draw.last = 0; draw(performance.now());
       requestAnimationFrame(function () { cv.classList.add('on'); });
     }).catch(function () {});
   }
@@ -67,9 +84,10 @@
     var d = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return; if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; gl.viewport(0, 0, W, Hh); }
     sx += (tx - sx) * .08; sy += (ty - sy) * .08; if (calm) sx = sy = 0;
     var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
-    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .026, rx = Math.max(0, (1 - q.kx) / 2 - m), y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
-    gl.uniform2f(U.K, q.kx, q.ky); gl.uniform2f(U.C, X * rx, y - q.sl / 2); gl.uniform2f(U.T, X * cur.lean[0], Y * cur.lean[1]);
-    gl.uniform2f(U.PX, calm ? 0 : 1 / cur.w, calm ? 0 : 1 / cur.h); gl.uniform1f(U.t, now / 1000 % 1000); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
+    gl.uniform2f(U.K, q.kx, q.ky); gl.uniform2f(U.C, 0, y - q.sl / 2); gl.uniform2f(U.T, X * cur.step[0], Y * cur.step[1]); gl.uniform2f(U.L, X * .9, Y * .9); gl.uniform1f(U.S, calm ? 0 : e); gl.uniform1f(U.t, now / 1000 % 1000);
+    gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1i(U.P, 0); gl.uniform2f(U.PX, 1 / cur.bg[0], 1 / cur.bg[1]); gl.drawArrays(gl.TRIANGLES, 0, cur.n[1]);
+    if (cur.n[2] > cur.n[1]) { gl.uniform1i(U.P, 1); gl.uniform2f(U.PX, 1 / cur.ob[0], 1 / cur.ob[1]); gl.drawArrays(gl.TRIANGLES, cur.n[1], cur.n[2] - cur.n[1]); }
   }
   var T = 0, seen = -1;
   function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
