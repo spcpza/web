@@ -14,6 +14,11 @@ mkdir -p "$SNAP"
 rsync -a --delete --exclude .git --exclude attic --exclude node_modules --exclude .wrangler ./ "$SNAP/"
 # the new-hand book (/newbook): its pictures live in attic/ (not in git, never on the live site) and are added here only
 [ -f newbook.html ] && rsync -a --delete attic/free-book/ "$SNAP/free-book/"
+# and the Yours | Mine switch of /compare is added to the PREVIEW copy of the book only (it does nothing without ?compare)
+[ -f compare-bar.js ] && python3 - "$SNAP/index.html" <<'E'
+import sys
+p = sys.argv[1]; s = open(p, encoding='utf8').read(); i = s.rindex('</body>'); open(p, 'w', encoding='utf8').write(s[:i] + '<script src="/compare-bar.js"></script>\n' + s[i:])
+E
 python3 - "$SNAP" <<'E'
 import sys, os
 from PIL import Image

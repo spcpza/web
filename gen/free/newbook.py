@@ -41,7 +41,7 @@ ALT = [
  "The Father's house has grown into a golden city under an emerald bow. The Light stands at the gate with open arms, and the child and friends run in.",
  "The Light and the child walk hand in hand down a flowery road, toward the great golden light where the story began.",
 ]
-TOP = {1: .10, 9: .07, 13: .16, 27: .14, 31: .07, 32: .15, 33: .15}   # tall pictures: how far down the top may be cut
+TOP = {1: .10, 9: .07, 13: .16, 27: .14, 31: .12, 32: .15, 33: .15}   # tall pictures: how far down the top may be cut
 def one(f):
     im = Image.open(f).convert('RGB').resize((48, 96 if 'portrait' in f else 30)); px = list(im.getdata()); n = len(px)
     avg = tuple(sum(p[i] for p in px)//n for i in range(3))
@@ -52,7 +52,7 @@ def main():
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
     with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs))
-    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read()).hexdigest()[:8]
+    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + '-depth.webp', 'rb').read() for f in fs)).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
     s = sub(r'<script type="application/ld\+json">.*?</script>\s*', '', s)
@@ -71,13 +71,12 @@ def main():
     s = sub(r"var PAGE_LIGHT = \[.*?\];", 'var PAGE_LIGHT = ' + json.dumps([c[1] for c in C[:33]]) + ';', s)
     i = s.index('<script src="/engine/character.min.js')                       # everything after the book's own script belonged to the old plates
     j = s.rindex('</script>', 0, i); last = s.rindex('<script>', 0, j)         # the live-word canvas
-    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + open(R + '/gen/free/reader.js', encoding='utf8').read() + '</script>\n</body>\n</html>\n'
+    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + open(R + '/gen/free/reader.js', encoding='utf8').read() + '</script>\n<script src="/compare-bar.js"></script>\n</body>\n</html>\n'
     s = sub(r'\n  </style>\s*</head>|\n  </style>(?=.*?</head>)', '\n' + open(R + '/gen/free/reader.css', encoding='utf8').read() + '  </style>', s)
     if '</head>' not in s: s = s.replace('<body>', '</head>\n<body>', 1)
     open(R + '/newbook.html', 'w', encoding='utf8').write(s)
     # the promise: not one word differs from the book
     tx = lambda t: [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m)).strip() for m in re.findall(r'<p class="(?:line|verse)".*?</p>|<div class="card-story".*?</div>|<h1>.*?</h1>|<div class="sub">.*?</div>', t, flags=re.S)]
     a, b = tx(open(R + '/index.html', encoding='utf8').read()), tx(s); assert a == b and len(a) > 60, (len(a), len(b))
-    c = open(R + '/compare.html', encoding='utf8').read(); open(R + '/compare.html', 'w', encoding='utf8').write(sub(r"var V = '[0-9a-f]*';", f"var V = '{v}';", c))   # /compare shows three of the same pictures
     print('newbook.html', len(s)//1024, 'KB ·', len(a), 'pieces of text identical to the book · art', v)
 if __name__ == '__main__': main()
