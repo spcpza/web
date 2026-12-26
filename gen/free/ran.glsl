@@ -1,3 +1,4 @@
+float SEEN=0.; // 1 while shadows are traced: the figures are there for the light, not for the eye
 // "HE RAN" (Luke 15:20) — the world is still half night; the Father is the only light in it.
 const vec3 FP=vec3(.62,0.,3.0);   // where He is
 const vec3 KP=vec3(-.52,0.,0.);   // where the child is
@@ -71,8 +72,8 @@ vec2 trees(vec3 p){
     float b=(h11(id)-.5)*.5; float k=rc(q,vec3(0,-.1,0),vec3(b*.4*s*.4,s*.30,0),.05*s,.036*s); k=smin(k,rc(q,vec3(b*.16*s,s*.28,0),vec3(-.16*s,s*.56,.02*s),.034*s,.014*s),.08); k=smin(k,rc(q,vec3(b*.16*s,s*.28,0),vec3(.18*s,s*.54,-.03*s),.034*s,.014*s),.08);
     k+=.012*sin(atan(q.x,q.z)*9.+q.y*5.); if(k<r.x) r=vec2(k,42.); } }
  return r;}
-vec2 mapO(vec3 p){ vec2 r=vec2((p.y-ground(p.xz))*.78,1.); vec2 q=kid(p); if(q.x<r.x) r=q; if(p.z>2.5){ q=trees(p); if(q.x<r.x) r=q; } else r.x=min(r.x,max(.6,3.2-p.z)); if(p.z>28.){q=house(p); if(q.x<r.x) r=q;} else r.x=min(r.x,34.-p.z); return r;}
-vec2 map(vec3 p){ vec2 r=mapO(p),q=father(p); return q.x<r.x?q:r; }
+vec2 mapO(vec3 p){ vec2 r=vec2((p.y-ground(p.xz))*.78,1.); vec2 q=vec2(1e3,10.); if(SEEN>.5) {q=kid(p); if(q.x<r.x) r=q;} if(p.z>2.5){ q=trees(p); if(q.x<r.x) r=q; } else r.x=min(r.x,max(.6,3.2-p.z)); if(p.z>28.){q=house(p); if(q.x<r.x) r=q;} else r.x=min(r.x,34.-p.z); return r;}
+vec2 map(vec3 p){ vec2 r=mapO(p); if(SEEN<.5) return r; vec2 q=father(p); return q.x<r.x?q:r; }
 //#face
 vec3 nrm(vec3 p,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*map(p+k.xyy*e).x+k.yyx*map(p+k.yyx*e).x+k.yxy*map(p+k.yxy*e).x+k.xxx*map(p+k.xxx*e).x);}
 float shadow(vec3 o,vec3 d,float mx,float k){float t=.06,s=1.;for(int i=0;i<60;i++){float h=mapO(o+d*t).x;s=min(s,k*h/t);if(s<.01||t>mx)break;t+=clamp(h,.04,1.6);}return clamp(s,0.,1.);}
@@ -113,7 +114,7 @@ void main(){
    if(y<r2){c=mix(hx(0x7f9fd8),hx(0xc9a6d2),smoothstep(r2-.05,r2,y)); f=normalize(vec2(1.,-.25*cos(x*5.))); m=2.;}
    if(y<r1){c=mix(hx(0x3f6fb0),hx(0x7fa0cc),smoothstep(r1-.04,r1,y)); f=normalize(vec2(1.,-.3*cos(x*7.))); m=2.;}
    o0=vec4(c,m); o1=vec4(f,1000.,.5); return; }
- vec3 p=ro+rd*t; float mt=h.y; vec3 n=nrm(p,.0012*t+.0004);
+ vec3 p=ro+rd*t; float mt=h.y; vec3 n=nrm(p,.0012*t+.0004); SEEN=1.;
  vec3 L=LP()-p; float dl=length(L); L/=dl; vec3 S=normalize(vec3(.10,.30,1.));
  float sh=shadow(p+n*.02,L,dl-.4,9.), at=1./(1.+.042*dl*dl);
  float sd=shadow(p+n*.03,S,40.,10.); float A0=ao(p,n);
