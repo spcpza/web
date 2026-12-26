@@ -10,7 +10,7 @@ vec2 rotv(vec2 p,float a){return rot(a)*p;}
 #define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(n,t);}
 #define FIGv(a,b) 0.,0.
 #else
-#define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(f,t,v);}
+#define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(f,t,mt>=10.&&mt<27.?clamp(G_x,0.,1.)+(G_r>.42?2.:0.):v);}
 #define FIGv(a,b) a,b
 #endif
 `+rd('chibi.glsl')+rd(scene+'.glsl').replace('//#common',()=>rd('common.glsl')).replace('//#face',()=>rd('face.glsl'));

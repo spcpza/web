@@ -15,15 +15,16 @@ vec2 rock(vec3 p){ float wd=mix(PORT>.5?2.5:4.3,PORT>.5?1.9:3.4,smoothstep(0.,9.
 float ledgeTop(vec3 p){return 0.;}
 const float HS=1.62, KS=1.30;
 vec3 himSpace(vec3 p){ p-=HP; p.xz=rot(HR0)*p.xz; return p/HS; }
-vec3 headOf(vec3 q){ vec3 H=q-vec3(-.01,.780,-.15); H.xy=rot(.12)*H.xy; H.yz=rot(-.20)*H.yz; return H/.235; }
+vec3 headOf(vec3 q){ vec3 H=q-vec3(-.01,.735,-.15); H.xy=rot(.12)*H.xy; H.yz=rot(-.20)*H.yz; return H/.200; }
+vec3 headC(){ vec3 q=vec3(-.01,.735,-.15)*HS; q.xz=rot(-HR0)*q.xz; return q+HP; }
 vec3 headSpace(vec3 p){ return headOf(himSpace(p)); }
 vec2 him(vec3 p0){ float bd=length(p0-HP-vec3(0,.7,.1)); if(bd>1.9) return vec2(bd-1.5,20.); vec3 p=himSpace(p0); float a=atan(p.x,-p.z);
  float yy=clamp((.55-p.y)/.53,0.,1.); vec2 ax=p.xz-vec2(0.,-.03+.09*yy); float d=length(ax)-mix(.120,.285,pow(yy,.8))-(.016*sin(a*7.)+.005*sin(a*15.))*smoothstep(.2,1.,yy); d=smax(d,p.y-.565,.05); d=smax(d,.02-p.y,.03); d=smin(d,ell(p-vec3(0,.085,.02),vec3(.36,.095,.33)),.07); d=smin(d,ell(p-vec3(.15,.20,-.17),vec3(.135,.155,.15)),.09);
  float hn=1e3; for(int i=0;i<2;i++){ float s=i==0?1.:-1.; vec3 m=vec3(p.x*s,p.yz); vec3 S=vec3(.115,.495,-.05),E=vec3(.235,.395,-.17),W=vec3(.185,.335,-.345),D=normalize(W-E);
   float sl=smin(rc(m,S,E,.080,.088),rc(m,E,W,.088,.098),.04); sl=smax(sl,dot(m-W,D)-.006,.014); sl=smax(sl,-(length(m-W-D*.05)-.074),.012); d=smin(d,sl,.045); hn=min(hn,min(hand(m,W+D*.03,D,vec3(1,0,0)*.0+normalize(vec3(-1.,.35,0.)),1.08),cap(m,W-D*.08,W+D*.05,.042))); }
- vec2 r=vec2(d*.8,20.); float sash=smax(abs(length(ax)-mix(.120,.285,pow(yy,.8)))-.020,abs(p.y-.385)-.028,.012); if(sash<r.x) r=vec2(sash*.8,24.);
+ vec2 r=vec2(d*.8,20.); float sash; { float bd2=smin(length(ax)-mix(.120,.285,pow(yy,.8)),ell(p-vec3(.15,.20,-.17),vec3(.135,.155,.15)),.09); sash=smax(bd2-.014,abs(p.y-.385)-.026,.010); sash=min(sash,smax(smax(d-.014,abs(p.y-.385)-.026,.010),abs(p.x+.055)-.095,.01)); if(p.z<.05){ float tl=min(rc(vec3(p.xy,0.),vec3(-.030,.385,0),vec3(-.080,.180,0),.019,.032),rc(vec3(p.xy,0.),vec3(-.020,.385,0),vec3(.012,.165,0),.019,.030)); tl=min(tl,length(p.xy-vec2(-.025,.387))-.034); sash=min(sash,smax(bd2-.022,tl,.012)); } } if(sash<r.x) r=vec2(sash*.8,24.);
  float my=clamp((.60-p.y)/.58,0.,1.); float c=length((p.xz-vec2(0.,.05+.05*my))*vec2(1.,1.))-mix(.165,.43,pow(my,1.05))-.016*sin(a*7.+2.)*my; c=smax(abs(c)-.022,p.y-.60,.03); c=smax(c,-(p.z+.03+.17*my),.03); c=smax(c,.015-p.y,.02); c=smin(c,rc(p,vec3(-.115,.565,.01),vec3(.115,.565,.01),.070,.070),.05); if(c*.75<r.x) r=vec2(c*.75,21.);
- if(hn<r.x) r=vec2(hn,22.); vec2 h=headD(headOf(p),0.,0.); h.x*=.235; if(h.x<r.x) r=h; r.x*=HS; return r;}
+ if(hn<r.x) r=vec2(hn,22.); vec2 h=headD(headOf(p),0.,0.); h.x*=.200; if(h.x<r.x) r=h; r.x*=HS; return r;}
 vec2 mapO(vec3 p){ vec2 r=vec2((p.y-floorY(p.xz))*.8,1.),q; {vec3 k=p-KP; k.xz=rot(-.72)*k.xz; q=kidKneel(k/KS,1.); q.x*=KS;} if(q.x<r.x) r=q; q=rock(p); if(q.x<r.x) r=q; return r;}
 //#common
 //#face
@@ -39,8 +40,8 @@ void main(){
  float key=max((dot(n,L)+.15)/1.15,0.)*mix(.25,1.,sh)/(1.+.075*dl*dl); float tr=trail(p); float tl=exp(-max(tr-.62,0.)*1.15)*(.40+.60*max(n.y,0.)+.12*nn);
  vec3 T=vec3(0,1,0); float skyL=max(dot(n,normalize(vec3(-.35*sign(p.x),.75,-.1))),0.)*(.30+.70*smoothstep(2.,14.,p.y)); float ed=clamp(1.-map(p+n*.35).x/.22,0.,1.);
  float v=.10*A0+.08*max(n.y,0.)+1.15*key+.62*tl*smoothstep(2.5,4.5,p.z)+.34*skyL*(1.-.6*ed)-.05*ed, rim=pow(1.-max(dot(n,-rd),0.),1.6)*max(dot(n,L)+.75,0.)*sh*1.5; if(PORT>.5&&p.z<2.6) v=mix(v,max(v,.93-.12*max(p.y,0.)+.16*(nn-.5)),smoothstep(1.1,1.7,p.x)*smoothstep(2.6,1.6,p.z));
- if(mt>=20.&&mt<25.) { c=figCol(mt,p,n,rd,0.,1.); if(mt==21.) tg=normalize(vec3(p.x*.5,-1.,0)); v=.9; }
- else if(mt==10.||mt==11.) c=kidCol2(mt,p,n,rd,L,sh,.10);
+ if(mt>=20.&&mt<25.) { c=figCol(mt,p,n,rd,0.,1.); tg=figFlow(mt,p,n,rd,dn); v=.9; }
+ else if(mt==10.||mt==11.) { c=kidCol2(mt,p,n,rd,L,sh,.10); tg=kidFlow(mt,p,n,rd,dn,KP+vec3(0,.60*KS,0),.235*KS); }
  else if(mt==1.){ float g=1.-smoothstep(1.0,2.6,length((p.xz-HP.xz)*vec2(1.,.8))+.5*(nn-.5)); vec3 st=ramp(v*.95+.10*(nn-.5),0x10103c,0x33265e,0x8a4f6a,0xe89a58,0xffe6a0),gr=ramp(v*.86+.05,0x0b2250,0x0f4a5c,0x2f8a45,0xb9c93c,0xffe88a); c=mix(st,gr,g); if(g<.35) mt=3.; tg=normalize(vec3(1.,0,.35*sin(p.x*2.))); }
  else { float st=.5+.5*sin(p.y*3.3+n3(p*.9)*7.); float h2=n3(p*.35+9.); vec3 cold=ramp(v*1.10-.03+.13*(st-.5)+.10*(nn-.5),0x090a30,0x26227a,h2>.5?0x3568b8:0x6a44b0,0xd98a6a,0xffdc90); c=cold; 
    float w=(1.-smoothstep(.74,.95,tr+.14*(nn-.5)))*smoothstep(.10,.40,n.y); if(w>0.&&p.z>2.6){ c=mix(c,mix(hx(0xffb440),hx(0xfff3c0),nn),w); if(w>.5) mt=51.; }

@@ -79,11 +79,11 @@
   var shape = function () { return innerWidth < innerHeight ? 'portrait' : 'land'; };
   var run = 0;
   function mine() {
-    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=5cdf173b';
+    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=ecb4914d';
     cancelAnimationFrame(raf); still.alt = S[scene].alt; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', S[scene].alt);
     if (!gl || gl.isContextLost()) { cv.hidden = true; still.hidden = false; still.src = base; return; }
     cv.hidden = false; still.hidden = true;
-    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=5cdf173b')]).then(function (r) {
+    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=ecb4914d')]).then(function (r) {
       if (id !== run || who !== 'mine') return;
       if (tex.p) { gl.deleteTexture(tex.p); gl.deleteTexture(tex.m); }
       tex.p = upload(0, r[0]); tex.m = upload(1, r[1]); cur = { a: r[0].width / r[0].height, w: r[0].width, h: r[0].height }; start = performance.now(); draw(start);

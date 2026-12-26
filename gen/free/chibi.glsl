@@ -1,11 +1,11 @@
 // ── the figures (Dec 26, Fred: "a bit unpolished, make the characters more chibi") ──
 // Measured off his own cast: the head is 2/5 of the height, limbs are short and thick, shapes are round and clean.
 vec3 G_h; // head space of the last figure whose head was measured (|H| ~ 1 on the face), for the drawn face
-float hand(vec3 m,vec3 W,vec3 D,vec3 U,float s){ // a mitten with four stubby fingers and a thumb
- float d=ell2(m-W-D*.045*s,.058*s); for(int k=0;k<4;k++){float f=float(k)-1.5; d=smin(d,cap(m,W+D*.075*s+U*f*.026*s,W+D*(.142-abs(f)*.010)*s+U*f*.040*s,.0205*s),.014*s);}
- return smin(d,cap(m,W+D*.03*s+U*.045*s,W+D*.075*s+U*.098*s,.021*s),.018*s);}
+float hand(vec3 m,vec3 W,vec3 D,vec3 U,float s){ // a round palm, four soft fingers fanned open, a thumb
+ float d=ell2(m-W-D*.050*s,.055*s); for(int k=0;k<4;k++){float f=float(k)-1.5; vec3 F=normalize(D+U*f*.27); d=smin(d,rc(m,W+D*.070*s+U*f*.026*s,W+D*.060*s+U*f*.024*s+F*(.128-abs(f+.3)*.016)*s,.0205*s,.0155*s),.006*s);}
+ vec3 T=normalize(D*.55+U); return smin(d,rc(m,W+D*.03*s+U*.030*s,W+D*.028*s+T*.105*s,.024*s,.018*s),.014*s);}
 float hoodD(vec3 h,out float seam){ // the big soft hood
- float d=ell(h,vec3(.232,.236,.226)); d=smin(d,ell(h-vec3(0,.10,-.03),vec3(.150,.175,.165)),.10); d=smin(d,ell(h-vec3(0,-.165,-.01),vec3(.205,.072,.180)),.06);
+ float d=ell(h,vec3(.232,.236,.226)); d=smin(d,ell(h-vec3(0,.115,.0),vec3(.138,.185,.150)),.12); d=smin(d,ell(h-vec3(0,-.165,-.01),vec3(.205,.072,.180)),.06);
  d=max(d,-ell(h-vec3(0,-.03,.24),vec3(.165,.185,.17))); seam=abs(h.x); return d+.004*(1.-smoothstep(.0,.008,seam));}
 // one height unit = the child standing
 vec2 kidStand(vec3 p){ float bd=length(p-vec3(0,.52,0)); if(bd>1.1) return vec2(bd-.85,10.);
@@ -30,7 +30,7 @@ vec2 headD(vec3 H,float old,float blow){ // H in units of the head
  vec3 b=H; b.x+=w*sign(H.x);
  h=smin(h,rc(b,vec3(-.86,.05,.15),vec3(-1.02-.75*blow,-1.05+.62*blow,.25+.35*blow),.33,.17),.14); h=smin(h,rc(b,vec3(.86,.05,.15),vec3(1.00-.35*blow,-1.05+.12*blow,.25+.35*blow),.33,.17),.14);
  h=smin(h,rc(b,vec3(-.5,.2,.6),vec3(-.62-1.0*blow,-.95+.70*blow,.62+.5*blow),.42,.20),.2); h=smin(h,rc(b,vec3(.5,.2,.6),vec3(.55-.6*blow,-1.0+.4*blow,.62+.5*blow),.42,.22),.2);
- h+=.030*smoothstep(.09,.0,abs(H.x))*smoothstep(.45,.8,H.y); h=smin(h,rc(m,vec3(.60,.44,-.74),vec3(.90,-.12,-.60),.13,.15),.07); h=smin(h,rc(m,vec3(.90,-.12,-.60),vec3(.80+.10*blow*sign(H.x),-1.06+.25*blow,-.52),.15,.045),.05); h=smin(h,rc(m,vec3(1.0,-.2,-.2),vec3(1.12,-1.18+.45*blow,-.12),.20,.05),.06);
+ h+=.030*smoothstep(.09,.0,abs(H.x))*smoothstep(.45,.8,H.y); h=smin(h,rc(m,vec3(.60,.44,-.74),vec3(.90,-.12,-.60),.13,.15),.07); h=smin(h,rc(m,vec3(.90,-.12,-.60),vec3(.86+.10*blow*sign(H.x),-.98+.25*blow,-.50),.17,.10),.08); h=smin(h,rc(m,vec3(1.0,-.2,-.2),vec3(1.10,-1.08+.45*blow,-.12),.22,.12),.10);
  // the beard: one round cloud under the smile
  float bl=old>.5?1.:.62; float be=ell(H-vec3(0,-.74,-.40),vec3(.66,.44*bl+.06,.50)); be=smin(be,ell(m-vec3(.70,-.42,-.26),vec3(.24,.36,.36)),.14); if(old>.5) be=smin(be,ell(H-vec3(-.10*blow,-1.12,-.42),vec3(.36,.30,.28)),.16);
  be=smax(be,-ell(H-vec3(0,-.34,-.98),vec3(.40,.24,.36)),.06); 
