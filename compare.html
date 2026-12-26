@@ -2,144 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Compare — live vs new art</title>
-<!-- preview.balthazar.sh/compare (Oct 26 — Fred: "host another version… so i can compare it side by side").
-     The live book (balthazar.sh) and the new-art preview (this host) in two frames, turned together. Only served
-     on the preview deploy (branch `realism`); the live site has no /compare. -->
+<title>Compare: the book and a new hand</title>
+<!-- preview.balthazar.sh/compare (Dec 26 — Fred: "generate art as you want, can you do it in a /compare page…
+     learn my art style and go ham"). One picture at a time, full screen (two books at once is too much for a phone).
+     "Yours" is the real book in a frame, made only while it is showing. "Mine" is gen/free/ painted into free-art/.
+     Older versions of this page (live vs new, live vs first person) are in git. -->
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/fonts/garamond.css">
 <style>
-  :root { --bg: #141826; --panel: #1d2234; --ink: #efe6d2; --dim: #a9a294; --gold: #e6c27a; --line: #2e3550; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Georgia, 'Times New Roman', serif; }
-  body { display: flex; flex-direction: column; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { font-size: 15px; font-weight: normal; margin: 0 8px 0 0; color: var(--gold); letter-spacing: .02em; }
-  button, select { font: inherit; color: var(--ink); background: #262c42; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button:hover, select:hover { border-color: var(--gold); }
-  button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  select { max-width: min(62vw, 420px); }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 10px; }
-  .seg button[aria-pressed="true"] { background: #353d5c; color: var(--gold); }
-  .hint { color: var(--dim); font-size: 13px; margin-left: auto; }
-  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; min-height: 0; }
-  .pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-  .pane .label { font-size: 13px; color: var(--dim); padding: 0 2px 6px; display: flex; justify-content: space-between; gap: 8px; }
-  .pane .label b { color: var(--ink); font-weight: normal; }
-  .pane .label a { color: var(--dim); }
-  .frame { flex: 1; position: relative; min-height: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; }
-  .frame iframe { position: absolute; left: 50%; top: 50%; border: 0; transform-origin: 50% 50%; background: #000; }
-  @media (max-width: 760px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .hint { display: none; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14143a; color: #f7ecd2; font: 17px/1.3 'EB Garamond', Garamond, Georgia, serif; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas, #stage img, #stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #stage img { object-fit: cover; }
+  [hidden] { display: none !important; }
+  .bar { position: fixed; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; border-radius: 999px; background: rgba(18, 16, 48, .80); box-shadow: 0 2px 14px rgba(8, 6, 30, .35); white-space: nowrap; z-index: 5; }
+  #scenes { top: calc(12px + env(safe-area-inset-top)); }
+  #who { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  button { font: inherit; color: #f7ecd2; background: none; border: 0; border-radius: 999px; min-height: 44px; padding: 0 17px; cursor: pointer; }
+  button[aria-pressed="true"] { background: #f4c95a; color: #1c1640; }
+  button:focus-visible { outline: 2px solid #fff2b8; outline-offset: 2px; }
+  @media (hover: hover) { button:not([aria-pressed="true"]):hover { background: rgba(247, 236, 210, .16); } }
+  @media (max-width: 420px) { button { padding: 0 14px; font-size: 16px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Live vs first person</h1>
-  <button id="prev" aria-label="Previous page">‹</button>
-  <select id="page" aria-label="Page">
-      <option value="0">0 · Cover</option>
-      <option value="1">1 · Before there was anything, there was the Light</option>
-      <option value="2">2 · The Light made the whole world. He put colour </option>
-      <option value="3">3 · Best of all, the Light made me. He knew my nam</option>
-      <option value="4">4 · What was He like? Everything He made, He made </option>
-      <option value="5">5 · But I let go of His hand. I turned my face awa</option>
-      <option value="6">6 · He came looking. I hid. But He called me — and</option>
-      <option value="7">7 · I went far into the dark. Then farther. I coul</option>
-      <option value="8">8 · But even then — far out, like a balloon on the</option>
-      <option value="9">9 · Then the Light did what no one expected. He di</option>
-      <option value="10">10 · Now I wanted home more than anything. He set m</option>
-      <option value="11">11 · It was too wide to jump. It was too deep to cl</option>
-      <option value="12">12 · The way home cost everything. The Light paid e</option>
-      <option value="13">13 · They laid Him in the dark. They shut it with a</option>
-      <option value="14">14 · The dark could not hold Him. The stone could n</option>
-      <option value="15">15 · I still could not walk the last step home. But</option>
-      <option value="16">16 · The way home stood open. It was a gift. I did </option>
-      <option value="17">17 · He carried me the last of the way, in through </option>
-      <option value="18">18 · He washed me with His own hands. Every stain w</option>
-      <option value="19">19 · He made me new. Not mended — new. And He put H</option>
-      <option value="20">20 · My life began again. I stayed close to Him. Wh</option>
-      <option value="21">21 · Every day He feeds me. Every night He keeps me</option>
-      <option value="22">22 · Storms still came. Storms always do. But I was</option>
-      <option value="23">23 · I was not alone. Others walked the road with m</option>
-      <option value="24">24 · He gave me a whole family: many faces, one Lig</option>
-      <option value="25">25 · When the dark came close, I talked to Him. He </option>
-      <option value="26">26 · The Light who made me. The Light who loved me.</option>
-      <option value="27">27 · Now He holds the door open. Will you come home</option>
-      <option value="28">28 · Then He told me there's more work to do — the </option>
-      <option value="29">29 · His light is in me now. So I carry it into the</option>
-      <option value="30">30 · One day soon the Light is coming back. Not for</option>
-      <option value="31">31 · At last I will be home for good — all of us, m</option>
-      <option value="32">32 · I came from the Light. I am going home to the </option>
-  </select>
-  <button id="next" aria-label="Next page">›</button>
-  <span class="seg" role="group" aria-label="Screen shape">
-    <button data-shape="desktop" aria-pressed="true">Desktop</button>
-    <button data-shape="phone" aria-pressed="false">Phone</button>
-  </span>
-  <button id="fresh" title="Reload both books (the new one also reloads itself after every deploy)">↻</button>
-  <span class="hint">← → turns both books together</span>
-</header>
-<main>
-  <section class="pane"><div class="label"><b>Live today</b><a href="https://balthazar.sh/" target="_blank" rel="noopener">balthazar.sh ↗</a></div><div class="frame"><iframe id="a" title="Live book, balthazar.sh"></iframe></div></section>
-  <section class="pane"><div class="label"><b>First person</b><a href="/" target="_blank" rel="noopener">preview ↗</a></div><div class="frame"><iframe id="b" title="First person, preview"></iframe></div></section>
-</main>
+<div id="stage"><img id="still" alt="" hidden><canvas id="cv"></canvas></div>
+<nav class="bar" id="scenes" aria-label="Picture">
+  <button data-s="came">He came</button><button data-s="paid">He paid</button><button data-s="ran">He ran</button>
+</nav>
+<div class="bar" id="who" role="group" aria-label="Whose painting">
+  <button data-w="yours">Yours</button><button data-w="mine">Mine</button><button id="again">Paint it again</button>
+</div>
 <script>
 (function () {
-  var LIVE = 'https://balthazar.sh/', NEW = location.origin + '/';
-  var N = 33, sel = document.getElementById('page'), A = document.getElementById('a'), B = document.getElementById('b');
-  var shape = 'desktop';
-  try { shape = localStorage.getItem('cmpShape') || 'desktop'; } catch (e) {}
-  var SIZES = { desktop: [1280, 800], phone: [390, 844] };
-  function fit() {
-    var s = SIZES[shape];
-    [A, B].forEach(function (f) {
-      var box = f.parentNode.getBoundingClientRect(), k = Math.min(box.width / s[0], box.height / s[1]);
-      f.style.width = s[0] + 'px'; f.style.height = s[1] + 'px';
-      f.style.transform = 'translate(-50%,-50%) scale(' + k + ')';
-    });
+  var S = {
+    came: { page: 9, alt: 'A deep dark gorge. A gold path zigzags down the cliff from a bright slit of sky. At the bottom He kneels, hands held out to a small child in blue.' },
+    paid: { page: 12, alt: 'The whole night sky spirals down onto Jesus on the cross. A small child in blue kneels at His feet in a patch of flowers. Far away one little house is lit.' },
+    ran: { page: 15, alt: 'The Father runs down the road with His arms open, robe and red cloak flying, from a house with its door left open. A small child in blue stands before Him.' }
+  };
+  var $ = function (q) { return document.querySelector(q); }, stage = $('#stage'), cv = $('#cv'), still = $('#still');
+  var scene = 'ran', who = 'mine', frame = null, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { var h = location.hash.slice(1).split('-'); if (S[h[0]]) scene = h[0]; if (h[1] === 'yours') who = 'yours'; } catch (e) {}
+  var gl = null, two = true, opt = { antialias: false, alpha: false, powerPreference: 'low-power' }; try { gl = cv.getContext('webgl2', opt); if (!gl) { two = false; gl = cv.getContext('webgl', opt); } } catch (e) {}
+  var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+  // P the painting · M its map: r = when each mark was laid, g = nearness, b = which way the brush went
+  var FS = 'precision highp float;varying vec2 v;uniform sampler2D P,M;uniform vec2 K,C,T,PX;uniform float t,g,live;' +
+    'void main(){vec2 u=(v-.5)*K+.5+C;vec4 m=texture2D(M,u);u+=T*(m.g-.6);m=texture2D(M,u);' +
+    // the boil: every mark sways along its own stroke, on its own beat; near things (the figures) hold still
+    'float a=(m.b-.5)*6.28318;vec2 d=vec2(cos(a),sin(a));float far=1.-smoothstep(.36,.60,m.g);' +
+    'float w=sin(t*1.5+m.r*37.+dot(u,vec2(5.,3.)))*live*far;vec2 q=u+d*PX*w*1.5;' +
+    'vec3 c=texture2D(P,q).rgb;float o=texture2D(M,q).r;vec3 b=mix(vec3(.13,.11,.32),texture2D(P,u,5.5).rgb,.34);' +
+    'float k=smoothstep(o-.004,o+.012,g*1.04);gl_FragColor=vec4(mix(b,c,k),1.);}';
+  var prog, U = {}, tex = {}, cur = null, start = 0, raf = 0, tx = 0, ty = 0, sx = 0, sy = 0;
+  if (gl) try {
+    var mk = function (ty, src) { var s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    prog = gl.createProgram(); gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    ['P', 'M', 'K', 'C', 'T', 'PX', 't', 'g', 'live'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    gl.uniform1i(U.P, 0); gl.uniform1i(U.M, 1);
+  } catch (e) { console.warn(e); gl = null; }
+  function upload(unit, im) { // WebGL 2 takes it whole; an older phone gets a power-of-two copy
+    var max = Math.min(2048, gl.getParameter(gl.MAX_TEXTURE_SIZE)), c = document.createElement('canvas'), tall = im.height > im.width;
+    c.width = unit ? (tall ? 512 : 1024) : (tall ? 1024 : max); c.height = unit ? (tall ? 1024 : 512) : (tall ? max : 1024);
+    if (two) { c.width = im.width; c.height = im.height; } var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; if (unit) x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.width, c.height);
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+    if (!unit) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); c.width = c.height = 1; return t;
   }
-  // the book reads its page from #N and listens for hashchange, so changing only the hash turns the page without reloading
-  function go(i, first) {
-    i = Math.max(0, Math.min(N - 1, i)); sel.value = String(i);
-    var h = i ? '#' + i : '';
-    // ⚠ a FRESH document on every full load (Oct 27 — Fred: "i still see the old pages on the compare site"): a tab
-    // left open across a deploy kept turning the OLD book, because changing only the #hash never reloads it.
-    if (first) { var cb = '?cb=' + Date.now(); A.src = LIVE + cb + h; B.src = NEW + cb + h; }
-    else { A.src = LIVE + (h || '#0'); B.src = NEW + (h || '#0'); }
-    try { history.replaceState(null, '', '#' + i); } catch (e) {}
+  var load = function (u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); };
+  var shape = function () { return innerWidth < innerHeight ? 'portrait' : 'land'; };
+  var run = 0;
+  function mine() {
+    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=072de5dd';
+    cancelAnimationFrame(raf); still.alt = S[scene].alt; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', S[scene].alt);
+    if (!gl || gl.isContextLost()) { cv.hidden = true; still.hidden = false; still.src = base; return; }
+    cv.hidden = false; still.hidden = true;
+    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=072de5dd')]).then(function (r) {
+      if (id !== run || who !== 'mine') return;
+      if (tex.p) { gl.deleteTexture(tex.p); gl.deleteTexture(tex.m); }
+      tex.p = upload(0, r[0]); tex.m = upload(1, r[1]); cur = { a: r[0].width / r[0].height, w: r[0].width, h: r[0].height }; start = performance.now(); draw(start);
+    }).catch(function () { cv.hidden = true; still.hidden = false; still.src = base; });
   }
-  function setShape(s) {
-    shape = s; try { localStorage.setItem('cmpShape', s); } catch (e) {}
-    document.querySelectorAll('[data-shape]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === s)); });
-    fit(); go(+sel.value, true);   // reload both so each book lays itself out for the new screen shape
+  function draw(now) {
+    if (who !== 'mine' || !cur) return; raf = requestAnimationFrame(draw);
+    if (now - (draw.last || 0) < 30) return; draw.last = now;                         // 30 a second is plenty for paint
+    var d = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+    sx += (tx - sx) * .10; sy += (ty - sy) * .10;
+    var a = W / H, z = .95, kx = a > cur.a ? z : z * a / cur.a, ky = a > cur.a ? z * cur.a / a : z, rx = (1 - kx) / 2, ry = (1 - ky) / 2;
+    var g = calm ? 1 : Math.min(1, (now - start) / 7000); g = calm ? 1 : 1 - Math.pow(1 - g, 1.6);
+    gl.uniform2f(U.K, kx, ky); gl.uniform2f(U.C, sx * Math.max(0, rx - .012), sy * Math.max(0, ry - .012)); gl.uniform2f(U.T, sx * .020, sy * .012);
+    gl.uniform2f(U.PX, 1 / cur.w, 1 / cur.h); gl.uniform1f(U.t, now / 1000 % 1000); gl.uniform1f(U.g, g); gl.uniform1f(U.live, calm ? 0 : 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
-  document.getElementById('prev').onclick = function () { go(+sel.value - 1); };
-  document.getElementById('next').onclick = function () { go(+sel.value + 1); };
-  sel.onchange = function () { go(+sel.value); };
-  document.querySelectorAll('[data-shape]').forEach(function (b) { b.onclick = function () { setShape(b.dataset.shape); }; });
-  addEventListener('keydown', function (e) {
-    if (e.target.closest && e.target.closest('select')) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(+sel.value + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(+sel.value - 1); }
-  });
-  addEventListener('resize', fit);
-  document.querySelectorAll('[data-shape]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shape === shape)); });
-  fit();
-  go(parseInt((location.hash || '#1').slice(1), 10) || 0, true);
-  // and when the preview is redeployed while this tab is open, the new book reloads itself (its engine hash or plate
-  // stamp changes); a ↻ button reloads both by hand.
-  var stamp = null;
-  function look() {
-    fetch(NEW + '?probe=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = (t.match(/scene\.min\.js\?v=[a-z0-9]+/) || [''])[0] + (t.match(/\?p=\d+/) || [''])[0];
-      if (stamp && m && m !== stamp) { go(+sel.value, true); var b = document.getElementById('fresh'); if (b) { b.textContent = '↻ updated'; setTimeout(function () { b.textContent = '↻'; }, 4000); } }
-      stamp = m || stamp;
-    }).catch(function () {});
+  function show() {
+    document.querySelectorAll('[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === scene)); });
+    document.querySelectorAll('[data-w]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.w === who)); });
+    $('#again').hidden = who !== 'mine' || calm || !gl;
+    try { history.replaceState(null, '', '#' + scene + '-' + who); } catch (e) {}
+    if (frame) { frame.remove(); frame = null; }                                      // never two books in memory
+    if (who === 'yours') { run++; cancelAnimationFrame(raf); cv.hidden = still.hidden = true; frame = document.createElement('iframe'); frame.title = 'The book, page ' + S[scene].page; frame.allow = 'accelerometer; gyroscope'; frame.src = '/?cb=' + Date.now() + '#' + S[scene].page; stage.appendChild(frame); }
+    else mine();
   }
-  look(); setInterval(look, 30000);
-  var fr = document.getElementById('fresh'); if (fr) fr.onclick = function () { go(+sel.value, true); };
+  document.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { scene = b.dataset.s; askTilt(); show(); }; });
+  document.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { if (who === b.dataset.w) return; who = b.dataset.w; askTilt(); show(); }; });
+  $('#again').onclick = function () { askTilt(); start = performance.now(); };
+  addEventListener('keydown', function (e) { var k = ['came', 'paid', 'ran'], i = k.indexOf(scene); if (e.key === 'ArrowRight' && i < 2) scene = k[i + 1]; else if (e.key === 'ArrowLeft' && i > 0) scene = k[i - 1]; else return; show(); });
+  // looking round: tilt on a phone (it asks once, on the first tap), the pointer everywhere else
+  var cl = function (x) { return Math.max(-1, Math.min(1, x)); }, asked = false, g0 = null;
+  function onTilt(e) { if (e.beta == null) return; var r = Math.PI / 180, b = e.beta * r, c = e.gamma * r, X = Math.cos(b) * Math.sin(c), Y = -Math.sin(b), Z = -Math.cos(b) * Math.cos(c); if (!X && !Y) return;
+    var roll = Math.asin(cl(X)) / r, pitch = Math.atan2(-Z, -Y) / r; if (g0 == null) g0 = pitch; g0 += (pitch - g0) * .004; tx = cl(roll / 26); ty = cl((g0 - pitch) / 22); }
+  function askTilt() { if (asked) return; asked = true; var D = window.DeviceOrientationEvent; if (!D) return; if (D.requestPermission) D.requestPermission().then(function (s) { if (s === 'granted') addEventListener('deviceorientation', onTilt); }).catch(function () {}); }
+  if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission && 'ontouchstart' in window) { asked = true; addEventListener('deviceorientation', onTilt); }
+  stage.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { tx = cl(e.clientX / innerWidth * 2 - 1); ty = cl(e.clientY / innerHeight * 2 - 1); } });
+  stage.addEventListener('click', askTilt);
+  var last = shape(); addEventListener('resize', function () { if (shape() !== last) { last = shape(); if (who === 'mine') mine(); } });
+  document.addEventListener('visibilitychange', function () { if (who !== 'mine' || !cur) return; cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); });
+  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (who === 'mine') mine(); });
+  show();
 })();
 </script>
 </body>
