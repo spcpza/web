@@ -1,7 +1,7 @@
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
-const fan=(x,y,a,s=1,f=1)=>[[x,y,24*s,x+Math.cos(a)*20*s,y+Math.sin(a)*20*s,24*s],...[-.62,-.22,.17,.55].map((d,i)=>[x+Math.cos(a+d)*24*s,y+Math.sin(a+d)*24*s,11*s,x+Math.cos(a+d)*[60,68,66,56][i]*s,y+Math.sin(a+d)*[60,68,66,56][i]*s,8.5*s]),[x,y,12*s,x+Math.cos(a+f*1.35)*46*s,y+Math.sin(a+f*1.35)*46*s,9*s]];
+const fan=(x,y,a,s=1,f=1,sp=1)=>[[x,y,24*s,x+Math.cos(a)*20*s,y+Math.sin(a)*20*s,24*s],...[-.62,-.22,.17,.55].map((d,i)=>[x+Math.cos(a+d)*24*s,y+Math.sin(a+d)*24*s,11*s,x+Math.cos(a+d*sp)*[60,68,66,56][i]*s,y+Math.sin(a+d*sp)*[60,68,66,56][i]*s,8.5*s]),[x,y,12*s,x+Math.cos(a+f*1.35)*46*s,y+Math.sin(a+f*1.35)*46*s,9*s]];
 const POSE={
  // running, arms thrown wide (Luke 15:20)
  ran:{a:[425,985],head:[452,128,96],g:[
@@ -29,7 +29,7 @@ function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];
  for(const a of o.arms||[])(a.back?B:F).push({over:a.over,root:[a.p[0],a.p[1],78],c:[[a.p[0],a.p[1],44,a.p[2],a.p[3],36],[a.p[2],a.p[3],36,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.08,a.f||1)]});
  const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
  const T={hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-(o.sw||76),ch[1]-14,45,ch[0]+(o.sw||76),ch[1]-14,45],[ch[0],ch[1]+22,86,wx,wy,68],[wx,wy,68,hip[0],hip[1],75]]};
- return{a:o.a,h:o.h||940,head:[head[0],head[1],94],g:[...B,...g,T,...F],wounds:o.wounds};}
+ return{a:o.a,h:o.h||940,hands:(o.arms||[]).map(a=>[a.p[4]+Math.cos(a.a)*46,a.p[5]+Math.sin(a.a)*46]),head:[head[0],head[1],94],g:[...B,...g,T,...F],wounds:o.wounds};}
 const L1=[415,600,404,780,400,942,382,968],L2=[485,600,496,780,500,942,518,968],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,985]};
 const mir=p=>p.map((v,i)=>i%2?v:900-v),HP=Math.PI/2;
 Object.assign(POSE,{
@@ -38,7 +38,7 @@ Object.assign(POSE,{
  walk:man({...S0,head:[440,128],arms:[{back:1,p:[384,322,322,460,292,590],a:HP+.3,f:-1},{p:[520,322,588,452,574,588],a:HP+.1,f:1}],legs:[[480,600,548,770,612,922,588,966],[425,600,404,780,344,940,300,960]]}),
  open:man({...S0,arms:[{p:[376,322,276,436,160,470],a:Math.PI-.22,f:-1},{p:mir([376,322,276,436,160,470]),a:.22,f:1}]}),
  wide:man({...S0,arms:[{p:[376,312,250,310,112,250],a:Math.PI+.42,f:1},{p:mir([376,312,250,310,112,250]),a:-.42,f:-1}],wounds:[[96,242,9],[804,242,9],[392,962,8],[508,962,8]]}),
- up:man({...S0,arms:[{p:[380,310,268,236,190,96],a:-HP-.36,f:1},{p:mir([380,310,268,236,190,96]),a:-HP+.36,f:-1}]}),
+ up:man({...S0,arms:[{p:[380,308,286,184,206,38],a:-HP-.50,f:1},{p:mir([380,308,286,184,206,38]),a:-HP+.50,f:-1}]}),
  reach:man({...S0,head:[462,128],arms:[{back:1,p:[384,322,330,462,318,598],a:HP+.1,f:-1},{p:[520,318,664,350,806,308],a:-.22,f:-1}]}),
  hold:man({...S0,head:[458,130],arms:[{back:1,p:[384,322,322,456,330,590],a:HP,f:-1},{p:[516,314,628,216,676,76],a:-HP+.2,f:-1}]}),
  // seen from behind, walking, His hand let down to the child's height
@@ -47,6 +47,12 @@ Object.assign(POSE,{
  carry:man({...S0,head:[404,134],ch:[420,322],hip:[436,590],arms:[{back:1,p:[470,330,580,420,690,400],a:-.3,f:-1},{over:1,p:[400,338,500,498,668,486],a:-.22,f:-1}],legs:[[415,600,372,770,300,916,322,958],[470,600,520,768,556,938,600,962]]}),
  // one arm keeps the door, the other says come in (Rev 3:8, 22:17)
  door:man({...S0,arms:[{p:[380,316,250,290,120,262],a:Math.PI+.05,f:1},{p:[520,322,628,430,744,498],a:.42,f:1}]}),
+ // lifting the child up over His head; the child upon His shoulders (Luke 15:5); hand in hand with them all
+ toss:man({...S0,arms:[{p:[384,306,318,190,352,58],a:-HP+.10,f:1},{p:mir([384,306,318,190,352,58]),a:-HP-.10,f:-1}],legs:[[415,600,384,780,360,942,334,968],[485,600,516,780,540,942,566,968]]}),
+ ride:man({...S0,head:[450,150],arms:[{p:[372,324,236,420,308,500],a:.10,f:1},{p:mir([372,324,236,420,308,500]),a:Math.PI-.10,f:-1}],legs:[[415,600,400,770,392,930,374,962],[485,600,514,744,506,872,520,908]]}),
+ ring:man({...S0,arms:[{p:[376,322,266,470,168,600],a:Math.PI-.75,f:-1},{p:mir([376,322,266,470,168,600]),a:.75,f:1}]}),
+ // He made me with His own hands (Psalm 119:73): two hands, and the child sitting in them
+ cup:{a:[0,0],h:900,g:[{c:[[-1100,-330,150,-640,20,120],[-640,20,116,-300,118,80],...fan(-250,112,-.04,2.7,-1,.55)]},{c:[[1100,-330,150,640,20,120],[640,20,116,300,118,80],...fan(250,112,Math.PI+.04,2.7,1,.55)]}]},
  // kneeling close, an arm round him
  near:{...POSE.came,h:760},
  // only His arm, reaching down out of heaven (John 1:3)

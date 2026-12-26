@@ -17,7 +17,7 @@ window.paint=async function(o){
   const at=(x,y)=>cl(y*gx|0,0,gh-1)*gw+cl(x*gx|0,0,gw-1);
   // ── who is in the picture. x,y = where the feet touch (fractions), h = height ÷ picture height. Depth is read off the ground there.
   const FK=z=>-Math.floor(Math.log(z)*9)*1e4+5.5e3,FG=(o.figs||[]).map(q=>{const g={...q,x:q.x*W,y:q.y*H,h:q.h*H},i=at(g.x,g.y-2);g.z=q.z||Math.min(f[i*4+2]*.985,900);if(g.pose){g.P=POSE[g.pose];g.s=g.h/g.P.h;g.m=g.flip?-1:1;}return g;});
-  FG.sort((a,b)=>b.z-a.z||(a.pose?-1:1)-(b.pose?-1:1));FG.forEach((g,i)=>{g.key=FK(g.z)+i*300;});const HIM=FG.filter(g=>g.pose);for(const g of FG)if('on'in g){g.z=HIM[0].z;g.key=HIM[0].key+620;}o.near=o.near||Math.min(12,...FG.map(g=>g.z));
+  FG.sort((a,b)=>b.z-a.z||(a.pose?-1:1)-(b.pose?-1:1));FG.forEach((g,i)=>{g.key=FK(g.z)+i*300;});const HIM=FG.filter(g=>g.pose);for(const g of FG)if('on'in g){g.z=HIM[0].z;g.key=HIM[0].key+(g.on<0?-1:1)*620;}o.near=o.near||Math.min(12,...FG.map(g=>g.z));
   const loc=(g,x,y)=>[(x-g.x)/g.s*g.m+g.P.a[0],(y-g.y)/g.s+g.P.a[1]];
   const blur=(a,r)=>{const t=new Float32Array(a.length),b=new Float32Array(a.length),n=2*r+1;for(let y=0;y<gh;y++){let s=0;for(let x=-r;x<gw+r;x++){if(x+r<gw)s+=a[y*gw+x+r];if(x-r-1>=0)s-=a[y*gw+x-r-1];if(x>=0&&x<gw)t[y*gw+x]=s/n;}}for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<gh+r;y++){if(y+r<gh)s+=t[(y+r)*gw+x];if(y-r-1>=0)s-=t[(y-r-1)*gw+x];if(y>=0&&y<gh)b[y*gw+x]=s/n;}}return b;};
   const foc=o.focal*H;           // S: flat stroke records
@@ -118,7 +118,7 @@ window.paint=async function(o){
   if(PC.objs){await only(4,0,1);let zs=[];for(let i=0;i<gw*gh;i+=7)if(c[i*4+3]>=0)zs.push(f[i*4+2]);if(zs.length>30){zs.sort((a,b)=>a-b);const l=layer('built',zs[zs.length*.12|0]);take(l);body();}}
   for(const[i,t]of(PC.trees||[]).entries()){if(t.z<.7)continue;await only(3,i,1);let m=0;for(let q=0;q<gw*gh;q+=3)if(c[q*4+3]>=0)m++;if(m<25)continue;const l=layer('tree',t.z,{x:0,tw:t.s*foc/t.z*.07});take(l);body();let b=0,bx=0,bn=0;for(let y=gh-1;y>=0&&!bn;y--)for(let x=0;x<gw;x++)if(c[(y*gw+x)*4+3]===42||c[(y*gw+x)*4+3]===40){b=y;bx+=x;bn++;}if(bn){l.x=bx/bn/gx;l.y=b/gx;}}
   c=full.c;f=full.f;form();
-  for(const g of FG){let l;if('on'in g)l=LY.find(q=>q.him===HIM[0]);if(!l)l=layer(g.pose?'light':'one',g.dz||g.z,{x:g.x,y:g.y,air:g.air,him:g.pose?g:null,fig:g,tw:g.pose?g.h*.22:g.h*.30*(g.wide||1)});(l.figs=l.figs||[]).push(g);S=l.S;
+  for(const g of FG){let l;if('on'in g)l=LY.find(q=>q.him===HIM[0])||layer('light',HIM[0].dz||HIM[0].z,{x:HIM[0].x,y:HIM[0].y,air:HIM[0].air,him:HIM[0],fig:HIM[0],tw:HIM[0].h*.22});else if(g.pose)l=LY.find(q=>q.him===g);if(!l)l=layer(g.pose?'light':'one',g.dz||g.z,{x:g.x,y:g.y,air:g.air,him:g.pose?g:null,fig:g,tw:g.pose?g.h*.22:g.h*.30*(g.wide||1)});(l.figs=l.figs||[]).push(g);S=l.S;
     if(g.pose){if(g.halo!==0)halo(ring(g));light(g);}else{const w=window.CELL(g,await pic(window.__img[g.img]),{lab,rgb,push,play,R,N,cl,mix,ss,k,S,L:[LT[0]*W,LT[1]*H],base:g.key-19,tint:o.tint||[.80,.84,.98],rim:o.rim??.7});l.wash.push({g,im:w,key:g.key-20});}}
   const near=(x,y)=>LY.filter(l=>l.fig).sort((a,b)=>Math.hypot(a.x-x*W,a.y-a.fig.h*.5-y*H)-Math.hypot(b.x-x*W,b.y-b.fig.h*.5-y*H))[0];
   for(const h of o.halos||[]){S=near(h[0],h[1]).S;halo(h);}
@@ -130,7 +130,7 @@ window.paint=async function(o){
    else if(e.k==='rays'){const n=near(e.x,e.y);if(!e.z&&n&&!n.him&&e.r1<.1)fx({...e},n.S);else if(!e.z&&e.r1>.2||e.z>=11)fx(e,sky.S);else if(!e.z)fx(e,ground.S);else{const h=LY.find(l=>l.him);fx(e,h.S);}}
    else if(e.k==='fall')fx(e,layer('air',e.z).S);
    else if(e.k==='dots'&&e.m){for(const l of LY)if(l.c&&l!==sky){const f0=T.c;T.c=l.c;T.f=l.f;fx(e,l.S);T.c=f0;T.f=full.f;}}
-   else if(e.k==='dots'&&(e.z||!fire))fx(e,ground.S);
+   else if(e.k==='dots'&&(e.z||!fire))fx(e,(ground||sky).S);
    else{fire=fire||layer('fire',e.z||6.9);fx(e,fire.S);}}
   // a blade that stands in front of someone's feet goes with them
   if(ground){const st=LY.filter(l=>(l.fig||l.kind==='tree')&&!l.air&&l.y);ground.S=ground.S.filter(s=>{if(!s.root)return true;let best=null;for(const l of st)if(s.z<l.z&&Math.abs(s.root[0]-l.x)<l.tw&&s.root[1]>=l.y-2*k&&s[2]-s[5]*.6<l.y+2*k&&(!best||l.z<best.z))best=l;if(best){s[0]=8e6+s[0]*1e-3;best.S.push(s);return false;}return true;});}
@@ -205,7 +205,7 @@ window.paint=async function(o){
   if(o.maps){
    // how near the ground is, on a coarse net: 1 = where the child stands, 0 = the far sky. The ground is the only thing that has near and far in it.
    const nx=24,ny=40,net=[];let top=H;if(ground){const g=OUT.find(q=>q.l===ground),v=new Float32Array(gw*gh);top=g.y;for(let x=0;x<gw;x++){let u=0;for(let y=gh-1;y>=0;y--){const i=y*gw+x;if(ground.c[i*4+3]>=0)u=zf/ground.f[i*4+2];v[i]=u;}}const br=Math.round(gw*.012),b=blur(blur(v,br),br),one=blur(blur(new Float32Array(gw*gh).fill(1),br),br);for(let i=0;i<b.length;i++)b[i]/=one[i];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)net.push(Math.round(b[Math.min(gh-1,Math.round((g.y+(H-g.y)*j/ny)*gx))*gw+Math.min(gw-1,Math.round(i/nx*(gw-1)))]*1000)/1000);}
-   const sk=OUT.find(q=>q.l===sky),hs=Math.min(H,ground?Math.round(Math.max(...(()=>{const g=OUT.find(q=>q.l===ground),r=[];for(let x=0;x<W;x+=4){let y=0;while(y<g.h&&g.d[(y*W+x)*4+3]<250)y++;r.push(g.y+y);}return r;})())+H*.03):H),gr=OUT.find(q=>q.l===ground),big=document.createElement('canvas');big.width=W;big.height=hs+(gr?gr.h+4:0);const bx=big.getContext('2d');
+   const sk=OUT.find(q=>q.l===sky),hs=Math.min(H,ground?Math.round(Math.max(...(()=>{const g=OUT.find(q=>q.l===ground),r=[];for(let x=0;x<W;x+=4){let y=0;while(y<g.h&&g.d[(y*W+x)*4+3]<250)y++;r.push(g.y+y);}for(let y=g.h-1;y>=0;y-=2){let m=0;for(let x=0;x<W;x+=4)if(g.d[(y*W+x)*4+3]<40)m++;if(m>W*.01){r.push(g.y+y);break;}}return r;})())+H*.03):H),gr=OUT.find(q=>q.l===ground),big=document.createElement('canvas');big.width=W;big.height=hs+(gr?gr.h+4:0);const bx=big.getContext('2d');
    const put=(cx,q,x,y,h=q.h)=>{const i=new ImageData(q.d,q.w,q.h);cx.putImageData(i,x,y,0,0,q.w,h);};put(bx,sk,0,0,hs);if(gr)put(bx,gr,0,hs+4);window.__bg=big.toDataURL('image/png');
    const ob=OUT.filter(q=>q.l!==sky&&q.l!==ground),by=[...ob].sort((a,b)=>b.h-a.h),pack=wd=>{let ax=0,ay=0,row=0;const pos=by.map(q=>{if(ax+q.w+4>wd){ax=0;ay+=row;row=0;}const r=[ax+2,ay+2];ax+=q.w+4;row=Math.max(row,q.h+4);return r;});return[wd,ay+row,pos];},mw=Math.max(4,...ob.map(q=>q.w+4)),best=[1,1.2,1.5,1.8,2.2,2.6].map(q=>pack(Math.min(4000,Math.round(mw*q)))).filter(q=>q[1]<=4000).sort((a,b)=>a[0]*a[1]-b[0]*b[1])[0],wd=best[0],ah=best[1];by.forEach((q,i)=>{[q.tx,q.ty]=best[2][i];});const at2=document.createElement('canvas');at2.width=ob.length?wd:4;at2.height=ob.length?ah:4;const cx=at2.getContext('2d');for(const q of ob)put(cx,q,q.tx,q.ty);window.__ob=at2.toDataURL('image/png');
    const fn=24,flow=[];{const a=[0,1].map(e=>{const v=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)v[i]=sky.f[i*4+e]*(sky.c[i*4+3]===2?.15:1);return blur(blur(v,Math.round(gw*.022)),Math.round(gw*.022));});for(let j=0;j<fn;j++)for(let i=0;i<fn;i++){const q=Math.min(gh-1,Math.round((j+.5)/fn*hs*gx))*gw+Math.min(gw-1,Math.round((i+.5)/fn*gw));flow.push(Math.round(a[0][q]*100),Math.round(a[1][q]*100));}}

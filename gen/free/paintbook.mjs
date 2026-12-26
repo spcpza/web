@@ -3,7 +3,7 @@ import{spawn}from'node:child_process';import fs from'node:fs';import path from'n
 const HERE=path.dirname(fileURLToPath(import.meta.url)),a=process.argv.slice(2),opt=Object.fromEntries(a.filter(x=>x.startsWith('--')).map(x=>{const[k,v]=x.slice(2).split('=');return[k,v??'1'];})),[out,...want]=a.filter(x=>!x.startsWith('--'));fs.mkdirSync(out,{recursive:true});
 const{BOOK,OV,source}=await import('./book.mjs'),rd=f=>fs.readFileSync(path.join(HERE,f),'utf8'),s=+(opt.s||1),g=.8,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const jobs=[];for(const[n,P]of Object.entries(BOOK))if(!want.length||want.includes(n))for(const sh of opt.shape?[opt.shape]:['portrait','land'])jobs.push([n,P,sh]);
-const img=q=>{for(const d of['kids/'+q+'.png','../../cast-library/kid-'+q+'.webp','../../cast/kid-'+q+'.webp','../../cast/'+q+'.webp']){const f=path.join(HERE,d);if(fs.existsSync(f))return`data:image/${d.endsWith('png')?'png':'webp'};base64,`+fs.readFileSync(f).toString('base64');}throw new Error('no drawing '+q);};
+const img=q=>{for(const d of['poses/'+q+'.png','kids/'+q+'.png','../../cast-library/kid-'+q+'.webp','../../cast/kid-'+q+'.webp','../../cast/'+q+'.webp']){const f=path.join(HERE,d);if(fs.existsSync(f))return`data:image/${d.endsWith('png')?'png':'webp'};base64,`+fs.readFileSync(f).toString('base64');}throw new Error('no drawing '+q);};
 let bad=0;const t0=Date.now();
 async function worker(w){const PORT=9100+w*37+Math.floor(Math.random()*30),prof=fs.mkdtempSync('/tmp/free-');
  const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--allow-file-access-from-files',`--remote-debugging-port=${PORT}`,`--user-data-dir=${prof}`,'about:blank'],{stdio:'ignore'});
