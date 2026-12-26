@@ -74,15 +74,16 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, unit ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); c.width = c.height = 1; return t;
   }
-  var load = function (u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = u; }); };
+  // a dropped download is asked for again, three times, before we give up
+  var load = function (u, n) { n = n || 0; return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { if (n > 2) return no(new Error(u)); setTimeout(function () { load(u, n + 1).then(ok, no); }, 400 * (n + 1)); }; i.src = u + (n ? '&r=' + n : ''); }); };
   var shape = function () { return innerWidth < innerHeight ? 'portrait' : 'land'; };
   var run = 0;
   function mine() {
-    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=072de5dd';
+    var id = ++run, key = scene + '-' + shape(), base = '/free-art/' + key + '.webp?v=5cdf173b';
     cancelAnimationFrame(raf); still.alt = S[scene].alt; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', S[scene].alt);
     if (!gl || gl.isContextLost()) { cv.hidden = true; still.hidden = false; still.src = base; return; }
     cv.hidden = false; still.hidden = true;
-    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=072de5dd')]).then(function (r) {
+    Promise.all([load(base), load('/free-art/' + key + '-map.webp?v=5cdf173b')]).then(function (r) {
       if (id !== run || who !== 'mine') return;
       if (tex.p) { gl.deleteTexture(tex.p); gl.deleteTexture(tex.m); }
       tex.p = upload(0, r[0]); tex.m = upload(1, r[1]); cur = { a: r[0].width / r[0].height, w: r[0].width, h: r[0].height }; start = performance.now(); draw(start);

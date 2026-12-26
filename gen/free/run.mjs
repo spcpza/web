@@ -4,8 +4,16 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),a=process.argv.slice(2),
 const [scene,shape,out]=a.filter(x=>!x.startsWith('--'));fs.mkdirSync(out,{recursive:true});
 const SC=JSON.parse(fs.readFileSync(path.join(HERE,'scenes.json')))[scene][shape],s=+(opt.s||1),W=Math.round(SC.w*s),H=Math.round(SC.h*s),g=+(opt.g||.8);
 const rd=f=>fs.readFileSync(path.join(HERE,f),'utf8');
-const src=fs.readFileSync(path.join(HERE,'lib.glsl'),'utf8')+(scene==='ran'?'':rd('kidk.glsl'))+rd(scene+'.glsl').replace('//#common',()=>rd('common.glsl'));
-const PENS=fs.existsSync(path.join(HERE,scene+'.pen.mjs'))?(await import('./'+scene+'.pen.mjs')).default:null;
+const src=rd('lib.glsl')+`
+vec2 rotv(vec2 p,float a){return rot(a)*p;}
+#ifdef FIG
+#define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(n,t);}
+#define FIGv(a,b) 0.,0.
+#else
+#define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(f,t,v);}
+#define FIGv(a,b) a,b
+#endif
+`+rd('chibi.glsl')+rd(scene+'.glsl').replace('//#common',()=>rd('common.glsl')).replace('//#face',()=>rd('face.glsl'));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),PORT=9100+Math.floor(Math.random()*800),prof=fs.mkdtempSync('/tmp/free-');
 const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--allow-file-access-from-files',`--remote-debugging-port=${PORT}`,`--user-data-dir=${prof}`,'about:blank'],{stdio:'ignore'});
 const done=c=>{ch.kill('SIGKILL');setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true});}catch{}process.exit(c);},300);};
@@ -18,4 +26,4 @@ await call('Runtime.enable');await call('Page.navigate',{url:'file://'+path.join
 const t0=Date.now(),el=()=>((Date.now()-t0)/1000).toFixed(1)+'s';console.log(await ev('init()'));
 await ev(`gbuffer(${JSON.stringify({w:Math.round(W*g),h:Math.round(H*g),src,cam:SC.cam,lens:SC.lens})})`);console.log('scene',el());
 if(opt.under){await ev('under()');await save('window.__url',`${scene}-${shape}-under.jpg`);console.log('saved',el());done(0);}
-else{console.log(await ev(`paint(${JSON.stringify({W,H,scene,shape,maps:!!opt.maps,focal:SC.cam[3],cam:SC.cam,lens:SC.lens,pen:PENS,...SC.o})})`),el());await save('window.__url',`${scene}-${shape}.png`);if(opt.maps){await save('window.__aux',`${scene}-${shape}-aux.png`);}console.log('saved',el());done(0);}
+else{console.log(await ev(`figures(${JSON.stringify({w:W*2,h:H*2,src,cam:SC.cam,lens:SC.lens})})`),el());console.log(await ev(`paint(${JSON.stringify({W,H,scene,shape,maps:!!opt.maps,focal:SC.cam[3],cam:SC.cam,lens:SC.lens,...SC.o})})`),el());await save('window.__url',`${scene}-${shape}.png`);if(opt.maps){await save('window.__aux',`${scene}-${shape}-aux.png`);}console.log('saved',el());done(0);}

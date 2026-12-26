@@ -11,92 +11,32 @@ float ground(vec2 p){
  h-=.07*(1.-smoothstep(.55,.95,abs(x)));
  return h;}
 vec3 housePos(){return vec3(roadX(47.)+.2,ground(vec2(roadX(47.),47.))-.3,50.);}
-// ── the Father, running, arms open ──
-vec2 father(vec3 p){
- p-=FP; p.y-=ground(FP.xz)+.02;
- float bd=length(p-vec3(0,1.1,.2)); if(bd>2.6) return vec2(bd-2.2,20.);
- p.xz=rot(-.20)*p.xz;                       // turned a little to the child
- vec3 lp=p; p.x+=.07*(p.y-1.);              // the whole body thrown forward and across
- float a=atan(p.x,-p.z);
- // the shirt of the robe
- float d=rc(p,vec3(0,1.62,-.20),vec3(0,1.18,.0),.200,.150);
- d=smin(d,rc(p,vec3(-.13,1.69,-.19),vec3(.13,1.69,-.19),.10,.10),.10);
- d+=.014*sin(p.x*34.+p.y*9.)*smoothstep(1.62,1.25,p.y);
- // the skirt: belted, then flung out by the stride — deep hanging folds
- float yy=clamp((1.14-p.y)/.74,0.,1.);
- vec3 q=p; q.x+=.20*yy*yy; q.z-=.34*yy*yy-.10*yy; 
- float rad=mix(.165,.40,pow(yy,.85)); float aa=atan(q.x,-q.z);
- float fold=(.062*sin(aa*7.+1.2*sin(q.y*3.2)+.6)+.026*sin(aa*15.-q.y*4.))*smoothstep(.02,.55,yy);
- float sk=length(q.xz*vec2(1.,.92))-rad-fold; sk=max(sk,p.y-1.17); sk=max(sk,.40+.07*sin(aa*7.+.5)+.10*q.x-p.y); 
- float kn=rc(p,vec3(.06,1.05,-.05),vec3(.15,.80,-.43),.17,.135); kn=smin(kn,rc(p,vec3(.15,.80,-.43),vec3(.17,.50,-.36),.135,.15),.08);   // the knee driving through the cloth
- sk=smin(sk,kn+.012*sin(p.y*30.+p.x*14.),.10); d=smin(d,sk,.06);
- // wide sleeves, hanging and blown
- for(int i=0;i<2;i++){ float s=i==0?1.:-1.; vec3 m=vec3(lp.x*s,lp.yz); m.x+=.07*(lp.y-1.)*s;
-  vec3 S=vec3(.19,1.70,-.19),E=vec3(.60,1.68,-.36),W=vec3(.97,i==0?1.95:1.84,-.54);
-  float sl=rc(m,S,E,.118,.105); sl=smin(sl,rc(m,E,W,.105,.118),.06);
-  vec3 w=m; w.z+=.06*sin(m.x*10.+m.y*7.+float(i)); 
-  float dr=tri(w,E-vec3(.26,.0,0),W,vec3(.80,1.13,.02))-.024; 
-  sl=smin(sl,dr,.09)+.020*sin((m.x*.8+m.y*.25)*30.)*smoothstep(1.86,1.45,m.y);
-  sl=max(sl,-(length((m-W-vec3(.06,.03,-.03)))-.085));
-  d=smin(d,sl,.08);}
- vec2 r=vec2(d*.72,20.);
- float sash=max(abs(length((p-vec3(0,1.16,.0)).xz*vec2(1.,1.05))-.17)-.022,abs(p.y-1.165+.05*p.x)-.045); sash=min(sash,rc(p,vec3(-.10,1.14,-.17),vec3(-.24,.80,-.26),.03,.05)); if(sash<r.x) r=vec2(sash*.8,21.);
- // the mantle, flying behind Him
- vec3 w=p; w.z+=.11*sin(p.x*6.+p.y*4.)+.05*sin(p.y*11.-p.x*3.); w.x+=.05*sin(p.y*7.+p.z*4.);
- float c=tri(w,vec3(-.2,1.76,-.06),vec3(.2,1.76,-.06),vec3(-1.30,1.18,1.0));
- c=min(c,tri(w,vec3(.2,1.76,-.06),vec3(-1.30,1.18,1.0),vec3(-.96,.50,1.15)));
- c=min(c,tri(w,vec3(.2,1.76,-.06),vec3(-.96,.50,1.15),vec3(.10,.36,1.0)));
- c=min(c,tri(w,vec3(.2,1.76,-.06),vec3(.10,.36,1.0),vec3(.76,.80,.8)));
- c=smin(c,rc(p,vec3(-.20,1.775,-.12),vec3(.20,1.775,-.12),.075,.075)+.02,.06)-.03;
- if(c*.7<r.x) r=vec2(c*.7,21.);
- // hands
+const float HS=1.52, KS=1.28;
+vec3 himSpace(vec3 p){ p-=FP; p.y-=ground(FP.xz)-.02; p.xz=rot(-.20)*p.xz; p/=HS; p.xy=rot(.10)*p.xy; p.yz=rot(-.06)*p.yz; return p; }
+vec3 headOf(vec3 q){ vec3 H=q-vec3(0.,.985,-.05); H.xy=rot(-.16)*H.xy; return H/.245; }
+vec3 headSpace(vec3 p){ return headOf(himSpace(p)); }
+vec2 father(vec3 p0){
+ float bd=length(p0-FP-vec3(0,1.,.2)); if(bd>2.6) return vec2(bd-2.2,20.);
+ vec3 p=himSpace(p0); float a=atan(p.x,-p.z);
+ // the robe: a bell, swung back by the stride
+ float yy=clamp((.74-p.y)/.52,0.,1.); vec3 q=p; q.x+=.10*yy*yy; q.z-=.16*yy*yy; float aa=atan(q.x,-q.z);
+ float d=length(q.xz*vec2(1.,1.06))-mix(.115,.285,pow(yy,.95))-(.020*sin(aa*6.+.5)+.006*sin(aa*13.))*smoothstep(.15,.9,yy); d=smax(d,p.y-.765,.05); d=smax(d,.225+.030*sin(aa*6.+.4)+.10*q.x-p.y,.035);
+ d=smin(d,ell(p-vec3(.10,.40,-.17),vec3(.125,.145,.13)),.10);           // the knee coming through
  float hn=1e3;
- for(int i=0;i<2;i++){ float s=i==0?1.:-1.; vec3 m=vec3(lp.x*s,lp.yz); m.x+=.07*(lp.y-1.)*s; vec3 W=vec3(1.03,i==0?1.98:1.87,-.57); vec3 dirr=normalize(vec3(.75,.42,-.45));
-  hn=min(hn,cap(m,W-dirr*.12,W,.034)); hn=smin(hn,ell(m-W-dirr*.06,vec3(.066,.058,.045)),.03);
-  for(int k=0;k<4;k++){float f=(float(k)-1.5); hn=smin(hn,cap(m,W+dirr*.09+vec3(-.3*f*.02,f*.029,0),W+dirr*(.225-abs(f)*.014)+vec3(-.03*f,f*.060,0.),.0165),.018);}
-  hn=smin(hn,cap(m,W+vec3(-.01,.04,-.02),W+vec3(.0,.15,-.05),.019),.025);}
+ for(int i=0;i<2;i++){ float s=i==0?1.:-1.; vec3 m=vec3(p.x*s,p.yz); vec3 S=vec3(.115,.695,-.01),W=i==0?vec3(.440,.850,-.17):vec3(.445,.770,-.17),D=normalize(W-S);
+  float sl=rc(m,S,W,.080,.108); vec3 dr=vec3(.33,.60,-.06); sl=smin(sl,rc(m,mix(S,W,.55),mix(W,dr,.62),.07,.080),.09); sl=smax(sl,dot(m-W,D)-.006,.016); sl=smax(sl,-(length(m-W-D*.05)-.082),.012);
+  d=smin(d,sl,.05); hn=min(hn,min(hand(m,W+D*.035,D,normalize(cross(D,vec3(0,0,1))),1.12),cap(m,W-D*.08,W+D*.05,.044))); }
+ vec2 r=vec2(d*.8,20.);
+ float sash=smax(abs(length((q.xz)*vec2(1.,1.06))-mix(.115,.285,pow(yy,.95)))-.020,abs(p.y-.585-.05*p.x)-.030,.012); sash=min(sash,rc(p,vec3(-.10,.575,-.14),vec3(-.185,.40,-.21),.022,.036)); sash=min(sash,rc(p,vec3(-.09,.575,-.14),vec3(-.08,.40,-.235),.022,.032)); sash=min(sash,sph(p-vec3(-.095,.58,-.145),.036)); if(sash<r.x) r=vec2(sash*.8,24.);
+ // the cloak: one full sail of cloth, thrown up behind Him by the running
+ vec3 w=p-vec3(-.16,.50,.40); float cu=atan(w.x,1.)*1.; float sail=w.z-.10+.55*w.x*w.x+.25*w.y*w.y-.045*sin(w.x*13.+3.*w.y+1.)-.03*sin(w.y*11.);
+ float ol=smax(length(vec2(w.x*.80,w.y*1.25+.28*w.x-.10*sin(w.x*6.)))-.46-.035*sin(atan(w.y,w.x)*7.),p.y-.86-.1*p.x,.06); float c=smax(abs(sail)*.62-.020,ol,.03);
+ c=smin(c,rc(p,vec3(-.10,.745,-.0),vec3(.10,.745,-.0),.070,.070),.05); if(c*.62<r.x) r=vec2(c*.62,21.);
  if(hn<r.x) r=vec2(hn,22.);
- // head, hair, beard
- vec3 H=p-vec3(0.,2.05,-.34); H.xy=rot(-.12)*H.xy; H/=1.10;
- float hd=ell(H,vec3(.100,.142,.122)); hd=smin(hd,cap(H,vec3(0,.02,-.115),vec3(0,-.035,-.142),.013),.02); hd=smin(hd,cap(H,vec3(-.05,.038,-.108),vec3(.05,.038,-.108),.012),.02);
- for(int i=0;i<2;i++){float s=i==0?1.:-1.; hd=max(hd,-(length(H-vec3(.042*s,.008,-.128))-.021));}
- hd=smin(hd,cap(p,vec3(0,1.78,-.2),vec3(0,1.97,-.31),.07),.05); hd*=1.;
- if(hd<r.x) r=vec2(hd,22.);
- float hair=ell(H-vec3(0,.045,.05),vec3(.130,.142,.137)); hair=max(hair,-ell(H-vec3(0,-.04,-.15),vec3(.088,.132,.13)));
- vec3 hw=H; hw.x+=.022*sin(H.y*24.); 
- hair=smin(hair,rc(hw,vec3(-.10,.02,.04),vec3(-.30,-.10,.24),.058,.022),.06); hair=smin(hair,rc(hw,vec3(-.09,-.02,.05),vec3(-.23,-.22,.20),.055,.02),.05); hair=smin(hair,rc(hw,vec3(.10,.0,.05),vec3(.07,-.2,.16),.06,.03),.06);
- float brd=smin(ell(H-vec3(0,-.118,-.088),vec3(.074,.078,.060)),rc(H,vec3(0,-.15,-.095),vec3(-.05,-.27,-.05),.048,.012),.05); brd=max(brd,-ell(H-vec3(0,-.083,-.150),vec3(.034,.014,.03)));
- hair=min(hair,brd)+.005*sin(H.y*60.+H.x*50.);
- if(hair*1.0<r.x) r=vec2(hair*.8,23.);
- // bare shins and feet: one striking the road, one kicked up behind
- float ft=rc(p,vec3(.17,.56,-.36),vec3(.19,.12,-.22),.062,.042); ft=smin(ft,rc(p,vec3(.19,.075,-.20),vec3(.20,.045,-.42),.045,.034),.04);
- ft=min(ft,rc(p,vec3(-.24,.55,.40),vec3(-.40,.44,.74),.06,.04)); ft=smin(ft,rc(p,vec3(-.40,.44,.74),vec3(-.43,.27,.80),.044,.032),.04);
- if(ft<r.x) r=vec2(ft,22.);
- return r;}
-// ── the child, small, hooded, from behind, one step short ──
-vec2 kid(vec3 p){
- p-=KP; p.y-=ground(KP.xz);
- float bd=length(p-vec3(0,.6,0)); if(bd>1.3) return vec2(bd-1.,10.);
- p.xz=rot(.26)*p.xz; p/=1.10;
- float a=atan(p.x,-p.z); float yy=clamp((.68-p.y)/.55,0.,1.);
- vec3 q=p; q.x+=.05*yy*yy; q.z+=.04*yy;
- float d=length(q.xz)-mix(.135,.285,pow(yy,1.15))-(.030*sin(a*6.+.8+1.3*sin(p.y*5.))+.012*sin(a*13.))*smoothstep(.1,.8,yy); d=max(d,p.y-.70); d=max(d,.150+.028*sin(a*6.+.6)-p.y);
- d=smin(d,ell(p-vec3(0,.655,.0),vec3(.165,.08,.14)),.06);
- for(int i=0;i<2;i++){ float s=i==0?1.:-1.; vec3 m=vec3(p.x*s,p.yz); vec3 E=i==0?vec3(.27,.70,.12):vec3(.27,.58,.12),W=i==0?vec3(.42,.90,.22):vec3(.44,.64,.24);
-  float sl=smin(rc(m,vec3(.10,.655,.02),E,.070,.075),rc(m,E,W,.075,.092),.05); sl+=.008*sin(m.x*48.+m.y*20.); sl=max(sl,dot(m-W,normalize(W-E))-.01); sl=max(sl,-(length(m-W-normalize(W-E)*.05)-.075)); d=smin(d,sl,.05);}
- vec3 h=p-vec3(.0,.915,.0); h.xy=rot(-.10)*h.xy;
- float hd=ell(h,vec3(.215,.228,.225)); hd=smin(hd,rc(h,vec3(0,.10,-.06),vec3(.03,.275,-.19),.14,.022),.12); hd=smin(hd,ell(h-vec3(0,-.18,-.06),vec3(.185,.085,.155)),.07);
- hd=max(hd,-ell(h-vec3(0,-.03,.2),vec3(.165,.18,.16)));
- float sag=.014*sin(h.y*34.+abs(h.x)*26.)*smoothstep(.0,-.16,h.y); hd+=sag; hd-=.010*smoothstep(.022,.0,abs(h.x))*smoothstep(-.18,-.05,h.y);   // the seam down the hood
- d=min(d,hd);
- vec2 r=vec2(d*.72*1.10,10.);
- float s=ell(h-vec3(0,-.01,.05),vec3(.165,.18,.165));
- for(int i=0;i<2;i++){ float g=i==0?1.:-1.; vec3 m=vec3(p.x*g,p.yz); vec3 W=i==0?vec3(.42,.90,.22):vec3(.44,.64,.24),D=i==0?normalize(vec3(.45,.8,.3)):normalize(vec3(.85,.28,.4));
-  s=min(s,cap(m,W-D*.05,W+D*.02,.034)); s=smin(s,sph(m-W-D*.055,.045),.02); vec3 U=normalize(cross(D,vec3(0,0,1))); for(int k=0;k<4;k++){float f=float(k)-1.5; s=smin(s,cap(m,W+D*.08+U*f*.022,W+D*(.150-abs(f)*.008)+U*f*.040,.0145),.014);} s=smin(s,cap(m,W+D*.05,W+D*.075-U*.075*(i==0?1.:-1.),.015),.015);}
- s=min(s,cap(p,vec3(.10,.22,.07),vec3(.105,.06,.07),.05)); s=min(s,cap(p,vec3(.105,.045,.06),vec3(.11,.04,.14),.046));
- s=min(s,cap(p,vec3(-.12,.24,-.08),vec3(-.125,.13,-.16),.05)); s=min(s,cap(p,vec3(-.125,.12,-.18),vec3(-.13,.035,-.12),.045));
- if(s*1.10<r.x) r=vec2(s*1.10,11.);
- return r;}
+ float ft=smin(cap(p,vec3(.10,.32,-.16),vec3(.120,.13,-.23),.050),ell(p-vec3(.150,.072,-.265),vec3(.085,.046,.080)),.03); for(int k=0;k<4;k++) ft=smin(ft,sph(p-vec3(.115+.036*float(k),.058,-.335+.010*float(k*k)*.6),.021-.0018*float(k)),.010);
+ ft=min(ft,smin(cap(p,vec3(-.12,.34,.02),vec3(-.265,.245,.13),.050),ell(rotxy(p-vec3(-.315,.205,.15),.9),vec3(.045,.085,.050)),.03)); if(ft<r.x) r=vec2(ft,22.);
+ vec2 h=headD(headOf(p),1.,.75); h.x*=.245; if(h.x<r.x) r=h; r.x*=HS; return r;}
+vec2 kid(vec3 p){ p-=KP; p.y-=ground(KP.xz)-.01; p.xz=rot(-.34)*p.xz; vec2 r=kidStand(p/KS); r.x*=KS; return r; }
 // ── the Father's house: one tall tower, two shoulders, the door left open ──
 vec2 house(vec3 p){
  p-=housePos(); float bd=length(p-vec3(0,5,0)); if(bd>16.) return vec2(bd-14.,30.);
@@ -133,11 +73,12 @@ vec2 trees(vec3 p){
  return r;}
 vec2 mapO(vec3 p){ vec2 r=vec2((p.y-ground(p.xz))*.78,1.); vec2 q=kid(p); if(q.x<r.x) r=q; if(p.z>2.5){ q=trees(p); if(q.x<r.x) r=q; } else r.x=min(r.x,max(.6,3.2-p.z)); if(p.z>28.){q=house(p); if(q.x<r.x) r=q;} else r.x=min(r.x,34.-p.z); return r;}
 vec2 map(vec3 p){ vec2 r=mapO(p),q=father(p); return q.x<r.x?q:r; }
+//#face
 vec3 nrm(vec3 p,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*map(p+k.xyy*e).x+k.yyx*map(p+k.yyx*e).x+k.yxy*map(p+k.yxy*e).x+k.xxx*map(p+k.xxx*e).x);}
 float shadow(vec3 o,vec3 d,float mx,float k){float t=.06,s=1.;for(int i=0;i<60;i++){float h=mapO(o+d*t).x;s=min(s,k*h/t);if(s<.01||t>mx)break;t+=clamp(h,.04,1.6);}return clamp(s,0.,1.);}
 float ao(vec3 p,vec3 n){float s=0.,w=1.;for(int i=1;i<5;i++){float h=.07*float(i*i);s+=w*max(0.,h-map(p+n*h).x);w*=.55;}return clamp(1.-1.5*s,0.,1.);}
 vec2 proj(vec3 p){vec3 q=p-CAM.xyz;return vec2(q.x/q.z*CAM.w*RES.y/RES.x+.5-LENS.y,LENS.x-q.y/q.z*CAM.w);}
-vec3 LP(){return FP+vec3(0,ground(FP.xz)+1.45,-.15);}
+vec3 LP(){return FP+vec3(0,ground(FP.xz)+1.25,-.15);}
 // ── the sky: morning breaking out of the house; the old night still turning overhead ──
 float vort(vec2 p,vec2 c,float r,float s){vec2 d=p-c;return s*exp(-dot(d,d)/(r*r));}
 float psi(vec2 p,vec2 g){ // stream function; strokes run along its level lines
@@ -191,16 +132,8 @@ void main(){
    vec3 ro2=ramp(v*1.15+.10,0x2c2766,0x7a5488,0xd9975e,0xfad684,0xfff6d0); {float fs=length((p.xz-vec2(.74,2.60))*vec2(1.,1.5)); ro2=mix(ro2,hx(0xb8663c),.75*smoothstep(.42,.05,fs)); ro2=mix(ro2,hx(0xe8a050),.40*smoothstep(1.1,.3,length((p.xz-vec2(.55,2.95))*vec2(1.,.9))));}
    c=mix(gr,ro2,rd2); mt=rd2>.5?3.:1.;
    float zz=.4; tg=rd2>.5?normalize(vec3(roadX(p.z+zz)-roadX(p.z),ground(vec2(roadX(p.z+zz),p.z+zz))-ground(vec2(roadX(p.z),p.z)),zz)+vec3(.9*(nn-.5),0,0)):normalize(cross(n,vec3(.25*sin(p.x*.4),0,1.))); }
- else if(mt==10.){ float sf=dot(n,normalize(vec3(-.5,.55,-.6))); float cr=clamp(map(p+n*.045).x/.045,0.,1.)*clamp(map(p+n*.11).x/.09,0.,1.); c=ramp(-.02+.34*max(sf,0.)*cr+.24*cr+v*.42+.40*rim,0x18206e,0x2550c4,0x3f92f0,0x9bdcfa,0xfff2c0); tg=dn; }
- else if(mt==11.){ c=ramp(.16+.2*max(dot(n,normalize(vec3(-.5,.55,-.6))),0.)+v*.6+.4*rim,0x1c1230,0x4a2c3c,0x855042,0xd99a5e,0xffe0a0); tg=dn; }
- else if(mt>=20.&&mt<24.){ // He is not lit; He is the light. Form comes from depth of fold, in gold and rose, never grey.
-   float cr=clamp((map(p+n*.05).x)/.05,0.,1.)*clamp(map(p+n*.13).x/.10,0.,1.); float f=.20+.42*max(dot(n,normalize(vec3(-.55,.50,-.62))),0.)+.42*cr;
-   float edge=pow(1.-max(dot(n,-rd),0.),1.8);
-   if(mt==20.) c=ramp(f-.10*edge,0xb8482e,0xee9440,0xffd068,0xfff0b8,0xfffdf2);
-   else if(mt==21.) c=ramp(f*.92-.20*edge,0x5a1048,0xac1f3c,0xe64a2c,0xff9444,0xffd888);
-   else if(mt==22.) c=ramp(f*.86-.20*edge-(p.y<ground(FP.xz)+.6?.10:0.),0x7a3230,0xb8623c,0xe8a068,0xffd6a0,0xfff4dc);
-   else c=ramp(f*.80-.14*edge+.10*sin(p.x*70.+p.y*46.),0x6a3020,0xa8602a,0xdc9a3e,0xffd97a,0xfff6d0);
-   tg=dn; if(mt==21.) tg=normalize(vec3(-.5,-.8,.9)-n*dot(n,vec3(-.5,-.8,.9))); if(mt==20.&&p.y-ground(FP.xz)>1.6&&abs(p.x-FP.x)>.3) tg=normalize(vec3(sign(p.x-FP.x)*.3,-1,0)); v=f; }
+ else if(mt==10.||mt==11.){ c=kidCol2(mt,p,n,rd,L,sh,0.); tg=dn; }
+ else if(mt>=20.&&mt<25.){ c=figCol(mt,p,n,rd,1.,0.); tg=dn; if(mt==21.) tg=normalize(vec3(-.5,-.8,.9)-n*dot(n,vec3(-.5,-.8,.9))); v=.9; }
  else if(mt==30.){ float w=.30+.34*max(-n.z,0.)+.25*max(n.y,0.)+.26*A0-.20+.16*smoothstep(7.,0.,length(p-housePos()-vec3(0,1.,-3.)))-.34*max(n.x,0.); vec3 q=p-housePos(); float win=0.; vec2 k=vec2(abs(q.x),q.y);
    win=max(win,step(length(vec2(k.x,(k.y-6.4)*.8)),.52)); win=max(win,step(abs(k.x-4.7),.26)*step(abs(k.y-3.6),.55)); win=max(win,step(abs(k.x-2.75),.24)*step(abs(k.y-2.2),.5)); win=max(win,step(abs(k.x-7.3),.2)*step(abs(k.y-1.6),.4)); 
    c=ramp(w+.12*(nn-.5),0x7a2f5e,0xc85a34,0xf2a83a,0xffe286,0xfffce6); if(win>0.&&n.z<-.5) {c=hx(0xfffef0); mt=32.;} tg=abs(n.y)>.6?vec3(1,0,0):vec3(0,1,0); }
@@ -211,5 +144,5 @@ void main(){
  else { c=ramp(v,0x15143c,0x3a2650,0x7a4a44,0xd08a4c,0xffd488); tg=vec3(0,1,0); }
  if(mt>=40.) c=mix(c,hx(0x5a86c4),.42*smoothstep(14.,55.,p.z));
  vec2 a=proj(p),b=proj(p+tg*.02*t); vec2 f=(b-a)*vec2(RES.x/RES.y,1.); f=length(f)>1e-6?normalize(f):vec2(0,1);
- o0=vec4(c,mt); o1=vec4(f,t,v);
+ OUT(c,mt,f,t,v,n)
 }

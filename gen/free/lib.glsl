@@ -27,3 +27,6 @@ float tri(vec3 p,vec3 a,vec3 b,vec3 c){vec3 ba=b-a,pa=p-a,cb=c-b,pb=p-b,ac=a-c,p
  min(min(d2(ba*clamp(dot(ba,pa)/d2(ba),0.,1.)-pa),d2(cb*clamp(dot(cb,pb)/d2(cb),0.,1.)-pb)),d2(ac*clamp(dot(ac,pc)/d2(ac),0.,1.)-pc)):dot(n,pa)*dot(n,pa)/d2(n));}
 vec3 hx(int c){return vec3(float((c>>16)&255),float((c>>8)&255),float(c&255))/255.;}
 vec3 ramp(float v,int a,int b,int c,int d,int e){v=clamp(v,0.,1.)*4.;vec3 r=mix(hx(a),hx(b),smoothstep(0.,1.,v));r=mix(r,hx(c),smoothstep(1.,2.,v));r=mix(r,hx(d),smoothstep(2.,3.,v));return mix(r,hx(e),smoothstep(3.,4.,v));}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+float ell2(vec3 p,float r){return ell(p,vec3(r,r*.92,r*.92));}
+vec3 rotxy(vec3 p,float a){p.xy=rot(a)*p.xy;return p;}
