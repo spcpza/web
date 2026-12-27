@@ -34,13 +34,13 @@
   // Only what moves in the world moves by itself: skies run along their swirls, trees lean in the wind from the root, fire flickers. People hold still.
   var STEP = { portrait: [.060, .020], land: [.034, .012] };       // gen/free/towebp.py checks the same numbers
   var VS = 'attribute vec4 p,q;varying vec2 v,b;varying float k,l;uniform vec2 K,C,T,C2;uniform float t,S;' +
-    'uniform sampler2D N;uniform float G;varying vec2 n;void main(){n=p.zw*C2;float D=q.x;if(G>.5)D*=1.+(texture2D(N,n).b*255.-85.)/340.;vec2 o=p.xy-T*(D-.45);float g=.6+.4*sin(t*.37+p.x*2.5);' +
+    'uniform sampler2D N;uniform float G;varying vec2 n;void main(){n=p.zw*C2;float D=q.x;if(G>.5)D*=1.+(texture2D(N,n).b*255.-85.)*2.1/340.;vec2 o=p.xy-T*(D-.45);float g=.6+.4*sin(t*.37+p.x*2.5);' +
     'if(q.z==2.)o.x+=q.y*g*(sin(t*.9-p.x*5.)+.35*sin(t*2.3-p.x*9.))*S;if(q.z==3.)o.x+=q.y*(.6*sin(t*6.1+p.y*40.)+.4*sin(t*9.7+p.y*63.))*S;if(q.z==4.)o+=q.y*vec2(sin(t*.7+q.w),cos(t*.9+q.w*2.))*S;' +
     'v=p.zw;b=p.xy;k=q.z;l=q.w;vec2 s=(o-.5-C)/K;gl_Position=vec4(s.x*2.,-s.y*2.,0.,1.);}';
   var FS = 'precision highp float;varying vec2 v,b;varying float k,l;uniform sampler2D P,F,N;uniform float G;varying vec2 n;uniform vec2 L,PX;uniform float t,S;' +
     'void main(){vec2 s=v;float w=0.;if(k==1.){vec2 f=texture2D(F,vec2(v.x,l)).rg*2.-1.004;float a=dot(b,vec2(7.,4.))+1.1*sin(b.y*8.+1.3)+.9*sin(b.x*6.-b.y*5.),g=.62+.38*sin(t*.41+b.x*3.+b.y*2.);w=(.72*sin(t*.95-a)+.28*sin(t*2.15-a*1.9+1.))*g;s+=f*PX*11.*S*w;w=.07*sin(t*.95-a+1.2)*g*S;}' +
     'vec4 c=texture2D(P,s);if(c.a<.004)discard;vec2 e=PX*1.5;vec3 m=vec3(.3,.59,.11);vec2 r=vec2(dot(texture2D(P,s+vec2(e.x,0.)).rgb-texture2D(P,s-vec2(e.x,0.)).rgb,m),dot(texture2D(P,s+vec2(0.,e.y)).rgb-texture2D(P,s-vec2(0.,e.y)).rgb,m));' +
-    'c.rgb*=1.+w+clamp(dot(r,L),-.3,.3)*smoothstep(.97,1.,c.a);if(G>.5&&k!=3.){vec2 m2=(texture2D(N,n).rg*255.-128.)/120.;float z=dot(m2,L)*(k==0.?l:1.);c.rgb*=1.+z*(z>0.?vec3(.52,.44,.26):vec3(.56,.54,.34));}gl_FragColor=c;}';                                        // the ridges of paint catch the light as you turn
+    'c.rgb*=1.+w+clamp(dot(r,L),-.3,.3)*smoothstep(.97,1.,c.a);if(G>.5&&k!=3.){vec2 m2=(texture2D(N,n).rg*255.-128.)/120.;float z=dot(m2,L)*(k==0.?l:1.);c.rgb*=1.+z*(z>0.?vec3(.72,.60,.34):vec3(.72,.70,.44));}gl_FragColor=c;}';                                        // the ridges of paint catch the light as you turn
   function boot() {
     try {
       gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' }); if (!gl) return;      // no WebGL 2: the plain pictures are the book
@@ -70,14 +70,14 @@
       return tree ? [o.d, up * up * H * .020, 2, 0] : fire ? [o.d, up * up * H * .035, 3, 0] : o.a ? [o.d, .006, 4, i * 1.7] : [o.d, 0, 0, o.k === 'light' ? 0 : 1]; }, Math.max(8, Math.ceil(o.h / 36)), fire ? 1 : Math.max(2, Math.ceil(o.w / 36))); });
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); return [n1, n2, V.length / 8];
   }
-  function ready(im) { return new Promise(function (ok, no) { if (im.complete && im.naturalWidth) return ok(im); im.addEventListener('load', function () { ok(im); }, { once: true }); setTimeout(no, 20000); }); }
-  function wakeUp(i) {                                      // the page has settled: bring its picture to life
+  function ready(im) { return new Promise(function (ok, no) { if (im.complete && im.naturalWidth) return ok(im); im.addEventListener('load', function () { ok(im); }, { once: true }); im.addEventListener('error', no, { once: true }); setTimeout(no, 20000); }); }
+  function wakeUp(i, again) {                                      // the page has settled: bring its picture to life
     if (!gl || gl.isContextLost()) return; var id = ++job, u = url(i), bg = new Image(), ob = new Image(), rl = new Image(); if (cur && cur.u === u) return; bg.src = url(i, '-bg.webp'); ob.src = url(i, '-ob.webp'); rl.src = url(i, '-rl.webp');
     Promise.all([fetch(url(i, '.json')).then(function (r) { return r.json(); }), ready(art[i]), ready(bg), ready(ob), ready(rl)]).then(function (R) {
       if (id !== job || at() !== i || !gl || gl.isContextLost()) return; cancelAnimationFrame(raf); cv.classList.remove('on');
       var j = R[0], n = stage(j); upload(0, bg); upload(1, ob); upload(2, j); upload(3, rl); bg.src = ob.src = rl.src = ''; cur = { i: i, u: u, t0: performance.now() + 420, step: STEP[shape()], n: n, bg: j.bg, ob: j.ob, c2: [j.ob[0] / j.rl[0], j.ob[1] / j.rl[1]] }; art[i].after(cv); draw.last = 0; draw(performance.now());
       requestAnimationFrame(function () { cv.classList.add('on'); });
-    }).catch(function () {});
+    }).catch(function () { again = again || 0; if (id === job && again < 4) setTimeout(function () { if (id === job && at() === i) wakeUp(i, again + 1); }, 800 << again); });      // a picture that did not arrive is asked for again, not given up on
   }
   var cl = function (x) { return Math.max(-1, Math.min(1, x)); };
   function draw(now) {
