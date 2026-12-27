@@ -31,7 +31,7 @@ window.paint=async function(o){
   // soft pools of light laid into the scene before it is painted
   for(const[x,y,r,col,q,z]of o.glow||[]){const C=hex(col),X=x*W,Y=y*H,Q=r*H;for(let j=Math.max(0,(Y-Q)*gx|0);j<Math.min(gh,(Y+Q)*gx);j++)for(let i=Math.max(0,(X-Q)*gx|0);i<Math.min(gw,(X+Q)*gx);i++){const n=(j*gw+i)*4;if(z&&f[n+2]<z)continue;const d=Math.hypot(i/gx-X,j/gx-Y)/Q,u=(1-ss(0,1,d))*q;if(u>0)for(let e=0;e<3;e++)c[n+e]=mix(c[n+e],C[e],u);}}
   // everyone stands in a shadow that falls away from the light
-  if(!thing)for(const g of FG){if(g.air)continue;const sh=g.sh||o.sh||[0,0],a=(g.pose?.20:.21)*g.h*(g.wide||1),b=a*.24;for(let q=0;q<6;q++){const x=g.x+(g.shx||0)*g.h+sh[0]*g.h*q/5,y=g.y-b*.35+sh[1]*g.h*q/5,u=.80*(1-q/7);if(q&&!sh[0]&&!sh[1])break;
+  if(!thing)for(const g of FG){if(g.air)continue;const sh=g.sh||o.sh||[0,0],a=(g.pose?.20:g.img&&/^(sheep)/.test(g.img)?.30:.23)*g.h*(g.wide||1),b=a*.25;for(let q=0;q<6;q++){const x=g.x+(g.shx||0)*g.h+sh[0]*g.h*1.35*q/5,y=g.y-b*.30+sh[1]*g.h*1.35*q/5,u=(g.pose?.80:.98)*(1-q/7.5);if(q&&!sh[0]&&!sh[1])break;
     for(let j=Math.max(0,(y-b*1.4)*gx|0);j<Math.min(gh,(y+b*1.4)*gx);j++)for(let i=Math.max(0,(x-a*1.4)*gx|0);i<Math.min(gw,(x+a*1.4)*gx);i++){const n=(j*gw+i)*4;if(c[n+3]<=0||c[n+3]===2)continue;const z=(1-ss(.35,1.35,Math.hypot((i/gx-x)/a,(j/gx-y)/b)))*u*(q?.55:1);c[n]*=1-.55*z;c[n+1]*=1-.63*z;c[n+2]*=1-.27*z;}}}
   // light needs dark to stand against: what is behind Him deepens as it nears Him
   for(const g of HIM){const D=o.dk||[.50,.42,.72,.7],far=g.far||200;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const n=(y*gw+x)*4;if(f[n+2]<g.z+.3||c[n+3]===42||c[n+3]===32)continue;const[u,v]=loc(g,x/gx,y/gx);if(u<-900||u>1300||v<-900||v>1200)continue;const e=lightSDF(g.P,u,v),z=ss(far,20,e)*D[3];if(z>0)for(let q=0;q<3;q++)c[n+q]*=mix(1,D[q],z);}}
@@ -110,7 +110,7 @@ window.paint=async function(o){
       const n=r>5*k?6:3,tw=R()*6.28,sq=.62+.2*R();for(let q=0;q<n;q++){const A=tw+q*6.2832/n+N()*.12,px=Math.cos(A),py=Math.sin(A)*sq;push(ky+q,X+px*r*.55,fy+py*r*.55,px,py,r*1.25,r*.95,N()*.1,lit(hex(F[0])),lit(hex(F[1])),t,4,1,1.2);}
       push(ky+9,X,fy,1,.1,r*.62,r*.56,0,lit(hex(F[2])),lit(hex(F[2])),t,4,1,1.4);}}}
   bl=null;
-  if(o.front!==0){const L=o.shape==='land',N1=(L?150:120)*Math.min(1.3,o.flora??1),D=[];for(let e=0;e<N1;e++){const X=R()*W,Y=R()*H,i=at(X,Y),t=f[i*4+2];if(c[i*4+3]!==1||t<8.5||t>44||vn(X/W*5+o.seed,t*.23)<.40)continue;D.push([t,X,Y,i]);}
+  if(o.front!==0){const L=o.shape==='land',N1=(L?150:120)*Math.min(1.3,o.flora??1),D=[];for(let e=0;e<N1;e++){const X=R()*W,Y=R()*H,i=at(X,Y),t=f[i*4+2];if(c[i*4+3]!==1||t<8.5||t>44||vn(X/W*5+o.seed,t*.23)<.40||FG.some(g=>!g.air&&Math.abs(X-g.x)<g.h*.55&&Math.abs(Y-g.y)<g.h*.24))continue;D.push([t,X,Y,i]);}
    D.sort((a,b)=>b[0]-a[0]);for(const[t,X,Y,i]of D){const u=foc/t,r=(.30+.42*R())*u*(1+t*.018),n=Math.round(cl(r*r/(16*k*k),10,70)),B=lab(c[i*4],c[i*4+1],c[i*4+2]),pk=R()<.24,ky=key(t*.985,1,4)+300,w0=cl(r*.42,3*k,17*k),HU=pk?[.10,.0]:[-.02+N()*.02,.01+N()*.02];
     for(let q=0;q<n;q++){const v=q/n,a=R()*Math.PI,rr=Math.sqrt(R())*r,px=Math.cos(a)*rr*1.15,py=-Math.sin(a)*rr*.95,up=-py/r,li=cl(B[0]+mix(-.20,.13,cl(up*.9+v*.35-.1+(px/r)*((LT[0]*W-X)/W)*.5,0,1)),0,1),C=rgb(li,B[1]*.8+HU[0]*(.4+up),B[2]*.8+HU[1]),dx=px/r+N()*.35,dy=-.55-up*.5+N()*.3,z=Math.hypot(dx,dy);
      push(ky+v*200,X+px,Y+py,dx/z,dy/z,w0*(1.7+.6*R()),w0*(.8+.4*R()),N()*.15,play(...C,1.1,1.4),play(...C,1.6,2),t,24,1,1.2);}}}
@@ -133,7 +133,9 @@ window.paint=async function(o){
   for(const[i,t]of(PC.trees||[]).entries()){if(t.z<.7)continue;await only(3,i,1);let m=0;for(let q=0;q<gw*gh;q+=3)if(c[q*4+3]>=0)m++;if(m<25)continue;const l=layer('tree',t.z,{x:0,tw:t.s*foc/t.z*.07});take(l);body();let b=0,bx=0,bn=0;for(let y=gh-1;y>=0&&!bn;y--)for(let x=0;x<gw;x++)if(c[(y*gw+x)*4+3]===42||c[(y*gw+x)*4+3]===40){b=y;bx+=x;bn++;}if(bn){l.x=bx/bn/gx;l.y=b/gx;}}
   c=full.c;f=full.f;form();
   for(const g of FG){let l;if('on'in g)l=LY.find(q=>q.him===HIM[0])||layer('light',HIM[0].dz||HIM[0].z,{x:HIM[0].x,y:HIM[0].y,air:HIM[0].air,him:HIM[0],fig:HIM[0],tw:HIM[0].h*.22});else if(g.pose)l=LY.find(q=>q.him===g);if(!l)l=layer(g.pose?'light':'one',g.dz||g.z,{x:g.x,y:g.y,air:g.air,him:g.pose?g:null,fig:g,tw:g.pose?g.h*.22:g.h*.30*(g.wide||1)});(l.figs=l.figs||[]).push(g);S=l.S;
-    if(g.pose){if(g.halo!==0)halo(ring(g));light(g);}else{const w=window.CELL(g,await pic(window.__img[g.img]),{lab,rgb,push,play,R,N,cl,mix,ss,k,S,L:[LT[0]*W,LT[1]*H],base:g.key-19,tint:o.tint||[.80,.84,.98],rim:o.rim??.7});l.wash.push({g,im:w,key:g.key-20});}}
+    if(g.pose){if(g.halo!==0)halo(ring(g));light(g);}else{const w=window.CELL(g,await pic(window.__img[g.img]),{lab,rgb,push,play,R,N,cl,mix,ss,k,S,L:[LT[0]*W,LT[1]*H],base:g.key-19,tint:o.tint||[.80,.84,.98],rim:o.rim??.7,...around(g)});l.wash.push({g,im:w,key:g.key-20});}}
+  // the colour of the air over someone and of the ground under them, to be thrown back onto them
+  function around(g){const q=(x0,x1,y0,y1)=>{let a=[0,0,0],m=0;for(let e=0;e<500;e++){const x=g.x+(x0+(x1-x0)*R())*g.h,y=g.y+(y0+(y1-y0)*R())*g.h;if(x<0||y<0||x>=W||y>=H)continue;const i=at(x,y)*4;for(let c=0;c<3;c++)a[c]+=full.c[i+c];m++;}return m?a.map(v=>v/m):[.5,.5,.5];};return{sky:q(-.8,.8,-1.35,-.45),gnd:g.air?q(-.8,.8,-.1,.5):q(-.55,.55,-.06,.12)};}
   const near=(x,y)=>LY.filter(l=>l.fig).sort((a,b)=>Math.hypot(a.x-x*W,a.y-a.fig.h*.5-y*H)-Math.hypot(b.x-x*W,b.y-b.fig.h*.5-y*H))[0];
   for(const h of o.halos||[]){S=near(h[0],h[1]).S;halo(h);}
   let fire=null;const mat=(x,y)=>full.c[at(x,y)*4+3];

@@ -131,6 +131,7 @@ class Study:
     def _head(s, n, to, rot=0, flip=0, z=1.): h = HEAD[n]; s.bit(h[0], None, h[2], 0, h[3], to, rot if not flip else 180+rot, bool(flip), h[1], under=h[4] if len(h) > 4 else None, shade=.40, z=z)
     def _hand(s, n, to, face, flip=0, z=1.): h = HAND[n]; s.bit(h[0], h[1], h[2], h[3], h[4], to, face, bool(flip), shade=.3, z=z)
     def _foot(s, n, to, face=None, flip=0, z=1.): h = FOOT[n]; s.bit(h[0], h[1], h[2], h[3], h[4], to, h[3] if face is None and not flip else (180-h[3] if face is None else face), bool(flip), shade=0, z=z)
+    def _hisback(s): s.bit('walk-away', None, (170,262), 0, 1.05, (0,-386), 0, False, [(-5,-5),(347,-5),(347,250),(272,262),(258,300),(268,400),(286,500),(300,590),(345,600),(345,690),(-5,690)], shade=.40)
     # ── one robe ── (Fred, Dec 27: "looks like the hands are coming from the neck"). In his drawings the sleeve is not a thing laid on the chest: it
     # grows out of the side of the body, a hand's breadth below the hood, with no line at the shoulder. So arms are only noted down as they are
     # written; when the body comes, those that reach away from it are melted into one shape with it. An arm that crosses the chest stays on top,
@@ -138,6 +139,7 @@ class Study:
     def run(s, f):
         s.ops = []; s.rec = True; f(s); s.rec = False; ops = s.ops; B = [i for i, o in enumerate(ops) if o[0] == 'body']; used = set()
         for i, o in enumerate(ops):
+            if o[0] == 'arm' and not B: o[3]['join'] = False
             if o[0] != 'arm' or not B: continue
             a, b, c = [np.array(q, float) for q in o[1][:3]]; sh = s.shoulder(a, ops[B[0]]); best = min(B, key=lambda j: abs(j-i)) if len(B) > 1 else B[0]
             if len(B) > 1:                                     # sitting poses have a lap as well: the sleeve belongs to the piece his shoulder is in
