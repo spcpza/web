@@ -3,17 +3,24 @@ import sys, os, glob, json, shutil
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 T, O = sys.argv[1], sys.argv[2]
-B = {'portrait': (.060, .020), 'land': (.034, .012)}          # how far the reader can step to the side / up: reader.js STEP uses the same numbers
+B = {'portrait': (.095, .028), 'land': (.055, .015)}          # how far the reader can step to the side / up: reader.js STEP uses the same numbers
 def one(f):
     n = os.path.basename(f)[:-4]; im = Image.open(f); g = f'{O}/{n}.webp'
     if n.endswith('-rl'): im.convert('RGB').save(g, 'WEBP', lossless=True, method=6)          # the shapes: exact numbers, not a picture
     elif n.endswith('-bg') or n.endswith('-ob'): im.convert('RGBA').save(g, 'WEBP', quality=84, alpha_quality=90, method=4)
     else: im.convert('RGB').save(g, 'WEBP', quality=82, method=4)
     return n.split('-', 2)[-1] if n.count('-') > 1 else 'whole', os.path.getsize(g)
+def hold(j, glow=0):                                           # reader.js hold(): 1 = part of the solid scene, 0 = the sky
+    g = j['ground']; room = bool(g) and g['y'] / j['h'] < .2; s = sorted(g['net']) if g else [1]; at = lambda f: s[int(f * (len(s) - 1))]
+    near = min([1] + [o['d'] for o in j['things'] if o['k'] in ('one', 'light') and not o.get('a') and o['d'] >= .48])
+    if g and (at(.05) < .2 if room else at(.25) > .9 and g['y'] / j['h'] > .65): return lambda d: 1
+    a = at(.1) if room else s[0]; far = .55 if room else .85 if glow else .7; b = near if room else min(.6, near)
+    def F(d): x = max(0, min(1, (d - a) / max(.12, b - a))); return far + (1 - far) * x * x * (3 - 2 * x)
+    return F
 def bend(f):                                                   # the ground may lean but never fold over itself: must stay under 1 (1 = something seen twice)
     j = json.load(open(f)); g = j['ground']; sh = f.rsplit('-', 1)[1][:-5]; shutil.copy(f, O); m = 0
     if g:
-        a = g['net']; c = g['nx'] + 1
+        a = list(map(hold(j), g['net'])); c = g['nx'] + 1
         for y in range(g['ny'] + 1):
             for x in range(c):
                 if x: m = max(m, abs(a[y*c+x] - a[y*c+x-1])*B[sh][0]/(j['W']/j['w']/g['nx']))
