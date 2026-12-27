@@ -17,12 +17,12 @@ window.paint=async function(o){
   const at=(x,y)=>cl(y*gx|0,0,gh-1)*gw+cl(x*gx|0,0,gw-1);
   // ── who is in the picture. x,y = where the feet touch (fractions), h = height ÷ picture height. Depth is read off the ground there.
   const FK=z=>-Math.floor(Math.log(z)*9)*1e4+5.5e3,FG=(o.figs||[]).map(q=>{const g={...q,x:q.x*W,y:q.y*H,h:q.h*H},i=at(g.x,g.y-2);g.z=q.z||Math.min(f[i*4+2]*.985,900);if(g.pose){g.P=POSE[g.pose];g.s=g.h/g.P.h;g.m=g.flip?-1:1;}return g;});
-  FG.sort((a,b)=>b.z-a.z||(a.pose?-1:1)-(b.pose?-1:1));FG.forEach((g,i)=>{g.key=FK(g.z)+i*300;});const HIM=FG.filter(g=>g.pose);for(const g of FG)if('on'in g){g.z=HIM[0].z;g.key=HIM[0].key+(g.on<0?-1:1)*620;}o.near=o.near||Math.min(12,...FG.map(g=>g.z));
+  FG.sort((a,b)=>b.z-a.z||(a.pose?-1:1)-(b.pose?-1:1));FG.forEach((g,i)=>{g.key=FK(g.z)+i*300;});const HIM=FG.filter(g=>g.pose);for(const g of FG)if('on'in g){g.z=HIM[0].z;g.key=HIM[0].key+(g.on<0?-1:1)*620*Math.max(1,Math.abs(g.on));}o.near=o.near||Math.min(12,...FG.map(g=>g.z));
   const loc=(g,x,y)=>[(x-g.x)/g.s*g.m+g.P.a[0],(y-g.y)/g.s+g.P.a[1]];
   const blur=(a,r)=>{const t=new Float32Array(a.length),b=new Float32Array(a.length),n=2*r+1;for(let y=0;y<gh;y++){let s=0;for(let x=-r;x<gw+r;x++){if(x+r<gw)s+=a[y*gw+x+r];if(x-r-1>=0)s-=a[y*gw+x-r-1];if(x>=0&&x<gw)t[y*gw+x]=s/n;}}for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<gh+r;y++){if(y+r<gh)s+=t[(y+r)*gw+x];if(y-r-1>=0)s-=t[(y-r-1)*gw+x];if(y>=0&&y<gh)b[y*gw+x]=s/n;}}return b;};
   const foc=o.focal*H;           // S: flat stroke records
   const ST=20;const push=(key,x,y,dx,dy,l,w,bend,c1,c2,dep,cls,op=1,imp=1)=>{S.push([key,x,y,dx,dy,l,w,bend,c1[0],c1[1],c1[2],c2[0],c2[1],c2[2],R()*997,cls,op,imp*cl(w/(11*k),.18,1.55)]),bl&&(S[S.length-1].root=bl,S[S.length-1].z=dep);};
-  const play=(r,g,b,j,acc)=>{let[L,a,bb]=lab(r,g,b);const C=Math.hypot(a,bb);L+=N()*.026*j;a+=N()*.018*j;bb+=N()*.020*j;const q=1+.10*j*N();a*=q;bb*=q;if(R()<.09*j*acc){L+=.05*N();if(L<.5){a+=.045;bb-=.05;}else{a+=.03;bb+=.045;}}return rgb(cl(L,0,1),a,bb);};
+  const play=(r,g,b,j,acc)=>{let[L,a,bb]=lab(r,g,b);const C=Math.hypot(a,bb);L+=N()*.026*j;a+=N()*.018*j;bb+=N()*.020*j;const q=1+.10*j*N();a*=q;bb*=q;if(R()<.09*j*acc){L+=.05*N();if(L<.5){a+=.045;bb-=.05;}else{a+=.03;bb+=.045;}}{const z=Math.hypot(a,bb),q=C*1.32+.032;if(z>q){a*=q/z;bb*=q/z;}}return rgb(cl(L,0,1),a,bb);};
   const OD={};
   const cls=m=>m>=20&&m<27?1:m===10||m===11?2:(m>=30&&m<33)||(o.skin&&m===42)?3:0;
   const key=(t,m,p)=>{if(OD[m])return -Math.floor(Math.log(OD[m])*9)*1e4+5.5e3+R()*9;if(m===0)return -1e6+p*1000+R()*900;if(m===2)return -9e5+p*1000+R()*900;const d=OD[m]||t*(1+(m<4?.10:.02)*(R()-.5));return -Math.floor(Math.log(d)*9)*1e4+(OD[m]?5e3:0)+p*1000+R()*900;};
@@ -31,7 +31,7 @@ window.paint=async function(o){
   // soft pools of light laid into the scene before it is painted
   for(const[x,y,r,col,q,z]of o.glow||[]){const C=hex(col),X=x*W,Y=y*H,Q=r*H;for(let j=Math.max(0,(Y-Q)*gx|0);j<Math.min(gh,(Y+Q)*gx);j++)for(let i=Math.max(0,(X-Q)*gx|0);i<Math.min(gw,(X+Q)*gx);i++){const n=(j*gw+i)*4;if(z&&f[n+2]<z)continue;const d=Math.hypot(i/gx-X,j/gx-Y)/Q,u=(1-ss(0,1,d))*q;if(u>0)for(let e=0;e<3;e++)c[n+e]=mix(c[n+e],C[e],u);}}
   // everyone stands in a shadow that falls away from the light
-  if(!thing)for(const g of FG){if(g.air)continue;const sh=g.sh||o.sh||[0,0],a=(g.pose?.20:g.img&&/^(sheep)/.test(g.img)?.30:.23)*g.h*(g.wide||1),b=a*.25;for(let q=0;q<6;q++){const x=g.x+(g.shx||0)*g.h+sh[0]*g.h*1.35*q/5,y=g.y-b*.30+sh[1]*g.h*1.35*q/5,u=(g.pose?.80:.98)*(1-q/7.5);if(q&&!sh[0]&&!sh[1])break;
+  if(!thing)for(const g of FG){if(g.air)continue;const sh=g.sh||o.sh||[0,0],a=(g.pose?.20:g.img&&/^(sheep)/.test(g.img)?.30:.23)*g.h*(g.wide||1),b=a*.25;for(let q=0;q<6;q++){const x=g.x+(g.shx||0)*g.h+sh[0]*g.h*1.35*q/5,y=g.y-b*.30+sh[1]*g.h*1.35*q/5,u=(g.pose?.80:.98)*(o.shq??1)*(1-q/7.5);if(q&&!sh[0]&&!sh[1])break;
     for(let j=Math.max(0,(y-b*1.4)*gx|0);j<Math.min(gh,(y+b*1.4)*gx);j++)for(let i=Math.max(0,(x-a*1.4)*gx|0);i<Math.min(gw,(x+a*1.4)*gx);i++){const n=(j*gw+i)*4;if(c[n+3]<=0||c[n+3]===2)continue;const z=(1-ss(.35,1.35,Math.hypot((i/gx-x)/a,(j/gx-y)/b)))*u*(q?.55:1);c[n]*=1-.55*z;c[n+1]*=1-.63*z;c[n+2]*=1-.27*z;}}}
   // light needs dark to stand against: what is behind Him deepens as it nears Him
   for(const g of HIM){const D=o.dk||[.50,.42,.72,.7],far=g.far||200;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const n=(y*gw+x)*4;if(f[n+2]<g.z+.3||c[n+3]===42||c[n+3]===32)continue;const[u,v]=loc(g,x/gx,y/gx);if(u<-900||u>1300||v<-900||v>1200)continue;const e=lightSDF(g.P,u,v),z=ss(far,20,e)*D[3];if(z>0)for(let q=0;q<3;q++)c[n+q]*=mix(1,D[q],z);}}
@@ -53,6 +53,8 @@ window.paint=async function(o){
     if(p===3&&R()>ss(.10,.6,d)+mix(.34,.03,bo))continue; if(p===2&&R()>mix(mix(m===0||m===2||m===4?.42:.66,.10,bo),1,ss(.06,.5,d)))continue; if(R()>cov*g*g/(w*l*.8))continue;
     let dx=f[i*4],dy=f[i*4+1];const j=at(X+dx*l*.5,Y+dy*l*.5),q=at(X-dx*l*.5,Y-dy*l*.5);let bend=0;
     if(c[j*4+3]===m&&c[q*4+3]===m){bend=cl((f[q*4]*f[j*4+1]-f[q*4+1]*f[j*4])*.5,-.5,.5);if(f[q*4]*f[j*4]+f[q*4+1]*f[j*4+1]<0)bend=0;}
+    if(l<w*3.1)w=l/3.1;   // a big mark is a stroke, never a lozenge
+    if(p<3&&m>0&&w>9*k){let out=0;for(const[u,v]of[[.5,.5],[.5,-.5],[-.5,.5],[-.5,-.5],[0,.5],[0,-.5]]){const n=at(X+dx*l*u-dy*w*v,Y+dy*l*u+dx*w*v);if(c[n*4+3]!==m||Math.abs(f[n*4+2]-t)>t*.30)out++;}if(out){if(p===0)continue;w*=.45;l*=.7;}}
     if(p===0&&m>0&&(c[j*4+3]!==m||c[q*4+3]!==m||c[at(X,Y-w*.7)*4+3]!==m))continue; // the broad marks never poke past the thing they paint
     const an=N()*(m===41?.55:m===0||m===2?.07:m<4?.20:.13);const ca=Math.cos(an),sa=Math.sin(an);[dx,dy]=[dx*ca-dy*sa,dx*sa+dy*ca];
     if((m===0||m>=20&&m<26)?false:R()<.5){dx=-dx;dy=-dy;bend=-bend;}
@@ -68,10 +70,11 @@ window.paint=async function(o){
   // each in a colour borrowed from a little to one side, so bands of paint run through each other
   const RB={0:[14,23,1.25,1.5],2:[10,18,.9,1.2],4:[0,13,.75,1.2],3:[0,8.5,.62,1.15],1:[0,8,.5,1.2],40:[0,8,.85,1.2],41:[0,4.4,.62,1.3],43:[0,4.2,.58,1.2],50:[0,8,.6,1.2],60:[0,9,.5,1.1]};
   {const g=6*k;for(let y=by0;y<by1;y+=g)for(let x=bx0;x<bx1;x+=g){const X=x+R()*g,Y=y+R()*g,i=at(X,Y),m=c[i*4+3],q=RB[m];if(!q)continue;const t=f[i*4+2],h=HOW[m],d=ss(.03,.30,det[i]);if(m===1&&t>30)continue;
-    let w=(q[0]?q[0]*k:cl(h[0]*foc/t,h[2]*k,h[3]*k))*cl(Math.exp(N()*.62),.30,2.6)*mix(1,.55,d)*mix(mix(.62,1.55,bold(X,Y)),1,d),l=w*q[1]*(.7+.8*R())*mix(1,m===0?.22:.5,d);if(m===0&&d>.6&&R()<.7)continue;if(m===0)l=Math.min(l,520*k);
+    let w=(q[0]?q[0]*k:cl(h[0]*foc/t,h[2]*k,h[3]*k))*cl(Math.exp(N()*.62),.30,2.6)*mix(1,.55,d)*mix(mix(.62,1.55,bold(X,Y)),1,d),l=0;if(m>0)w=Math.min(w,30*k);l=w*q[1]*(.7+.8*R())*mix(1,m===0?.22:.5,d);if(m===0&&d>.6&&R()<.7)continue;if(m===0)l=Math.min(l,520*k);
     if(R()>q[2]*g*g/(w*l*.72))continue;
     let far=t;const edge=m===40||m===41||m===43||m===50,n=9,st=l/(2*n),go=sg=>{const a=[];let px=X,py=Y,vx=f[i*4]*sg,vy=f[i*4+1]*sg;for(let e=0;e<n;e++){px+=vx*st;py+=vy*st;if(px<-20||py<-20||px>W+20||py>H+20)break;const j=at(px,py);if(c[j*4+3]!==m||Math.abs(f[j*4+2]-t)>t*.35&&m!==0)break;let nx=f[j*4],ny=f[j*4+1];if(nx*vx+ny*vy<0){nx=-nx;ny=-ny;}if(nx*vx+ny*vy<.45)break;vx=mix(vx,nx,.8);vy=mix(vy,ny,.8);const z=Math.hypot(vx,vy)||1;vx/=z;vy/=z;if(edge&&(c[at(px-vy*w*.5,py+vx*w*.5)*4+3]!==m||c[at(px+vy*w*.5,py-vx*w*.5)*4+3]!==m||c[at(px+vx*w*.6,py+vy*w*.6)*4+3]!==m))break;if(m!==0)far=Math.max(far,f[j*4+2]);a.push([px,py]);}return a;};
     let L=[...go(-1).reverse(),[X,Y],...go(1)];if((L.length-1)*st<w*3.2)continue;if(R()<.5&&m!==40)L.reverse();const z=L.length-1,pt=u=>{const e=u*z,b=Math.min(z-1,Math.floor(e));return[mix(L[b][0],L[b+1][0],e-b),mix(L[b][1],L[b+1][1],e-b)];};
+    if(w>12*k){let lo=9,hi=-9,am=9,ax=-9,bm=9,bq=-9;for(const u of[0,.25,.5,.75,1]){const[x,y]=pt(u),n=at(x,y)*4,v=lab(c[n],c[n+1],c[n+2]);lo=Math.min(lo,v[0]);hi=Math.max(hi,v[0]);am=Math.min(am,v[1]);ax=Math.max(ax,v[1]);bm=Math.min(bm,v[2]);bq=Math.max(bq,v[2]);}if(hi-lo>(m===0?.24:.15)||Math.hypot(ax-am,bq-bm)>(m===0?.17:.10))continue;}
     const side=N()*w*1.5,j=at(X-f[i*4+1]*side,Y+f[i*4]*side),s=c[j*4+3]===m?j:i,C=[c[s*4],c[s*4+1],c[s*4+2]],up=N()*.030*q[3],[l0,a0,b0]=(()=>{let v=lab(...C);const M=[0,0,0];for(const u of[.05,.35,.65,.95]){const[x,y]=pt(u),n=at(x,y)*4;lab(c[n],c[n+1],c[n+2]).forEach((e,y)=>M[y]+=e/4);}const o=v[0]-M[0],r=o<0&&M[0]>.78?.025:.075;if(Math.abs(o)>r){const e=1-r/Math.abs(o);v=v.map((q,y)=>mix(q,M[y],y?Math.min(1,e*1.6):e));rgb(...v).forEach((q,y)=>C[y]=q);}return v;})(),C1=rgb(cl(l0+up,0,1),a0*1.07,b0*1.07);
     push(key(m===1||m===3||m===4?far*1.04:t,m,m===0||m===2?1.7:2.4),X,Y,f[i*4],f[i*4+1],z*st,w,0,play(...C1,h[4]*q[3],1.6),play(...C,h[4]*1.9,2.6),t,cls(m),.97,1.25);S[S.length-1].path=[...pt(0),...pt(1/3),...pt(2/3),...pt(1)];}}
   // ── drawn edges: broken, in a deep colour of the thing itself, never black
@@ -133,7 +136,7 @@ window.paint=async function(o){
   for(const[i,t]of(PC.trees||[]).entries()){if(t.z<.7)continue;await only(3,i,1);let m=0;for(let q=0;q<gw*gh;q+=3)if(c[q*4+3]>=0)m++;if(m<25)continue;const l=layer('tree',t.z,{x:0,tw:t.s*foc/t.z*.07});take(l);body();let b=0,bx=0,bn=0;for(let y=gh-1;y>=0&&!bn;y--)for(let x=0;x<gw;x++)if(c[(y*gw+x)*4+3]===42||c[(y*gw+x)*4+3]===40){b=y;bx+=x;bn++;}if(bn){l.x=bx/bn/gx;l.y=b/gx;}}
   c=full.c;f=full.f;form();
   for(const g of FG){let l;if('on'in g)l=LY.find(q=>q.him===HIM[0])||layer('light',HIM[0].dz||HIM[0].z,{x:HIM[0].x,y:HIM[0].y,air:HIM[0].air,him:HIM[0],fig:HIM[0],tw:HIM[0].h*.22});else if(g.pose)l=LY.find(q=>q.him===g);if(!l)l=layer(g.pose?'light':'one',g.dz||g.z,{x:g.x,y:g.y,air:g.air,him:g.pose?g:null,fig:g,tw:g.pose?g.h*.22:g.h*.30*(g.wide||1)});(l.figs=l.figs||[]).push(g);S=l.S;
-    if(g.pose){if(g.halo!==0)halo(ring(g));light(g);}else{const w=window.CELL(g,await pic(window.__img[g.img]),{lab,rgb,push,play,R,N,cl,mix,ss,k,S,L:[LT[0]*W,LT[1]*H],base:g.key-19,tint:o.tint||[.80,.84,.98],rim:o.rim??.7,...around(g)});l.wash.push({g,im:w,key:g.key-20});}}
+    if(g.pose){if(g.halo!==0)halo(ring(g));light(g);}else{const w=window.CELL(g,await pic(window.__img[g.img]),{lab,rgb,push,play,R,N,cl,mix,ss,k,S,L:[LT[0]*W,LT[1]*H],base:g.key-19,tint:o.tint||[.80,.84,.98],rim:o.rim??.7,...around(g)});l.wash.push({g,im:w,key:g.key-20});if(w.face)l.wash.push({g,im:w.face,key:w.end});}}
   // the colour of the air over someone and of the ground under them, to be thrown back onto them
   function around(g){const q=(x0,x1,y0,y1)=>{let a=[0,0,0],m=0;for(let e=0;e<500;e++){const x=g.x+(x0+(x1-x0)*R())*g.h,y=g.y+(y0+(y1-y0)*R())*g.h;if(x<0||y<0||x>=W||y>=H)continue;const i=at(x,y)*4;for(let c=0;c<3;c++)a[c]+=full.c[i+c];m++;}return m?a.map(v=>v/m):[.5,.5,.5];};return{sky:q(-.8,.8,-1.35,-.45),gnd:g.air?q(-.8,.8,-.1,.5):q(-.55,.55,-.06,.12)};}
   const near=(x,y)=>LY.filter(l=>l.fig).sort((a,b)=>Math.hypot(a.x-x*W,a.y-a.fig.h*.5-y*H)-Math.hypot(b.x-x*W,b.y-b.fig.h*.5-y*H))[0];
