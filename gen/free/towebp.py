@@ -6,7 +6,8 @@ T, O = sys.argv[1], sys.argv[2]
 B = {'portrait': (.060, .020), 'land': (.034, .012)}          # how far the reader can step to the side / up: reader.js STEP uses the same numbers
 def one(f):
     n = os.path.basename(f)[:-4]; im = Image.open(f); g = f'{O}/{n}.webp'
-    if n.endswith('-bg') or n.endswith('-ob'): im.convert('RGBA').save(g, 'WEBP', quality=84, alpha_quality=90, method=4)
+    if n.endswith('-rl'): im.convert('RGB').save(g, 'WEBP', lossless=True, method=6)          # the shapes: exact numbers, not a picture
+    elif n.endswith('-bg') or n.endswith('-ob'): im.convert('RGBA').save(g, 'WEBP', quality=84, alpha_quality=90, method=4)
     else: im.convert('RGB').save(g, 'WEBP', quality=82, method=4)
     return n.split('-', 2)[-1] if n.count('-') > 1 else 'whole', os.path.getsize(g)
 def bend(f):                                                   # the ground may lean but never fold over itself: must stay under 1 (1 = something seen twice)
