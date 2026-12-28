@@ -1,6 +1,9 @@
 // gen/free/kit.glsl — one world for the whole book (Dec 26). A page (book.mjs) gives: ground(p), road(p), water(p), objs(p), and the constants.
 //#page
 float SHN=0.; vec4 HQ=vec4(0,0,0,1.); // where on the house a point is (local xyz, its scale)
+float aw(vec2 p,vec2 b){ return max(max(abs(p.x)-b.x,abs(p.y)-b.y),length(vec2(p.x,max(p.y-(b.y-b.x),0.)))-b.x); } // an arched opening
+// jasper, sapphire, chalcedony, emerald, sardonyx, sardius, chrysolite, beryl, topaz, chrysoprasus, jacinth, amethyst
+vec3 gem(float i){ return i<1.?hx(0x3fc4a0):i<2.?hx(0x2448e0):i<3.?hx(0x9ac8f4):i<4.?hx(0x10b060):i<5.?hx(0xf08a5a):i<6.?hx(0xe02838):i<7.?hx(0xc8dc48):i<8.?hx(0x38c8dc):i<9.?hx(0xffb82c):i<10.?hx(0x78d870):i<11.?hx(0xf4602c):hx(0x9a48e0); }
 // ── the Father's house: the same house on every page it stands on ──
 vec2 house(vec3 p,vec3 at,float S){
  p=(p-at)/S; float bd=length(p-vec3(0,5,0)); if(bd>16.) return vec2((bd-14.)*S,30.);
@@ -9,20 +12,26 @@ vec2 house(vec3 p,vec3 at,float S){
  for(int i=0;i<3;i++) w=min(w,box(m-vec3(2.0+float(i)*.75,3.95,-1.1),vec3(.2,.2,.12)));
  vec3 g=p-vec3(0,1.15,-1.6); float door=max(min(box(g,vec3(.85,1.15,.6)),length(vec2(g.x,(g.y-1.15)*.9))-.85),abs(g.z)-.6); w=max(w,-door);
  vec2 r=vec2(w,30.); float f=pyr(p-vec3(0,9.2,0),4.6,1.95); f=min(f,cone(m-vec3(4.7,5.8,0),2.9,1.55)); f=min(f,cone(m-vec3(7.3,3.,.8),1.9,1.05)); if(f<r.x) r=vec2(f,31.);
- float gl=box(p-vec3(0,1.3,-.95),vec3(.9,1.5,.08)); if(gl<r.x) r=vec2(gl,32.); HQ=vec4(p,S); r.x*=S; return r;}
+ // a gold ball and a scarlet pennant on every tower (Song 2:4 "his banner over me was love"), a gold arch about the door that is never shut (Rev 21:25)
+ vec3 t1=p-vec3(0,13.8,0),t2=m-vec3(4.7,8.7,0); float s2=sign(p.x); float bl=min(min(length(t1)-.17,length(t2)-.13),min(cap(t1,vec3(0),vec3(0,1.15,0),.045),cap(t2,vec3(0),vec3(0,.85,0),.04))); float ra=max(max(abs(length(vec2(g.x,max(g.y-.62,0.)))-1.02)-.13,-g.y-1.15),abs(p.z+1.27)-.10); bl=min(bl,ra); if(bl<r.x) r=vec2(bl,35.);
+ vec3 fl=t1-vec3(.52,.88+.05*sin(t1.x*7.),0); float pn=max(max(abs(fl.y)-.26*(1.-t1.x/1.1),abs(t1.x-.55)-.52),abs(fl.z)-.035); fl=vec3(t2.x*s2,t2.y,t2.z)-vec3(.40,.64+.04*sin(t2.x*8.),0); pn=min(pn,max(max(abs(fl.y)-.20*(1.-(fl.x+.40)/.86),abs(fl.x)-.40),abs(fl.z)-.03)); if(pn*.7<r.x) r=vec2(pn*.7,36.);
+ float gl=max(box(p-vec3(0,1.3,-1.10),vec3(.9,1.5,.08)),length(vec2(p.x,max(p.y-1.75,0.)))-.90); if(gl<r.x) r=vec2(gl,32.); HQ=vec4(p,S); r.x*=S; return r;}
 vec2 cottage(vec3 p,vec3 at,float S){ p=(p-at)/S; float bd=length(p-vec3(0,1.6,0)); if(bd>5.) return vec2((bd-3.6)*S,30.); float w=box(p-vec3(0,1.2,0),vec3(1.5,1.2,1.2)); vec2 r=vec2(w,30.); vec3 q=p-vec3(0,2.35,0); float f=max(max(abs(q.z)*.72+q.y*.70-.98,abs(q.x)-1.75),-q.y); f=min(f,box(p-vec3(.9,3.3,.3),vec3(.2,.7,.2))); if(f<r.x) r=vec2(f,31.); HQ=vec4(p,-S); r.x*=S*.9; return r;}
+// a bare tree is a hand of twigs: each branch parts in two, thinner every time
+const vec4 TW0[14]=vec4[14](vec4(0.,.27,0.,.030),vec4(0.,.27,0.,.029),vec4(-.12,.48,.01,.021),vec4(-.12,.48,.01,.020),vec4(.14,.45,-.02,.021),vec4(.14,.45,-.02,.020),vec4(-.29,.60,.02,.013),vec4(-.29,.60,.02,.012),vec4(-.09,.74,0.,.013),vec4(-.09,.74,0.,.012),vec4(.32,.55,-.03,.013),vec4(.32,.55,-.03,.012),vec4(.17,.72,0.,.013),vec4(.17,.72,0.,.012));
+const vec4 TW1[14]=vec4[14](vec4(-.12,.48,.01,.021),vec4(.14,.45,-.02,.021),vec4(-.29,.60,.02,.013),vec4(-.09,.74,0.,.013),vec4(.32,.55,-.03,.013),vec4(.17,.72,0.,.013),vec4(-.47,.61,.02,.004),vec4(-.36,.80,.02,.004),vec4(-.20,.93,0.,.004),vec4(0.,.95,0.,.004),vec4(.50,.52,-.03,.004),vec4(.46,.72,-.03,.004),vec4(.10,.90,0.,.004),vec4(.29,.90,0.,.004));
 // ── trees: 1 cypress 2 round 3 blossom 4 apple 5 bare 6 olive ──
 vec2 tree(vec3 p,vec4 t,float id){ vec2 r=vec2(1e3,40.); float bd=length(p.xz-t.xy)-t.z*.60; if(bd>2.) return vec2(max(bd,.6),40.); vec3 q=p-vec3(t.x,ground(t.xy),t.y); q.x-=BEND*q.y*q.y*.10; float d;
  if(t.w<1.5){ float y=q.y/t.z; float rad=t.z*.125*pow(max(1.-y,0.),.62)*smoothstep(-.02,.16,y)*1.25; float a=atan(q.x,q.z); q.x+=.10*sin(q.y*1.3+id); d=length(q.xz)-rad-.10*n3(q*vec3(3.2,1.5,3.2)+id)+.05*sin(a*5.+q.y*3.5); d=max(max(d,q.y-t.z),-q.y+.15)*.6; r=vec2(d,40.); float k=cap(q,vec3(0),vec3(0,.6,0),.09); if(k<r.x) r=vec2(k,42.); return r; }
  float s=t.z; bool bare=t.w>4.5&&t.w<5.5; if(!bare){ d=1e3; for(int k=0;k<7;k++){float f=float(k)+id*7.; vec3 o=vec3((h11(f+.3)-.5)*.66,.64+(h11(f+1.7)-.5)*.34,(h11(f+3.1)-.5)*.6)*s; d=smin(d,length((q-o)*vec3(1,1.12,1))-s*(.15+.09*h11(f+5.)),.22);} d-=.16*(n3(q*3.4+id)-.4)+.06*(n3(q*9.)-.5); d*=.65; r=vec2(d,t.w<2.5?41.:t.w<3.5?43.:t.w<4.5?41.:44.); }
  float b=(h11(id)-.5)*.5; float k=rc(q,vec3(0,-.1,0),vec3(b*.16*s,s*.30,0),.05*s,.036*s); k=smin(k,rc(q,vec3(b*.16*s,s*.28,0),vec3(-.16*s,s*.56,.02*s),.034*s,.014*s),.08); k=smin(k,rc(q,vec3(b*.16*s,s*.28,0),vec3(.18*s,s*.54,-.03*s),.034*s,.014*s),.08);
- if(bare){ k=smin(k,rc(q,vec3(-.16*s,s*.56,.02*s),vec3(-.32*s,s*.74,0),.015*s,.006*s),.04); k=smin(k,rc(q,vec3(-.10*s,s*.46,.02*s),vec3(-.02*s,s*.84,0),.015*s,.006*s),.04); k=smin(k,rc(q,vec3(.18*s,s*.54,0),vec3(.36*s,s*.66,0),.014*s,.006*s),.04); k=smin(k,rc(q,vec3(.12*s,s*.46,0),vec3(.20*s,s*.84,0),.014*s,.005*s),.04); }
+ if(bare){ k=rc(q,vec3(0,-.1,0),vec3(b*.10*s,s*.29,0),.046*s,.030*s); for(int j=0;j<14;j++) k=smin(k,rc(q,TW0[j].xyz*s,TW1[j].xyz*s,TW0[j].w*s,TW1[j].w*s),.05*TW0[j].w/.03); }
  k+=.012*sin(atan(q.x,q.z)*9.+q.y*5.); if(k<r.x) r=vec2(k,42.); return r;}
 // which way the wood runs: along the nearest limb, so a branch is painted down its length and never across it
 void wx(vec3 q,vec3 a,vec3 b,float ra,float rb,inout float m,inout vec3 o){ vec3 e=b-a; float h=clamp(dot(q-a,e)/dot(e,e),0.,1.),d=length(q-a-e*h)-mix(ra,rb,h); if(d<m){ m=d; o=normalize(e); } }
 vec3 wood(vec3 p){ float m=.35; vec3 o=vec3(0); for(int i=0;i<NT;i++){ vec4 t=TR[i]; if(t.w<1.5||length(p.xz-t.xy)>t.z*1.2+BEND*t.z*t.z*.10) continue; float id=float(i),s=t.z; vec3 q=p-vec3(t.x,ground(t.xy),t.y); float lean=BEND*q.y*.20,m0=m; q.x-=BEND*q.y*q.y*.10; float b=(h11(id)-.5)*.5; vec3 f=vec3(b*.16*s,s*.28,0);
-  wx(q,vec3(0,-.1,0),vec3(b*.16*s,s*.30,0),.05*s,.036*s,m,o); wx(q,f,vec3(-.16*s,s*.56,.02*s),.034*s,.014*s,m,o); wx(q,f,vec3(.18*s,s*.54,-.03*s),.034*s,.014*s,m,o);
-  if(t.w>4.5&&t.w<5.5){ wx(q,vec3(-.16*s,s*.56,.02*s),vec3(-.32*s,s*.74,0),.015*s,.006*s,m,o); wx(q,vec3(-.10*s,s*.46,.02*s),vec3(-.02*s,s*.84,0),.015*s,.006*s,m,o); wx(q,vec3(.18*s,s*.54,0),vec3(.36*s,s*.66,0),.014*s,.006*s,m,o); wx(q,vec3(.12*s,s*.46,0),vec3(.20*s,s*.84,0),.014*s,.005*s,m,o); }
+  if(t.w>4.5&&t.w<5.5){ wx(q,vec3(0,-.1,0),vec3(b*.10*s,s*.29,0),.046*s,.030*s,m,o); for(int j=0;j<14;j++) wx(q,TW0[j].xyz*s,TW1[j].xyz*s,TW0[j].w*s,TW1[j].w*s,m,o); }
+  else { wx(q,vec3(0,-.1,0),vec3(b*.16*s,s*.30,0),.05*s,.036*s,m,o); wx(q,f,vec3(-.16*s,s*.56,.02*s),.034*s,.014*s,m,o); wx(q,f,vec3(.18*s,s*.54,-.03*s),.034*s,.014*s,m,o); }
   if(m<m0) o.x+=lean*o.y; } return o; }
 vec2 mapT(vec3 p){ vec2 r=vec2(1e3,0.); for(int i=0;i<NT;i++){ vec2 q=tree(p,TR[i],float(i)); if(q.x<r.x) r=q; } return r; }
 float rock(vec3 p,vec3 at,vec3 s){ p-=at; return (ell(p,s)-.16*s.y*(n3(p*2.6/s.y+at.x)-.5)-.05*s.y*(n3(p*7./s.y)-.5))*.7; }
@@ -70,10 +79,26 @@ void main(){
    tg=r>.5&&!BARE?normalize(vec3(.35*(nn-.5)+.75*sin(p.z*1.1+pt*9.),ground(p.xz+vec2(0,zz))-ground(p.xz),zz)):normalize(vec3(cu.x,(ground(p.xz+cu*zz)-ground(p.xz))/zz,cu.y));
    if(w>.5){ mt=4.; vec3 rf=reflect(rd,normalize(vec3(.10*(n2(p.xz*vec2(3.,9.))-.5),1.,.10*(n2(p.xz*vec2(2.,7.)+4.)-.5)))); vec2 ru=vec2((rf.x/max(rf.z,.05)*CAM.w*(1./ASP)+.5-LENS.y),LENS.x-abs(rf.y)/max(rf.z,.05)*CAM.w); vec3 sc;vec2 sf; sky(clamp(ru,vec2(-.5,0.),vec2(1.5,1.)),sc,sf); float rp=n2(p.xz*vec2(1.6,7.)+SEED); c=mix(ram(.12+v*.72+.30*(rp-.5),WTR),sc,.26+.22*rp); c=mix(c,vec3(1.,.97,.86),.7*smoothstep(.80,.92,rp)*clamp(v*1.4,0.,1.)); tg=vec3(1.,0.,.12*(rp-.5)); }
    c=mix(c,HZC,hz*HZ); }
- else if(mt==30.){ float w=HB+.34*max(-n.z,0.)+.25*max(n.y,0.)+.26*A0-.20-.30*max(n.x,0.)+.5*key; vec3 q=hq.xyz; w+=.16*smoothstep(7.,0.,length(q-vec3(0,1.,-3.))); float win=0.; vec2 k=vec2(abs(q.x),q.y);
-   if(hq.w>0.){ win=max(win,step(length(vec2(k.x,(k.y-6.4)*.8)),.52)); win=max(win,step(abs(k.x-4.7),.26)*step(abs(k.y-3.6),.55)); win=max(win,step(abs(k.x-2.75),.24)*step(abs(k.y-2.2),.5)); win=max(win,step(abs(k.x-7.3),.2)*step(abs(k.y-1.6),.4)); } else { win=max(win,step(abs(k.x-.8),.26)*step(abs(k.y-1.35),.34)); win=max(win,step(k.x,.32)*step(k.y,1.3)); }
-   c=ramp(w+.12*(nn-.5),0x7a2f5e,0xc85a34,0xf2a83a,0xffe286,0xfffce6); if(win>0.&&n.z<-.5){c=hx(0xfffef0);mt=32.;} tg=abs(n.y)>.6?vec3(1,0,0):vec3(0,1,0); }
- else if(mt==31.){ c=ramp(HB-.10+.26*max(-n.z,0.)+.2*max(n.y,0.)+.16*(nn-.5)+.15*rim-.35*n.x+.4*key,0x4a1648,0x9c2c34,0xd8502c,0xff9a48,0xffe090); tg=dn; }
+ else if(mt==30.){ float w=HB+.34*max(-n.z,0.)+.25*max(n.y,0.)+.26*A0-.20-.30*max(n.x,0.)+.5*key; vec3 q=hq.xyz; w+=.16*smoothstep(7.,0.,length(q-vec3(0,1.,-3.))); vec2 k=vec2(abs(q.x),q.y); bool big=hq.w>0.,fro=n.z<-.5;
+   // cut stones, no two of one colour
+   vec2 st=vec2(abs(n.x)>.6?q.z:q.x,q.y)*(big?vec2(1.15,1.9):vec2(1.6,2.6)); st.x+=.5*mod(floor(st.y),2.); vec2 sf=fract(st),si=floor(st); float hs=h11(si.x*7.3+si.y*31.7+3.),jt=smoothstep(.10,.03,min(min(sf.x,1.-sf.x)*.8,min(sf.y,1.-sf.y)));
+   w+=.10*(hs-.5)-.13*jt; c=ramp(w+.12*(nn-.5),0x7a2f5e,0xc85a34,0xf2a83a,0xffe286,0xfffce6); c=mix(c,c*(hs<.33?vec3(1.02,.90,.88):hs<.66?vec3(1.,.97,.80):vec3(.95,.95,1.04)),.75); tg=abs(n.y)>.6?vec3(1,0,0):fract(hs*7.)<.55?vec3(1,0,0):vec3(0,1,0);
+   // windows with someone home: a frame, a cross, and lamplight
+   float d=1e3; vec2 l=vec2(0),b=vec2(1.); if(big){ vec2 e=vec2(k.x,(k.y-6.35)); float a=length(e)-.66; if(a<d){d=a;l=e;b=vec2(.66);} a=aw(vec2(k.x-4.7,k.y-3.7),vec2(.40,.78)); if(a<d){d=a;l=vec2(k.x-4.7,k.y-3.7);b=vec2(.40,.78);} a=aw(vec2(k.x-2.72,k.y-2.25),vec2(.36,.70)); if(a<d){d=a;l=vec2(k.x-2.72,k.y-2.25);b=vec2(.36,.70);} a=aw(vec2(k.x-7.3,k.y-1.6),vec2(.26,.52)); if(a<d){d=a;l=vec2(k.x-7.3,k.y-1.6);b=vec2(.26,.52);} }
+   else { float a=aw(vec2(k.x-.86,k.y-1.35),vec2(.30,.42)); if(a<d){d=a;l=vec2(k.x-.86,k.y-1.35);b=vec2(.30,.42);} }
+   if(fro){ float fw=big?.15:.10; if(d<0.){ mt=32.; float r=length(l/b); c=mix(hx(0xfffbe2),hx(0xffc23c),smoothstep(.15,1.15,r)); if(min(abs(l.x),abs(l.y+b.y*.12))<(big?.055:.045)){ c=hx(0xc8642c); mt=33.; } } else if(d<fw){ mt=33.; c=mix(hx(0x8a3434),hx(0xe89040),clamp(.5-.9*l.x/b.x*.5+.35*l.y/b.y,0.,1.)); vec2 g=normalize(l/b/b+1e-4); tg=vec3(-g.y,g.x,0.); }
+    if(!big){ float dd=aw(vec2(q.x,q.y-.62),vec2(.36,.72)); if(dd<0.){ mt=33.; c=mix(hx(0x7a3440),hx(0xc8683a),step(.5,fract(q.x*5.))*.5+.3+.4*w); if(length(vec2(q.x-.2,q.y-.6))<.06) c=hx(0xffe890); tg=vec3(0,1,0);} else if(dd<.12){ mt=35.; c=hx(0xffd870); tg=vec3(0,1,0);} } }
+   if(big){ // the foundation "garnished with all manner of precious stones" (Rev 21:19-20)
+    float jx=(abs(n.x)>.6?q.z:q.x)*2.1,ji=floor(jx),jf=fract(jx)-.5,jy=(q.y-.66)/.25; if(abs(jy)<1.&&k.x>1.12){ float r=length(vec2(jf*2.05,jy)); if(r<1.){ mt=34.; c=gem(mod(ji,12.)); c=mix(c*.86,mix(c,vec3(1.),.55),smoothstep(.95,.1,length(vec2(jf*2.05+.32,jy-.32)))); c*=.86+.30*w; tg=normalize(vec3(-jy,jf*2.05,0.)+1e-3); } else { mt=35.; c=mix(hx(0xb8642c),hx(0xffd05a),clamp(w,0.,1.)); tg=vec3(1,0,0);} }
+    float bd=min(abs(k.y-3.42)+step(k.x,1.55)*9.,min(abs(k.y-8.85)+step(1.7,k.x)*9.,abs(k.y-5.45)+step(k.x,3.6)*9.)); if(bd<.10){ mt=35.; c=mix(hx(0xc8702c),hx(0xffdc70),clamp(w*1.05,0.,1.)); tg=vec3(1,0,0); }
+    // roses that climb where the towers meet the wall
+    float vy=q.y/(2.9+1.2*sin(q.x*1.7+SEED)),vn1=n2(q.xy*2.6+SEED),vx=min(abs(k.x-3.58),abs(k.x-6.3)); if(d>.16&&fro&&k.x>1.3&&vy<1.&&vn1>.40+.55*vy+.28*smoothstep(.10,.85,vx)){ mt=41.; float z=.5+.35*w+.5*(n2(q.xy*7.)-.5); c=ram(z,FOL); if(n2(q.xy*5.5+9.)>.66){ c=ram(z+.22,BLO); mt=43.; } } } }
+ else if(mt==31.){ // tiles, row over row
+   vec3 q=hq.xyz; float s=hq.w>0.?1.55:3.1,an=hq.w>0.?atan(q.x-(abs(q.x)>6.?sign(q.x)*7.3:abs(q.x)>2.6?sign(q.x)*4.7:0.),-q.z)*3.2:q.x*2.6,rw=q.y*s,ri=floor(rw); float ed=fract(rw)-.18*abs(sin((an+ri*.5)*3.1416)),hs=h11(ri*5.1+floor(an+ri*.5)*3.7);
+   c=ramp(HB-.10+.26*max(-n.z,0.)+.2*max(n.y,0.)+.16*(nn-.5)+.15*rim-.35*n.x+.4*key+.16*(hs-.5)-.20*smoothstep(.20,.02,ed)+.10*smoothstep(.4,.9,ed),0x4a1648,0x9c2c34,0xd8502c,0xff9a48,0xffe090); tg=dn; }
+ else if(mt==34.){ float r=n.z; c=gem(mod(floor(p.x*2.3)+floor(p.y*3.1)*5.,12.)); c=mix(c*.85,mix(c,vec3(1.),.65),smoothstep(.2,1.,.5+.35*n.y-.35*n.x)*(.4+.6*max(-n.z,0.))); tg=normalize(vec3(-n.y,n.x,0.)+1e-3); }
+ else if(mt==35.){ c=ramp(.20+.30*max(-n.z,0.)+.30*max(n.y,0.)-.25*n.x+.5*v,0x8a3c24,0xd8842c,0xffc83e,0xffe88a,0xfffbe0); tg=normalize(cross(n,vec3(0.,0.,1.))+vec3(0.,.01,0.)); }
+ else if(mt==36.){ c=ramp(.45+.4*v+.2*sin(p.x*5.),0x8a1030,0xc81c34,0xf03c3c,0xff7a5a,0xffd0a0); tg=vec3(1.,.12,0.); }
  else if(mt==32.){ c=GLOWC;
 #ifdef GLOWF
  GLOWF
@@ -84,7 +109,11 @@ void main(){
  else if(mt==43.){ c=ram(v*1.10+.06+.16*(nn-.5),BLO); tg=normalize(cross(n,vec3(.3,.5,1.))+.4*vec3(nn-.5,0,0)); }
  else if(mt==42.){ c=ram(v+.10*(nn-.5),WOD); tg=WT(p); vec3 wd=wood(p); if(dot(wd,wd)>.1) tg=normalize(wd); }
  else if(mt==50.||mt==51.){ float st=n3(p*vec3(1.,2.4,1.)*1.6); c=ram(v*1.02+.20*(st-.5)+(mt==51.?.24:0.),RCK); if(mt==51.) c=mix(c,RCK[0],.6*smoothstep(1.26,1.44,length(p.xy-STO.xy))); tg=normalize(cross(n,vec3(.4*sin(p.y*3.),.25,1.))); if(mt==51.) tg=normalize(vec3(-(p.y-STO.y),p.x-STO.x,0.)); }
- else if(mt==60.){ c=ram(v+.10*(nn-.5),WAL); tg=abs(n.y)>.6?vec3(1,0,0):vec3(0,1,0); }
+ else if(mt==60.){ float hs=.5,jt=0.;
+#ifdef BLK
+  vec2 st=vec2(p.x*.62,p.y*1.02); st.x+=.5*mod(floor(st.y),2.); vec2 sf=fract(st),si=floor(st); hs=h11(si.x*7.3+si.y*31.7+3.); jt=smoothstep(.055,.015,min(min(sf.x,1.-sf.x)*1.3,min(sf.y,1.-sf.y)));
+#endif
+  c=ram(v+.10*(nn-.5)+.14*(hs-.5)-.20*jt,WAL); c=mix(c,c*(hs<.33?vec3(1.03,.90,.86):hs<.66?vec3(1.,.98,.86):vec3(.97,.94,1.02)),hs==.5?0.:.8); tg=abs(n.y)>.6?vec3(1,0,0):vec3(0,1,0); }
  else { c=ram(v*1.05+.12*(nn-.5),CLO); tg=normalize(vec3(1.,.1,.3)); }
  if(mt>=40.&&mt<52.) c=mix(c,HZC,.42*hz*HZ*1.4);
  vec2 a=proj(p),b=proj(p+tg*.02*t),f=(b-a)*vec2(ASP,1.); f=length(f)>1e-6?normalize(f):vec2(0,1); o0=vec4(c,mt);o1=vec4(f,t,v);

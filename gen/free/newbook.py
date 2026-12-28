@@ -23,7 +23,7 @@ ALT = [
  "Night. A great round stone closes the tomb in the hill. The child kneels in front of it and cries into his hands.",
  "Morning. The stone is rolled away and the Light stands before the open tomb with His arms lifted high. The child comes running.",
  "The Light comes running down the road from the Father's house with both arms out. The child laughs and throws his arms open.",
- "The child stands before the Father's house, smiling, both hands open. Two little angels wave.",
+ "The child stands before the Father's house, smiling, both hands open. In the sky little angels with golden sashes and wide white wings wave.",
  "Night outside, gold inside. Through a great arched door the Light walks in, with the child riding on His shoulders, laughing, arms in the air.",
  "Two great hands of light pour down a shower of light over the child, who lifts both hands up into it. The last of the red washes away.",
  "The child stands in a field of flowers and blossom trees, eyes closed, with a light shining in his chest.",
@@ -37,7 +37,7 @@ ALT = [
  "The Light holds open a great door onto a sunrise. A river runs out through it. In front of the door the child looks at you and shows you the way in.",
  "The child walks up the road by night, looking back at a friend whose hand he holds, and points on toward the shining house.",
  "Night. The child holds a small light in his hands, and a friend holds out both hands to take it.",
- "The Light comes in the sky with a rainbow and two little angels. On the hill the children lift up their arms to Him.",
+ "The Light comes in the sky with a rainbow and four little angels with wide white wings. On the hill the children lift up their arms to Him.",
  "Before the Father's house the Light stands among the children with His arms round them. The child in blue is laughing.",
  "The child walks along a bright road, holding the hand of the Light. The scarlet thread runs down out of a great golden light to where their hands meet.",
 ]

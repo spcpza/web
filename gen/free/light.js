@@ -2,6 +2,10 @@
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
 const fan=(x,y,a,s=1,f=1,sp=1)=>[[x,y,24*s,x+Math.cos(a)*20*s,y+Math.sin(a)*20*s,24*s],...[-.62,-.22,.17,.55].map((d,i)=>[x+Math.cos(a+d)*24*s,y+Math.sin(a+d)*24*s,11*s,x+Math.cos(a+d*sp)*[60,68,66,56][i]*s,y+Math.sin(a+d*sp)*[60,68,66,56][i]*s,8.5*s]),[x,y,12*s,x+Math.cos(a+f*1.35)*46*s,y+Math.sin(a+f*1.35)*46*s,9*s]];
+// the same hand with every finger a thing of its own (Dec 28): palm first, then thumb and fingers, each growing out of the palm
+const hand=(x,y,a,s,f,F)=>{const c=Math.cos(a),n=Math.sin(a),q=(u,v)=>[x+(c*u-n*v*f)*s,y+(n*u+c*v*f)*s],R=[...q(22,0),46*s],L=(p,r)=>{const o=[];for(let i=0;i<p.length-1;i++)o.push([...q(...p[i]),r[i]*s,...q(...p[i+1]),r[i+1]*s]);return{root:R,c:o,fi:1};};return[{c:[[...q(-8,0),25*s,...q(22,0),27*s]]},...F.map(([p,r])=>L(p,r))];};
+const OPENF=[[[[4,-16],[14,-42],[30,-58]],[13,11,8.5]],[[[26,-19],[58,-34],[82,-44]],[10.5,9.5,7.5]],[[[30,-7],[66,-13],[95,-17]],[10.5,9.5,7.5]],[[[30,6],[64,9],[91,10]],[10.5,9.5,7.5]],[[[26,18],[54,28],[76,34]],[10,8.5,7]]];
+const CUPF=[[[[20,-16],[52,-20],[76,-38]],[9.5,8.5,7]],[[[24,-2],[66,-5],[94,-25]],[10.5,9.5,7.5]],[[[24,12],[70,11],[99,-9]],[10.5,9.5,7.5]],[[[20,27],[62,29],[90,11]],[10.5,9.5,7.5]],[[[-6,-14],[8,-44],[28,-64]],[14,12,9]]];
 const POSE={
  // running, arms thrown wide (Luke 15:20)
  ran:{a:[425,985],head:[452,128,96],g:[
@@ -53,12 +57,12 @@ Object.assign(POSE,{
  ride:man({...S0,head:[450,150],arms:[{p:[374,322,232,384,250,268],a:-1.25,f:1},{p:mir([374,322,232,384,250,268]),a:Math.PI+1.25,f:-1}]}),
  ring:man({...S0,arms:[{p:[376,322,266,470,168,600],a:Math.PI-.75,f:-1},{p:mir([376,322,266,470,168,600]),a:.75,f:1}]}),
  // He made me with His own hands (Psalm 119:73): two hands, and the child sitting in them
- cup:{a:[0,0],h:900,g:[{c:[[-1100,-330,150,-640,20,120],[-640,20,116,-300,118,80],...fan(-250,112,-.04,2.7,-1,.55)]},{c:[[1100,-330,150,640,20,120],[640,20,116,300,118,80],...fan(250,112,Math.PI+.04,2.7,1,.55)]}]},
+ cup:{a:[0,0],h:900,g:[{c:[[1100,-330,150,640,20,116],[640,20,110,330,112,78]]},...hand(262,108,Math.PI-.02,2.75,-1,CUPF),{c:[[-1100,-330,150,-640,20,116],[-640,20,110,-330,112,78]]},...hand(-262,108,.02,2.75,1,CUPF)]},
  // kneeling close, an arm round him
  near:{...POSE.came,h:760},
  // only His arm, reaching down out of heaven (John 1:3)
  arm:{a:[0,0],h:900,g:[{c:[[-900,-760,150,-420,-330,112],[-420,-330,112,-90,-60,66],...fan(-70,-44,.62,2.3,-1)]}]},
- hands:{a:[0,0],h:900,g:[{c:[[-560,-760,92,-420,-420,78],[-420,-420,76,-262,-190,50],...fan(-250,-172,.95,1.75,1)]},{c:[[560,-760,92,420,-420,78],[420,-420,76,262,-190,50],...fan(250,-172,Math.PI-.95,1.75,-1)]}]}
+ hands:{a:[0,0],h:900,g:[{c:[[-560,-760,92,-420,-420,78],[-420,-420,76,-262,-190,46]]},...hand(-252,-174,.95,1.85,1,OPENF),{c:[[560,-760,92,420,-420,78],[420,-420,76,262,-190,46]]},...hand(252,-174,Math.PI-.95,1.85,-1,OPENF)]}
 });
 // drawn over the child: His head, between the two small feet
 POSE.ridehead={...POSE.ride,g:[]};POSE.came.h=860;POSE.paid.h=820;
