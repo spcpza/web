@@ -474,7 +474,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="10" style="background:rgb(66,48,88)">
+  <section class="page" data-n="10" style="background:rgb(66,47,87)">
     <img class="art" alt="A deep dark gorge. A gold path zigzags down from a bright slit of sky. The Light walks all the way down it, kneels in front of the child and takes him by the hands.">
     <div class="scrim"></div>
     <div class="text">
@@ -713,7 +713,7 @@
   // into a band the eye can read on dark chrome. The arc is not invented, it is what the
   // paintings already are — `paid` sits at value 24, `grave` at 43, and `risen` at 131. The
   // reader can see the resurrection in the interface before they reach it.
-  var PAGE_LIGHT = ["#be9c9d", "#cc9c8f", "#d0b992", "#c29ba7", "#c8ce90", "#c49b88", "#a3a0a3", "#7c70c2", "#90a1b8", "#b29697", "#bf9390", "#cfb189", "#ad7b91", "#817eb7", "#c2b397", "#cdb787", "#cfbd8c", "#ecba6b", "#bec2b7", "#cab196", "#bfc17b", "#afb297", "#a49daa", "#abb6a0", "#b3a698", "#b79b92", "#c7a892", "#d2ba96", "#ac9f9d", "#b3a38d", "#bca79f", "#dac87a", "#ceb094"];
+  var PAGE_LIGHT = ["#be9c9d", "#cc9c8f", "#d0b992", "#c29ba7", "#c8ce90", "#c49b88", "#a3a0a3", "#7c70c2", "#90a1b8", "#b19597", "#bf9390", "#cfb189", "#ad7b91", "#817eb7", "#c2b397", "#cdb787", "#cfbd8c", "#ecba6b", "#bdc2b7", "#cab196", "#bfc17b", "#afb297", "#a49daa", "#abb6a0", "#b3a698", "#b79b92", "#c7a892", "#d2ba96", "#ac9f9d", "#b3a38d", "#bca79f", "#dac87a", "#ceb094"];
   // ⚠ THE SCRIM IS THE PAINTING'S OWN SHADOW, NOT A UI PANEL. One fixed navy bar sat under
   // the poem on every page — which is invisible on a night plate and a BRUISE across the
   // bottom of a golden one (`risen`, `nonight`, `candle`). Each page now darkens with its
@@ -979,7 +979,7 @@
 </script>
 
 <script>
-var ART_V = "dc6c25c8";
+var ART_V = "6232dacf";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1229,8 +1229,8 @@ window.SCENES = {
       whirl(s, t, s.J.gp[0], s.J.gp[1], .22); s.sheep.forEach(function (a) { if (a.air) a.z = Math.max(a.z, L.z + .5); });
       s.after.push(function () { var h = s.spot(L, L.pose.hands[1][0], L.pose.hands[1][1], L.pose), q = s.hand(c, 0), dx = q[0] - h[0], dy = q[1] - h[1], w = s.sin(t * 2.2) * .035 * s.H; D.group(Math.min(L.z, c.z) - .01, 1, function () { D.one([h[0], h[1], h[0] + dx * .30 - .012 * s.W, h[1] + dy * .42 - .03 * s.H + w * .6, h[0] + dx * .66, h[1] + dy * .52 + .035 * s.H - w, q[0], q[1]], 17 * s.k, GLOW, t, { e: e, light: 1, hi: 0xfffdf0, lift: 1.5, down: .3, min: .62 }); }); }); } },
   // down the long road He comes, and kneels to where the child is
-  '10': { set: function (s, P) { P.sky = 1.3; }, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], x = s.enter(L, t, 0, 3.4, 1, 0, 8), W = s.land ? [[.765, .515, .15], [.675, .60, .30]] : [[.645, .385, .20], [.50, .455, .33]], kn = s.back(t, 3.2, 4.5), P1 = L.o.P, P0 = stand10(P1, L.ph, L.go, s); (function () { var G = L.o.fig, e = [(G.x - s.X0) / s.w, G.y / s.H, 1], u = s.cl(x / .42, 0, 1), v = s.cl((x - .42) / .58, 0, 1), q = [0, 1, 2].map(function (i) { return x < .42 ? s.mix(W[0][i], W[1][i], u) : s.mix(W[1][i], e[i], i ? Math.pow(v, 1.25) : v); }); L.s = q[2]; L.x = (s.X0 + q[0] * s.w - G.x) / G.h; L.y = (q[1] * s.H - G.y) / G.h; })(); L.pose = s.blend(P0, P1, kn); L.j = .012 * L.go * Math.abs(s.sin(L.ph)); if (kn >= 1) L.pose = s.turn(P1, { 0: [410, 318, .022 * s.sin(t * 1.3)], 3: [474, 326, .022 * s.sin(t * 1.3 + .5)], H: [420, 260, .025 * s.sin(t * .7)] }); L.lean = -.01 * kn;
-      var g = s.sm(t, 3.5, 4.5); c.a[0] = .75 * (1 - g); c.a[1] = .1 * (1 - g); c.head += -.10 * (1 - g) * s.sm(t, 0, .1); s.jump(c, (t - 2.6) / .6, .06); var G = L.o.fig; P.reveal = [G.x + L.x * L.h, G.y + (L.y - .5 * L.s) * L.h, s.mix(.20, 1.3, s.sm(t, 1, 4.4)) * s.H, s.mix(.30, .8, s.sm(t, 1, 4.4)) * s.H]; P.dark = [.50, .48, .74]; P.grow = [G.x, G.y, s.mix(.02, .7, s.sm(t, 3.2, 5.6)) * s.H, .18 * s.H]; } },
+  '10': { set: function (s, P) { P.sky = 1.3; }, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], x = s.enter(L, t, .25, 6.6, 1, 0, 21), kn = s.back(t, 6.5, 7.8), P1 = L.o.P, q = way10(s, L, x), P0 = stand10(P1, L.ph, L.go, s, q[3], s.sm(x, .84, .98)); L.s = q[2]; L.x = (s.X0 + q[0] * s.w - L.o.fig.x) / L.h; L.y = (q[1] * s.H - L.o.fig.y) / L.h; L.pose = s.blend(P0, P1, kn); L.j = .012 * L.go * Math.abs(s.sin(L.ph)); if (kn >= 1) L.pose = s.turn(P1, { 0: [410, 318, .022 * s.sin(t * 1.3)], 3: [474, 326, .022 * s.sin(t * 1.3 + .5)], H: [420, 260, .025 * s.sin(t * .7)] }); L.lean = -.01 * kn;
+      var g = s.sm(t, 6.8, 7.8); c.a[0] = .75 * (1 - g); c.a[1] = .1 * (1 - g); c.head += -.10 * (1 - g) * s.sm(t, 0, .1); s.jump(c, (t - 5.6) / .6, .06); var G = L.o.fig; P.reveal = [G.x + L.x * L.h, G.y + (L.y - .5 * L.s) * L.h, s.mix(.24, 1.3, s.sm(t, 3.4, 7.6)) * s.H, s.mix(.34, .8, s.sm(t, 3.4, 7.6)) * s.H]; P.dark = [.50, .48, .74]; P.grow = [G.x, G.y, s.mix(.02, .7, s.sm(t, 6.5, 8.8)) * s.H, .18 * s.H]; } },
   // as far as my own feet could go
   '11': { set: function (s, P) { P.wind = .30; P.wspd = 1.3; P.sky = 1.5; P.water = 1.3; P.swell = 4; }, play: function (s, t, D, P) { var c = s.kid[0]; s.enter(c, t, .1, 2.6, s.land ? 1.10 : 1.20, s.land ? .02 : -.05, 5); var g = s.sm(t, 2.5, 2.9), x = Math.max(0, t - 2.6), w = g * (.30 + .85 * Math.exp(-x * .9) + .5 * s.hop(x % 5.5, 3.6, 1.2)), b = s.sin(t * 5.2) * w; c.r += .13 * b; c.a[0] += -.34 * b; c.a[1] += -.34 * b; c.x += -.03 * b; c.a[0] += .5 * (1 - g); c.a[1] -= .5 * (1 - g); c.head -= .10 * b; c.f[1] -= .018 * Math.max(0, b); c.f[3] -= .018 * Math.max(0, -b); } },
   // where there was no way, one is laid, plank after plank, under His feet
@@ -1307,7 +1307,16 @@ function angels(s, t, t0) { s.angel.forEach(function (a, i) { var u = s.back(t, 
 function sprout(D, X, Y, q, w, k, i, fl) { var P = function (u, v) { return [X + (u + w * v * v) * q, Y - v * q]; }, S = function (a, b, c, d, W, c1, c2, kd, n) { D.stroke([].concat(a, b, c, d), W, D.rgb(c1), D.rgb(c2), kd, n); }, G = [0x2f8a3c, 0x58b84a, 0xa6d84a]; S(P(0, 0), P(.02, .33), P(0, .66), P(.02, 1), q * .10, G[0], G[1], 1, i * 5); S(P(0, .38), P(-.16, .52), P(-.30, .60), P(-.42, .58), q * .20, G[1], G[2], 2, i * 5 + 1); S(P(.01, .56), P(.17, .70), P(.30, .77), P(.42, .74), q * .20, G[1], G[2], 2, i * 5 + 2);
   if (fl > 0) { var C = [0xffd23e, 0xff7a4a, 0xf070a8, 0xffffff][i % 4], c = P(.02, 1.02); for (var n = 0; n < 6; n++) { var a = n / 6 * 6.283 + i, r = q * .20 * fl; D.stroke([c[0], c[1], c[0] + Math.cos(a) * r * .4, c[1] + Math.sin(a) * r * .36, c[0] + Math.cos(a) * r * .8, c[1] + Math.sin(a) * r * .72, c[0] + Math.cos(a) * r * 1.15, c[1] + Math.sin(a) * r], q * .17 * fl, D.rgb(C), D.rgb(mixc(C, 0xffffff, .35)), 2, i * 7 + n); } D.stroke([c[0] - q * .05, c[1], c[0] - q * .02, c[1], c[0] + q * .02, c[1], c[0] + q * .05, c[1]], q * .12 * fl, D.rgb(0xe08a20), D.rgb(0xffd040), 0, i); } }
 // page 10: He is painted kneeling; standing and walking are the same strokes on the same bones, straightened
-function stand10(P1, ph, w, s) { var up = -232, f = function (b, d) { return [b[0] + 20, b[1] + d, b[2], b[3] + 20, b[4] + d, b[5]]; }, leg = function (p) { var fx = s.cos(p) * 58 * w, l = Math.max(0, s.sin(p)) * 34 * w; return { hip: [520, 372], kn: [512 + fx * .4 - l * .5, 580], an: [512 + fx, 790 - l], toe: [452 + fx, 806 - l] }; }, A = leg(ph), B = leg(ph + s.PI);
+// the way down into the dark (Luke 19:10), corner by corner, in the painter's own measures (came.glsl W0-W6), seen through the same lens; dir: -1 = going left, 1 = going right
+var WAY10 = { p: { c: [0, 1.7, -4.6, .62, .47, 0], w: [[0.5, 13.2, 16.2], [-2.3, 10.2, 15], [2, 7.6, 13.4], [-1.75, 5, 11.4], [1.75, 2.8, 8.9], [0.05, 0.95, 5.9], [1.05, 0, 2.9]] }, l: { c: [0, 1.8, -5.2, .87, .60, -.15], w: [[0.5, 13.2, 16.2], [-2.9, 10.6, 15.3], [3, 8, 14], [-2.9, 5.5, 12.2], [2.8, 3.1, 10], [0.3, 0.95, 6.5], [1.3, 0, 2.9]] } };
+function way10(s, L, x) { var R = WAY10[s.land ? 'l' : 'p'], c = R.c, A = s.w / s.H, G = L.o.fig, d1 = R.d1 || (R.d1 = 1.05 - c[2]), u1 = (G.x - s.X0) / s.w, v1 = G.y / s.H, W = R.w.concat([[(u1 - .5 + c[5]) * A * d1 / c[3], c[1] - (v1 - c[4]) * d1 / c[3], 1.05]]), len = [0], i;
+  for (i = 1; i < W.length; i++) len[i] = len[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1], W[i][2] - W[i - 1][2]);
+  var N = W.length - 1, T = len[N], on = function (e) { e = s.cl(e, 0, 1) * T; for (var k = 1; k < N && len[k] < e; ) k++; var f = (e - len[k - 1]) / (len[k] - len[k - 1]); return [0, 1, 2].map(function (n) { return s.mix(W[k - 1][n], W[k][n], f); }).concat(k === N ? -1 : W[k][0] > W[k - 1][0] ? 1 : -1); };
+  var e = x < .9 ? x * 1.04 : .936 + (1 - Math.pow(1 - (x - .9) / .1, 1.6)) * .064, P = [0, 0, 0, 0]; for (i = -3; i <= 3; i++) { var o = on(e + i * .006); for (var n = 0; n < 4; n++) P[n] += o[n] / 7; }      // corners are walked round, not cut
+  var d = P[2] - c[2], top = .42 * s.sm(1 - e, 0, .16); return [.5 - c[5] + (P[0] - c[0]) * c[3] / (A * d), c[4] - (P[1] + top - c[1]) * c[3] / d, d1 / d, P[3]]; }
+function stand10(P1, ph, w, s, dir, up) { var P = stand10a(P1, ph, w, s), q = 1.12 * (1 - up), sw = .30 * w * (1 - up) * s.sin(ph); if (q > .001) P = s.turn(P, { 0: [430, 86, -q + sw], 3: [494, 94, -q - sw] });
+  if (dir > -1) { var ax = 500, f = -dir; P.g = P.g.map(function (g) { return { id: g.id, c: g.c.map(function (b) { return [ax + (b[0] - ax) * f, b[1], b[2], ax + (b[3] - ax) * f, b[4], b[5]]; }) }; }); } return P; }
+function stand10a(P1, ph, w, s) { var up = -232, f = function (b, d) { return [b[0] + 20, b[1] + d, b[2], b[3] + 20, b[4] + d, b[5]]; }, leg = function (p) { var fx = s.cos(p) * 58 * w, l = Math.max(0, s.sin(p)) * 34 * w; return { hip: [520, 372], kn: [512 + fx * .4 - l * .5, 580], an: [512 + fx, 790 - l], toe: [452 + fx, 806 - l] }; }, A = leg(ph), B = leg(ph + s.PI);
   return { a: [490, 840], h: P1.h, g: P1.g.map(function (g, i) { var c = g.c.map(function (b) { return b.slice(); }); if (g.id === 'H') c = c.map(function (b) { return [b[0] + 60, b[1] + up - 8, b[2], b[3] + 60, b[4] + up - 8, b[5]]; }); else if (i === 1) c = [[546, 384, c[0][2] * .86, A.kn[0] + 12, A.kn[1], c[0][5]], [A.kn[0], A.kn[1], c[1][2], A.kn[0] + 2, A.kn[1] + 60, c[1][5]], [A.kn[0], A.kn[1] + 10, c[2][2], A.an[0], A.an[1], c[2][5]], [A.an[0], A.an[1], c[3][2], A.toe[0], A.toe[1], c[3][5]]]; else if (i === 2) c = [[455, 8, c[0][2], 470, 60, c[0][5]], [484, 108, c[1][2], 512, 250, c[1][5]], [512, 250, c[2][2], 520, 366, c[2][5]], [494, 384, c[3][2] * .82, B.kn[0], B.kn[1], c[3][5]], [B.kn[0], B.kn[1], c[4][2], B.kn[0] + 2, B.kn[1] + 60, c[4][5]], [B.kn[0], B.kn[1] + 10, c[5][2], B.an[0] - 20, B.an[1], c[5][5]]]; else c = c.map(function (b) { return f(b, up); }); return { id: g.id, c: c }; }) }; }
 // sheep put their heads down, chew, look up, and now and then give a small hop
 function graze(s, t) { s.sheep.forEach(function (a, i) { if (a.air) return; var d = a.img === 'sheep-a' ? 1 : -1, x = (t * .11 + i * .43) % 1, e = s.sm(x, .05, .18) * (1 - s.sm(x, .62, .74)); a.head = d * (.50 * e + .05 * e * s.sin(t * 7)); s.jump(a, (x - .84) / .10, .16); }); }
@@ -1629,6 +1638,9 @@ window.Stage = function (cv) {
       requestAnimationFrame(function () { cv.classList.add('on'); }); if (i + 1 < pages.length) setTimeout(function () { if (at() === i) ['.json', '-sky.webp', '-bg.webp', '-ob.webp', '.bin'].forEach(function (k) { fetch(url(i + 1, k), { priority: 'low' }).catch(function () {}); }); }, 1500);      // the next scene is fetched while this one plays
     }).catch(function (e) { again = again || 0; if (again > 2) console.warn(e); if (id === job && again < 4) setTimeout(function () { if (id === job && at() === i) wakeUp(i, again + 1); }, 800 << again); });      // what did not arrive is asked for again, not given up on
   }
+  // Dec 29, Fred: "the tilt to explore only works vertically… do a medium one": the whole scene slides sideways too, all of it together, about a fifth of the
+  // screen each way. The pictures are painted wider than the page (book.mjs OV); this never shows their edge. With a mouse nothing slides: there is no tilt.
+  var WIDE = { portrait: 1.2, land: 1.12 }, touch = 'ontouchstart' in window, side = function (kx) { return touch ? Math.max(0, Math.min(.17, WIDE[shape()] / 2 - kx / 2 - .012)) : 0; };
   var cl = function (x) { return Math.max(-1, Math.min(1, x)); };
   function draw(now) {
     if (!cur || document.hidden) return; raf = requestAnimationFrame(draw); var gap = now - (draw.last || now); if (lite > 2 && draw.last && gap < 30) return;
@@ -1637,7 +1649,7 @@ window.Stage = function (cv) {
     var d = Math.min(devicePixelRatio || 1, [2, 1.6, 1.3, 1.3][lite]), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return;
     sx += (tx - sx) * .06; sy += (ty - sy) * .06; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
     var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
-    S.draw({ kx: q.kx, ky: q.ky, cx: 0, cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
+    S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
   }
   var T = 0, seen = -1;
   function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
