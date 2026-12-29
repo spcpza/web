@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 R = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); ART = R + '/attic/free-book'
 ALT = [
- "The child in blue stands on a flowering hill at night, seen from behind, one hand lifted. In it he holds the end of a scarlet thread that winds up and round into a great golden light.",
+ "The child in blue stands on a flowering hill at night, seen from behind, one hand lifted. In it he holds the end of a thread of light that comes winding out of the heart of a great golden light.",
  "A burst of white and gold light breaks open over a dark, still sea.",
  "The first morning. The Light, a person made only of light, stands on a shore of new flowers with both arms lifted, and the colours of dawn pour into the night sky.",
  "Two great hands of light, held out together among the stars. On them the child, just made, laughs with his arms wide open.",
@@ -39,7 +39,7 @@ ALT = [
  "Night. The child holds a small light in his hands, and a friend holds out both hands to take it.",
  "The Light comes in the sky with a rainbow and four little angels with wide white wings. On the hill the children lift up their arms to Him.",
  "Before the Father's house the Light stands among the children with His arms round them. The child in blue is laughing.",
- "The child walks along a bright road, holding the hand of the Light. The scarlet thread runs down out of a great golden light to where their hands meet.",
+ "The child walks along a bright road, holding the hand of the Light. The same thread of light runs down out of a great golden light to where their hands meet.",
 ]
 TOP = {1: .10, 13: .16, 31: .195, 32: .185, 33: .19}   # tall pictures: how far down the top may be cut
 def one(f):
