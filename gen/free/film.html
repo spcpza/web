@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111"><canvas id="c"></canvas><script>window.KEEP=1</script><script src="light.js"></script><script src="scenes.js"></script><script src="stage.js"></script><script>
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111"><canvas id="c"></canvas><script>window.KEEP=1</script><script src="light.js"></script><script src="flora.js"></script><script src="scenes.js"></script><script src="stage.js"></script><script>
 let st,cv=document.getElementById('c');const im=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('no '+u));i.src=u;});
 async function load(n,s){window.POSE=POSE;if(!st){st=new Stage(cv);if(!st.ok)throw new Error('stage: '+st.err);}const b='/art/'+n+'-'+s,x=await fetch(b+'-sky.webp').then(r=>r.ok?'.webp':'.png'),[j,sky,bg,ob,bin]=await Promise.all([fetch(b+'.json').then(r=>r.json()),im(b+'-sky'+x),im(b+'-bg'+x),im(b+'-ob'+x),fetch(b+'.bin').then(r=>r.arrayBuffer())]);st.load(j,sky,bg,ob,bin,n);return j.n;}
 const V=(t,tx,ty)=>({t,kx:1,ky:1,cx:0,cy:0,tx:tx*(st.j.W>st.j.h?.055:.095),ty:ty*(st.j.W>st.j.h?.015:.028)});

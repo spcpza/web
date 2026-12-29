@@ -24,4 +24,4 @@ window.gbuffer=async function(o){
   G={W,H,c:rd(0),f:rd(1)};gl.deleteTexture(A);gl.deleteTexture(B);gl.deleteFramebuffer(F);return [W,H];
 };
 const toURL=(px,W,H,type,q)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),d=g.createImageData(W,H);d.data.set(px);g.putImageData(d,0,0);return c.toDataURL(type||'image/png',q);};
-</script><script src="light.js"></script><script src="fx.js"></script><script src="scenes.js"></script><script src="parts.js"></script><script src="cells.js"></script><script src="life.js"></script><script src="painter.js"></script><script>window.ready=true;</script>
+</script><script src="light.js"></script><script src="flora.js"></script><script src="fx.js"></script><script src="scenes.js"></script><script src="parts.js"></script><script src="cells.js"></script><script src="life.js"></script><script src="painter.js"></script><script>window.ready=true;</script>

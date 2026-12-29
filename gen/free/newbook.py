@@ -49,7 +49,7 @@ def one(f):
     h, l, sa = colorsys.rgb_to_hls(*c); r = colorsys.hls_to_rgb(h, .40+.45*l, min(1, sa*1.25))
     return avg, '#%02x%02x%02x' % tuple(int(v*255) for v in r), hashlib.md5(open(f, 'rb').read()).hexdigest()
 def main():
-    JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'scenes.js', 'stage.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
+    JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'flora.js', 'scenes.js', 'stage.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
     with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in

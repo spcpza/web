@@ -15,6 +15,7 @@ window.FX=function(o,T){const{push,play,hex,mix,ss,R,N,W,H,k,FK,pick,at,f,c}=T;
     for(const[P,w]of[[[[.02,.02],[-.28,-.42],[-.66,-.46],[-1.04,-.12]],.20],[[[.06,.02],[.26,-.46],[.58,-.56],[.98,-.34]],.18]]){const r=push(8.9e6,X,Y,1,0,q*1.2,q*w,0,C0,C1,9,6,.97,.7);r.path=P.flatMap(p=>at1(...p));}
     const b=at1(.06,.04);push(8.9e6+1,b[0],b[1],f*ca,f*sa,q*.62,q*.19,.06,C0,C1,9,26,.97,.7);}
   if(e.k==='dots')for(let i=0;i<e.n;i++){const a=R()*6.2832,r=Math.sqrt(R()),x=(e.x+Math.cos(a)*r*e.rx)*W,y=(e.y+Math.sin(a)*r*e.ry)*H,s=e.r*H*(.75+.5*R()),C=hex(pick(e.c)),D=C.map(v=>v*.55);const q=at(x,y);if(e.m&&!e.m.includes(c[q*4+3]))continue;const kk=e.z?K+i*4:9e6+i*4;
+    if(e.m&&e.r>.004&&(e.m[0]===41||e.m[0]===1)){window.APPLE(T,x,y,s,push,kk+i*3,Z,{lie:e.m[0]===1,gold:C[1]>C[0]*.6});continue;}
     if(e.r>.004)push(kk,x+s*.10,y+s*.14,1,.1,s*2.3,s*2.2,0,D,D,Z,6,.9,.8);push(kk+1,x,y,1,.2,s*2,s*1.9,0,C,play(...C,.6,1),Z,6,1,1.1);if(e.r>.004)push(kk+2,x-s*.35,y-s*.4,1,-.4,s*.8,s*.5,0,hex(0xfff0d8),hex(0xffd0b0),Z,6,.95,1);}
   const bez=bz;if(e.k==='steps')for(let i=0;i<e.n;i++){const t=i/(e.n-1),[x,y]=bez(e.p,t),s=mix(e.s0,e.s1,t)*H,m=i%2?1:-1;push(FK(f[at(x,y)*4+2])+4e3,x+m*s*.9,y,.35,-1,s*1.5,s*.8,0,hex(e.c),hex(e.c),9,6,.85,.6);}
  }};
