@@ -2,7 +2,7 @@
 // Six beds, and in each bed two or three kinds, the way they grow: poppies, daisies, irises and lavender, sunflowers and daffodils, roses and tulips, cornflowers and bluebells.
 // No two are alike: each has its own face (turned to us, or away), its own number of petals, its own age (a bud, open, past its best) and its own shade of its colour.
 // g: {x,y} the head · r how big · kind 0-5 · put(order,x,y,dx,dy,length,width,bend,colour,colour,leaf?) lays a stroke · lit(hex) the light there · k the scale of the page
-window.BLOOM=(T,g)=>{const{R,N,lab,rgb,hex,cl}=T,{r,kind,put,lit,k}=g,far=r<4.6*k,mid=r<9*k,PI=Math.PI,pk=a=>a[R()*a.length|0],own=[N()*.035,N()*.022,N()*.022],gone=R(),roll=R();let q=0;
+window.BLOOM=(T,g)=>{const{R,N,lab,rgb,hex,cl}=T,{r,kind,put,lit,k}=g,far=r<4.6*k,mid=r<9*k,PI=Math.PI,pk=a=>a[R()*a.length|0],own=[N()*.035,N()*.022,N()*.022],gone=R(),r1=R(),roll=g.roll??r1;let q=0;
  const c=(h,d=0)=>{const[L,a,b]=lab(...lit(hex(h)));return rgb(cl(L+own[0]+d,0,1),a+own[1],b+own[2]);};
  const sq=.40+.56*R(),ga=N()*.55,cg=Math.cos(ga),sg=Math.sin(ga),at=(u,v)=>{const y=v*sq;return[g.x+(u*cg-y*sg)*r,g.y+(u*sg+y*cg)*r];};
  const S=(x,y,dx,dy,l,w,b,c1,c2,leaf)=>put(q++*.55,x,y,dx,dy,l,w,b,c1,c2||c1,leaf);

@@ -175,7 +175,7 @@ const road=(n,q)=>{const R={p:roadOf(n,'p',q),l:roadOf(n,'l',q)},gl=r=>`const ve
   way:Object.fromEntries(['p','l'].map(k=>{let q=0;return[k,R[k].L.map((p,i,A)=>{const e=R[k].see(...p);if(i)q+=Math.hypot(p[0]-A[i-1][0],p[1]-A[i-1][1])/e[2]**.6;return[...e,q];})];}))});return R;};
 const BUMP='.30*sin(x*.33+z*.21+2.)*smoothstep(4.,12.,z)+1.2*sin(x*.105+1.)*smoothstep(16.,40.,z)+.35*sin(x*.27+z*.17)*smoothstep(8.,16.,z)';
 // 6 · He let go; the road falls away downhill, from the last of the evening into the dark
-{const h=(c,m)=>`(${m}-1.9*tanh((x-(${c}))/3.3)*smoothstep(30.,9.,z)+1.5*smoothstep(14.,48.,z)+${BUMP})`,R=road('06',{h:{p:h('.07','.58'),l:h('1.08','.63')},w:'mix(.80,.70,smoothstep(3.,9.,z))',p:[[-10,12],[-5,6],[-1.2,2.8],[1.3,2.35],[4,2.6],[8,5]],l:[[-10,9],[-4.5,3.6],[0,1.25],[2.2,1.0],[5.2,1.5],[11,5]]});
+{const h=(c,m)=>`(${m}-1.9*tanh((x-(${c}))/3.3)*smoothstep(30.,9.,z)+1.5*smoothstep(14.,48.,z)+${BUMP})`,R=road('06',{h:{p:h('.07','.58'),l:h('1.08','.63')},w:'mix(1.22,.85,smoothstep(3.,9.,z))',p:[[-10,12],[-5,6],[-1.2,2.8],[1.3,2.35],[4,2.6],[8,5]],l:[[-10,9],[-4.5,3.6],[0,1.25],[2.2,1.0],[5.2,1.5],[11,5]]});
  const f=(k,i)=>R[k].feet(i/5),F=(k,hL,hK)=>{const a=f(k,2),b=f(k,3);return[['L:reach',a[0],a[1],hL,{z:a[2]}],['walk',b[0],b[1],hK,{z:b[2],flip:1,sh:[.5,.02],rim:.9}]];};set('06',{figs:{p:F('p',.355,.245),l:F('l',.50,.345)}});}
 // 7 · He comes down the winding lane, looking on every side
 {const R=road('07',{h:'(2.8*smoothstep(3.,24.,z)+1.1*smoothstep(-1.2,-6.,x)*smoothstep(-2.,4.,z)+1.4*sin(x*.105+2.9)*smoothstep(16.,40.,z)+'+BUMP+')',w:'mix(.85,.62,smoothstep(3.,10.,z))',...(q=>({p:q,l:q}))([[3.4,30],[.2,17],[-2.6,12.5],[-2.3,8],[-1.06,3.6],[-1.7,.4],[-4,-3]])});
