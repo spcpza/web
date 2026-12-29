@@ -22,35 +22,36 @@ const POSE={
   {root:[472,330,80],c:[[474,326,50,396,462,38],[396,462,38,262,500,27],...fan(250,503,Math.PI-.03,1.1,1)]}]},
  // on the cross (1 Cor 15:3); 0,0 is where the beams meet
  paid:{a:[0,0],head:[-26,-78,80],g:[
-  {root:[26,330,70],c:[[28,330,52,44,500,43],[44,500,43,16,664,28],[16,664,26,14,716,24]]},
-  {root:[-26,330,70],c:[[-28,330,54,-34,500,44],[-34,500,44,-10,668,29],[-10,668,28,-10,732,25]]},
+  {root:[42,330,70],c:[[42,330,50,46,500,41],[46,500,41,18,664,28],[16,664,26,14,716,24]]},
+  {root:[-42,330,70],c:[[-42,330,50,-44,500,41],[-44,500,41,-14,668,29],[-10,668,28,-10,732,25]]},
   {root:[100,38,54],sh:[100,38,0],c:[[100,38,41,230,34,32],[230,34,32,392,-8,23],...fan(400,-10,-.16,.92,-1)]},
   {root:[-100,38,54],sh:[-100,38,0],c:[[-100,38,41,-230,34,32],[-230,34,32,-392,-8,23],...fan(-400,-10,Math.PI+.16,.92,1)]},
-  {hip:[0,345,88],c:[[-14,-10,34,-4,30,46],[-78,44,42,78,44,42],[0,92,80,2,214,58],[2,214,58,0,316,68]]}],wounds:[[-408,-10,9],[408,-10,9],[-9,706,9],[52,176,11]]}};
+  {hip:[0,345,88],c:[[-14,-10,34,-4,30,46],[-78,44,42,78,44,42],[0,92,80,2,214,58],[2,214,58,0,300,64],[-16,214,50,-41,352,48],[16,214,50,41,352,48]]}],wounds:[[-408,-10,9],[408,-10,9],[-9,706,9],[52,176,11]]}};
 // ── the whole book needs Him doing many things: name the joints, and He is built the same way every time (Dec 26)
 function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];   // o and the names (l0 a1 T H) stay with the pose, so that a scene can bend it further (scenes.js)
- for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],95],c:[[l[0],l[1],64,l[2],l[3],58],[l[2],l[3],58,l[4],l[5],44],[l[4],l[5],42,l[6],l[7],27]]});
+ // Dec 29, Fred: "both legs are attached to one point": each leg hangs from its own side of the hips and goes straight down, short and sturdy; between them there is air
+ for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],84],c:[[l[0],l[1],52,l[2],l[3],47],[l[2],l[3],47,l[4],l[5],39],[l[4],l[5],37,l[6],l[7],28]]});
  // Dec 29, Fred: "the light's hands … look like it's attached to his chest instead of his shoulders": an arm begins at the END of the shoulders, outside the chest,
  // rises a little when it is lifted, and none of its strokes reaches in past the joint (sh, painter.js). The hand stays where the pose put it.
- const SW=(o.sw||76)*1.36;for(const[i,a]of(o.arms||[]).entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.sw?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
+ const SW=(o.sw||76)*1.36;for(const[i,a]of(o.arms||[]).entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.hw!=null?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
   (a.back?B:F).push({id:'a'+i,over:a.over,root:[X,Y,54],...(out?{sh:[X,Y,ch[0]]}:{}),c:[[X,Y,43,E,a.p[3],35],[E,a.p[3],35,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.08,a.f||1)]});}
  const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
- const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,68,hip[0],hip[1],75]]};
+ const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,70,hip[0],hip[1]-16,66],...[-1,1].map(e=>[wx+e*(o.hw??44)*.45,wy,54,hip[0]+e*(o.hw??44),hip[1]+34,49])]};
  return{o,a:o.a,h:o.h||885,hands:(o.arms||[]).map(a=>[a.p[4]+Math.cos(a.a)*46,a.p[5]+Math.sin(a.a)*46]),head:[head[0],head[1],94],g:[...B,...g,T,...F,...(o.live?[{id:'H',c:[[head[0],head[1]-9.4,94,head[0]+2.8,head[1]+18.8,81]]}]:[])],wounds:o.wounds};}
 // Dec 27: only the feet, for Him as for the child: the body is one shape down to the ground and two small feet come out of it
-const L1=[426,600,419,745,414,858,398,898],L2=[474,600,481,745,486,858,502,898],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,926]};
+const L1=[402,612,398,745,395,858,378,896],L2=[498,612,502,745,505,858,522,896],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,926]};
 const mir=p=>p.map((v,i)=>i%2?v:900-v),HP=Math.PI/2;
 Object.defineProperty(POSE,'man',{value:man});Object.assign(POSE,{
  // running, leaning into it, both hands already out for the child (Luke 15:20). Faces left.
- ran:man({head:[352,150],ch:[418,330],hip:[540,585],a:[372,890],h:862,sw:60,arms:[{back:1,p:[392,318,270,250,150,196],a:Math.PI+.42,f:1},{p:[470,335,372,440,226,424],a:Math.PI+.12,f:1}],legs:[[560,585,650,690,764,688,806,734],[512,596,424,690,404,822,352,858]]}),
- walk:man({...S0,head:[440,128],arms:[{back:1,p:[384,322,322,460,292,590],a:HP+.3,f:-1},{p:[520,322,588,452,574,588],a:HP+.1,f:1}],legs:[[474,600,502,745,536,862,516,898],[426,600,408,745,376,862,338,894]]}),
+ ran:man({head:[352,150],ch:[418,330],hip:[540,585],a:[372,890],h:862,sw:60,hw:22,arms:[{back:1,p:[392,318,270,250,150,196],a:Math.PI+.42,f:1},{p:[470,335,372,440,226,424],a:Math.PI+.12,f:1}],legs:[[572,592,656,690,764,688,806,734],[504,600,424,690,404,822,352,858]]}),
+ walk:man({...S0,head:[440,128],arms:[{back:1,p:[384,322,322,460,292,590],a:HP+.3,f:-1},{p:[520,322,588,452,574,588],a:HP+.1,f:1}],legs:[[498,612,508,745,514,872,516,906],[402,612,392,738,384,838,364,872]]}),
  open:man({...S0,arms:[{p:[376,322,276,436,160,470],a:Math.PI-.22,f:-1},{p:mir([376,322,276,436,160,470]),a:.22,f:1}]}),
- wide:man({...S0,arms:[{p:[376,312,250,310,112,250],a:Math.PI+.42,f:1},{p:mir([376,312,250,310,112,250]),a:-.42,f:-1}],wounds:[[96,242,9],[804,242,9],[402,892,8],[498,892,8]]}),
+ wide:man({...S0,arms:[{p:[376,312,250,310,112,250],a:Math.PI+.42,f:1},{p:mir([376,312,250,310,112,250]),a:-.42,f:-1}],wounds:[[96,242,9],[804,242,9],[384,890,8],[516,890,8]]}),
  up:man({...S0,arms:[{p:[380,308,286,184,206,38],a:-HP-.50,f:1},{p:mir([380,308,286,184,206,38]),a:-HP+.50,f:-1}]}),
  reach:man({...S0,head:[462,128],arms:[{back:1,p:[384,322,330,462,318,598],a:HP+.1,f:-1},{p:[520,318,664,350,806,308],a:-.22,f:-1}]}),
  hold:man({...S0,head:[458,130],arms:[{back:1,p:[384,322,322,456,330,590],a:HP,f:-1},{p:[516,314,628,216,676,76],a:-HP+.2,f:-1}]}),
  // seen from behind, walking, His hand let down to the child's height
- lead:man({...S0,arms:[{p:[380,322,292,440,226,566],a:HP+.42,f:-1},{p:[520,322,578,456,570,592],a:HP,f:1}],legs:[[426,600,418,745,410,864,400,900],[474,600,488,740,494,836,502,868]]}),
+ lead:man({...S0,arms:[{p:[380,322,292,440,226,566],a:HP+.42,f:-1},{p:[520,322,578,456,570,592],a:HP,f:1}],legs:[[402,612,397,745,394,870,384,904],[498,612,505,740,508,838,518,870]]}),
  // the child on His arm (Luke 15:5). Faces right; the near arm goes round him.
  carry:man({...S0,head:[404,134],ch:[420,322],hip:[436,590],arms:[{back:1,p:[470,330,580,420,690,400],a:-.3,f:-1},{over:1,p:[400,338,500,498,668,486],a:-.22,f:-1}],legs:[L1,L2]}),
  // one arm keeps the door, the other says come in (Rev 3:8, 22:17)
