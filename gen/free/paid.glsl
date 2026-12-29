@@ -2,7 +2,7 @@ float SEEN=0.; // 1 while shadows are traced: the figures are there for the ligh
 // "HE TOOK THE HEAVY DARK ON HIS OWN BACK" (1 Cor 15:3; Luke 23:44) — the whole night falls on Him. None of it reaches the child.
 uniform float PORT;
 const vec3 HP=vec3(.0,0.,3.0), KP=vec3(-.62,0.,1.0);
-float ground(vec2 p){ float z=p.y; float h=.62*smoothstep(-2.5,3.,z)-1.9*smoothstep(4.2,14.,z)-1.2*smoothstep(1.5,7.,abs(p.x))*smoothstep(12.,2.,z); h+=.20*(fbm(p*.9)-.5)+.07*(n2(p*3.7)-.5); 
+float ground(vec2 p){ float z=p.y; float h=.62*smoothstep(-2.5,3.,z)-1.9*smoothstep(4.2,14.,z)-1.2*smoothstep(1.5,7.,abs(p.x))*smoothstep(12.,2.,z); h+=.20*(fbm(p*.9)-.5)+.07*(n2(p*3.7)-.5)+smoothstep(13.,34.,z)*(2.3+1.9*sin(p.x*.30+.8)+1.1*sin(p.x*.74+2.)+1.2*(n2(vec2(p.x*.6,z*.12))-.5)); 
  float cr=abs(p.x-.12-.30*sin(z*1.7)-.12*sin(z*4.3)); h-=.16*(1.-smoothstep(.02,.11,cr))*smoothstep(2.9,2.2,z)*smoothstep(-3.,-.5,z); return h;}
 float crack(vec2 p){float z=p.y;return (1.-smoothstep(.03,.12,abs(p.x-.12-.30*sin(z*1.7)-.12*sin(z*4.3))))*smoothstep(2.9,2.2,z);}
 const float HS=1.75, KS=1.42;
@@ -26,6 +26,7 @@ vec2 mapO(vec3 p){ vec2 r=vec2((p.y-ground(p.xz))*.7,3.); vec3 k=KP; k.y=ground(
 vec2 mapS(vec3 p){ return SEL.x==4?cross_(p):vec2((p.y-ground(p.xz))*.7,3.); }
 //#common
 //#face
+float far(float x){return .026+.026*sin(x*5.+.6)+.014*sin(x*11.+2.)+.022*n2(vec2(x*9.,2.))+.010*n2(vec2(x*26.,5.));}
 void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=ASP; vec2 p=vec2(uv.x*A,uv.y),g=proj(HP+vec3(0,ground(HP.xz)+2.85,0));g.x*=A; vec2 d=(p-g)*vec2(1.,.92); float r=length(d),a=atan(d.y,d.x);
  // every stroke of the night runs in to one place: His shoulders
  float n=fbm(p*5.+3.),ph=a*3.+log(r+.03)*5.4+n*2.6,band=.5+.5*sin(ph),b2=.5+.5*sin(ph*2.3+n*6.); vec2 in_=-d/max(r,1e-4),tn=vec2(-d.y,d.x)/max(r,1e-4); fl=normalize(in_*.52+tn*.86);
@@ -35,8 +36,8 @@ void sky(vec2 uv,out vec3 col,out vec2 fl){ float A=ASP; vec2 p=vec2(uv.x*A,uv.y
  float h=LENS.x-uv.y; float hz=smoothstep(.10,.0,h+.02*sin(uv.x*9.)); col=mix(col,hx(0x7a3a86),hz*.75); col=mix(col,hx(0xf08a5a),smoothstep(.055,.0,h)*.9); col=mix(col,hx(0xffd878),smoothstep(.026,-.005,h)); fl=normalize(mix(fl,vec2(1.,.05*sin(uv.x*20.)),smoothstep(.10,.02,h))); }
 void main(){
  vec2 px=gl_FragCoord.xy+OFF,uv=vec2((px.x/RES.x-.5)*OV+.5,1.-px.y/RES.y); vec3 rd=normalize(vec3((uv.x-.5+LENS.y)*ASP/CAM.w,(LENS.x-uv.y)/CAM.w,1.)),ro=CAM.xyz;
- vec3 m=SEL.x==1?vec3(0):march(ro,rd,70.); if(m.z<.5){vec3 c;vec2 f;sky(uv,c,f);float A=ASP,x=(uv.x-.5)*A,y=LENS.x-uv.y,mm=0.; float hl=.012+.016*sin(x*6.+1.)+.012*n2(vec2(x*9.,2.)); if(y<hl){c=mix(hx(0x2a1a54),hx(0x9a4a78),smoothstep(hl-.035,hl,y));f=vec2(1,0);mm=2.;} 
-   vec2 q=vec2(x-(PORT>.5?.17:.46),y-(.012+.016*sin((PORT>.5?.17:.46)*6.+1.)+.008))/ (PORT>.5?.026:.034); float hs=max(abs(q.x)-.32,abs(q.y-.8)-.85); hs=min(hs,max(abs(q.x)-1.15,abs(q.y-.35)-.42)); hs=min(hs,max(abs(abs(q.x)-.95)-.2,abs(q.y-.6)-.65)); hs=min(hs,max(abs(q.x)*2.4+q.y-2.9,1.6-q.y)); hs=min(hs,max(abs(abs(q.x)-.95)*2.4+q.y-1.72,1.0-q.y)); if(hs<0.&&SEL.x<2){ bool rf=q.y>1.62||(abs(q.x)>.70&&q.y>1.02); c=rf?hx(0xe8642e):hx(0xffdf86); if(length(vec2(q.x,(q.y-.2)*.7))<.17||length(q-vec2(0,1.2))<.09||length(vec2(abs(q.x)-.95,q.y-.55))<.09) c=hx(0xfffff0); o0=vec4(c,rf?31.:30.); o1=vec4(FIGv(0.,1.),900.,.5); return; } else if(mm<1.) c=mix(c,hx(0xffd070),.8*exp(-hs*.9));
+ vec3 m=SEL.x==1?vec3(0):march(ro,rd,70.); if(m.z<.5){vec3 c;vec2 f;sky(uv,c,f);float A=ASP,x=(uv.x-.5)*A,y=LENS.x-uv.y,mm=0.; float hl=far(x); if(y<hl){c=mix(hx(0x2a1a54),hx(0x9a4a78),smoothstep(hl-.035,hl,y));f=vec2(1,0);mm=2.;} 
+   vec2 q=vec2(x-(PORT>.5?.17:.46),y-(far(PORT>.5?.17:.46)-.004))/ (PORT>.5?.026:.034); float hs=max(abs(q.x)-.32,abs(q.y-.8)-.85); hs=min(hs,max(abs(q.x)-1.15,abs(q.y-.35)-.42)); hs=min(hs,max(abs(abs(q.x)-.95)-.2,abs(q.y-.6)-.65)); hs=min(hs,max(abs(q.x)*2.4+q.y-2.9,1.6-q.y)); hs=min(hs,max(abs(abs(q.x)-.95)*2.4+q.y-1.72,1.0-q.y)); if(hs<0.&&SEL.x<2){ bool rf=q.y>1.62||(abs(q.x)>.70&&q.y>1.02); c=rf?hx(0xe8642e):hx(0xffdf86); if(length(vec2(q.x,(q.y-.2)*.7))<.17||length(q-vec2(0,1.2))<.09||length(vec2(abs(q.x)-.95,q.y-.55))<.09) c=hx(0xfffff0); o0=vec4(c,rf?31.:30.); o1=vec4(FIGv(0.,1.),900.,.5); return; } else if(mm<1.) c=mix(c,hx(0xffd070),.8*exp(-hs*.9));
    o0=vec4(c,SEL.x>1?-1.:mm);o1=vec4(f,1000.,.5);return;}
  float t=m.x,mt=m.y; vec3 p=ro+rd*t,n=nrm(p,.0012*t+.0004),dn=normalize(vec3(0,-1,0)+n*n.y),tg=dn,c; float nn=n3(p*2.3); SEEN=1.;
  vec3 L=HP+vec3(0,ground(HP.xz)+2.4,-.55)-p; float dl=length(L); L/=dl; float sh=shadow(p+n*.02,L,dl-.35,8.),A0=ao(p,n);

@@ -24,15 +24,18 @@ const POSE={
  paid:{a:[0,0],head:[-26,-78,80],g:[
   {root:[26,330,70],c:[[28,330,52,44,500,43],[44,500,43,16,664,28],[16,664,26,14,716,24]]},
   {root:[-26,330,70],c:[[-28,330,54,-34,500,44],[-34,500,44,-10,668,29],[-10,668,28,-10,732,25]]},
-  {root:[78,40,64],c:[[74,42,42,230,34,32],[230,34,32,392,-8,23],...fan(400,-10,-.16,.92,-1)]},
-  {root:[-78,40,64],c:[[-74,42,42,-230,34,32],[-230,34,32,-392,-8,23],...fan(-400,-10,Math.PI+.16,.92,1)]},
+  {root:[100,38,54],sh:[100,38,0],c:[[100,38,41,230,34,32],[230,34,32,392,-8,23],...fan(400,-10,-.16,.92,-1)]},
+  {root:[-100,38,54],sh:[-100,38,0],c:[[-100,38,41,-230,34,32],[-230,34,32,-392,-8,23],...fan(-400,-10,Math.PI+.16,.92,1)]},
   {hip:[0,345,88],c:[[-14,-10,34,-4,30,46],[-78,44,42,78,44,42],[0,92,80,2,214,58],[2,214,58,0,316,68]]}],wounds:[[-408,-10,9],[408,-10,9],[-9,706,9],[52,176,11]]}};
 // ── the whole book needs Him doing many things: name the joints, and He is built the same way every time (Dec 26)
 function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];   // o and the names (l0 a1 T H) stay with the pose, so that a scene can bend it further (scenes.js)
  for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],95],c:[[l[0],l[1],64,l[2],l[3],58],[l[2],l[3],58,l[4],l[5],44],[l[4],l[5],42,l[6],l[7],27]]});
- for(const[i,a]of(o.arms||[]).entries())(a.back?B:F).push({id:'a'+i,over:a.over,root:[a.p[0],a.p[1],78],c:[[a.p[0],a.p[1],44,a.p[2],a.p[3],36],[a.p[2],a.p[3],36,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.08,a.f||1)]});
+ // Dec 29, Fred: "the light's hands … look like it's attached to his chest instead of his shoulders": an arm begins at the END of the shoulders, outside the chest,
+ // rises a little when it is lifted, and none of its strokes reaches in past the joint (sh, painter.js). The hand stays where the pose put it.
+ const SW=(o.sw||76)*1.36;for(const[i,a]of(o.arms||[]).entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.sw?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
+  (a.back?B:F).push({id:'a'+i,over:a.over,root:[X,Y,54],...(out?{sh:[X,Y,ch[0]]}:{}),c:[[X,Y,43,E,a.p[3],35],[E,a.p[3],35,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.08,a.f||1)]});}
  const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
- const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-(o.sw||76),ch[1]-14,45,ch[0]+(o.sw||76),ch[1]-14,45],[ch[0],ch[1]+22,86,wx,wy,68],[wx,wy,68,hip[0],hip[1],75]]};
+ const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,68,hip[0],hip[1],75]]};
  return{o,a:o.a,h:o.h||885,hands:(o.arms||[]).map(a=>[a.p[4]+Math.cos(a.a)*46,a.p[5]+Math.sin(a.a)*46]),head:[head[0],head[1],94],g:[...B,...g,T,...F,...(o.live?[{id:'H',c:[[head[0],head[1]-9.4,94,head[0]+2.8,head[1]+18.8,81]]}]:[])],wounds:o.wounds};}
 // Dec 27: only the feet, for Him as for the child: the body is one shape down to the ground and two small feet come out of it
 const L1=[426,600,419,745,414,858,398,898],L2=[474,600,481,745,486,858,502,898],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,926]};

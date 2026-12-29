@@ -5,7 +5,7 @@ const{BOOK,OV,source}=await import('./book.mjs'),rd=f=>fs.readFileSync(path.join
 const jobs=[];for(const[n,P]of Object.entries(BOOK))if(!want.length||want.includes(n))for(const sh of opt.shape?[opt.shape]:['portrait','land'])jobs.push([n,P,sh]);
 const img=q=>{for(const d of['chibi/'+q+'.png','poses/'+q+'.png','kids/'+q+'.png','../../cast-library/kid-'+q+'.webp','../../cast/kid-'+q+'.webp','../../cast/'+q+'.webp']){const f=path.join(HERE,d);if(fs.existsSync(f))return`data:image/${d.endsWith('png')?'png':'webp'};base64,`+fs.readFileSync(f).toString('base64');}throw new Error('no drawing '+q);};
 let bad=0;const t0=Date.now();
-async function worker(w){const PORT=9100+w*37+Math.floor(Math.random()*30),prof=fs.mkdtempSync('/tmp/free-');
+async function worker(w){const PORT=(opt.shape==='land'?14100:9100)+w*37+Math.floor(Math.random()*30),prof=fs.mkdtempSync('/tmp/free-');
  const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--allow-file-access-from-files',`--remote-debugging-port=${PORT}`,`--user-data-dir=${prof}`,'about:blank'],{stdio:'ignore'});
  try{let list;for(let i=0;i<60&&!list;i++){await sleep(200);try{list=await(await fetch(`http://localhost:${PORT}/json`)).json();}catch{}}
  const ws=new WebSocket(list.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;
