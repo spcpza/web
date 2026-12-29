@@ -30,7 +30,12 @@ window.CELL=function(g,im,T){const{push,play,R,N,cl,mix,ss,k,L,base}=T,hU=g.h*(g
    sat[i]=Math.max(sat[i],.0);}
  // (det: where the drawing says something — eyes, mouth, fingers — the brush gets small; open cloth keeps the big one)
  }
+ // one piece of him (parts.js): seen and lit as part of the whole child above, painted by itself from here on
+ // a shoulder seam is not an edge: the brush runs across it as if the sleeve were still one with the robe
+ const Ag=g.piece?A.map((v,i)=>Math.max(v,g.piece.A[i])):A;let rimAt=null;
+ if(g.piece){const q=g.piece,F=C.map(c=>q.fill(c)),L1=q.fill(lit);for(let i=0;i<n;i++){if(q.X[i]>0){const r=F[0][i],e=F[1][i],b=F[2][i];for(let c=0;c<3;c++){C[c][i]=F[c][i];D[i*4+c]=cl(F[c][i],0,1)*255;}lit[i]=L1[i];lum0[i]=.3*r+.59*e+.11*b;if(q.X[i]>.5){sat[i]=q.skin?Math.max(r,e,b)-Math.min(r,e,b):Math.max(.4,Math.max(r,e,b)-Math.min(r,e,b));skin[i]=q.skin;}}A[i]=q.A[i];}}
  const inn=new Float32Array(n);{const I=1e4;for(let i=0;i<n;i++)inn[i]=A[i]>.5?I:0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!inn[i])continue;inn[i]=Math.min(inn[i],(x?inn[i-1]:0)+1,(y?inn[i-w]:0)+1,(x&&y?inn[i-w-1]:0)+1.414,(y&&x<w-1?inn[i-w+1]:0)+1.414);}for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!inn[i])continue;inn[i]=Math.min(inn[i],(x<w-1?inn[i+1]:0)+1,(y<h-1?inn[i+w]:0)+1,(x<w-1&&y<h-1?inn[i+w+1]:0)+1.414,(y<h-1&&x?inn[i+w-1]:0)+1.414);}}
+ if(g.piece)rimAt=blur(Ag,hU*.012);
  // his printed outline is lifted off here; the brush draws it again at the end
  {const e=Math.max(2,hU*.0075),wa=new Float32Array(n);for(let i=0;i<n;i++)wa[i]=inn[i]>e?1:0;const W1=blur(wa,e*.9),q=C.map(c=>{const t=new Float32Array(n);for(let i=0;i<n;i++)t[i]=c[i]*wa[i];return blur(t,e*.9);});for(let i=0;i<n;i++)if(A[i]>.02&&inn[i]<=e&&W1[i]>.03)for(let c=0;c<3;c++)C[c][i]=q[c][i]/W1[i];}
  // ── ONE BRUSH FOR THE WHOLE PICTURE (Dec 29, Fred: "the character does not look like a part of the scene, like the lines are different, have borders").
@@ -45,7 +50,7 @@ window.CELL=function(g,im,T){const{push,play,R,N,cl,mix,ss,k,L,base}=T,hU=g.h*(g
  // the cloth without its ink: every fold line is lifted, and painted again later as a deep stroke
  const CB=(()=>{const wt=new Float32Array(n);for(let i=0;i<n;i++)wt[i]=A[i]>.5?Math.max(.002,cloth[i]*(1-line[i])):0;const r=hU*.016,W1=blur(wt,r);return C.map(c=>{const t=new Float32Array(n);for(let i=0;i<n;i++)t[i]=c[i]*wt[i];const b=blur(t,r);for(let i=0;i<n;i++)t[i]=cloth[i]>.05&&W1[i]>.004?mix(c[i],b[i]/W1[i],cloth[i]):c[i];return t;});})();
  // which way the brush runs: along the nearest edge or fold, carried far into the open cloth, with a slow turn of its own like everything else in this world
- let Jx=new Float32Array(n),Jy=new Float32Array(n),Jz=new Float32Array(n);for(const[c,m]of[[C[0],1],[C[1],1],[C[2],1],[A,1.8],[hair,.9],[skin,.7]])for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(c!==A&&A[i]<.5)continue;const a=(c[i+1]-c[i-1])*m,b=(c[i+w]-c[i-w])*m;Jx[i]+=a*a;Jy[i]+=b*b;Jz[i]+=a*b;}
+ let Jx=new Float32Array(n),Jy=new Float32Array(n),Jz=new Float32Array(n);for(const[c,m]of[[C[0],1],[C[1],1],[C[2],1],[Ag,1.8],[hair,.9],[skin,.7]])for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(c!==Ag&&A[i]<.5)continue;const a=(c[i+1]-c[i-1])*m,b=(c[i+w]-c[i-w])*m;Jx[i]+=a*a;Jy[i]+=b*b;Jz[i]+=a*b;}
  for(let i=0;i<n;i++)if(A[i]>.5)Jx[i]+=2e-5;
  const mixJ=J=>{const a=blur(J,1.4*k),b=blur(J,hU*.014),c=blur(J,hU*.045),d=blur(J,hU*.11),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[i]*(.5-.4*cloth[i])+b[i]*.35+c[i]*.30+d[i]*.22;return o;};Jx=mixJ(Jx);Jy=mixJ(Jy);Jz=mixJ(Jz);
  {const m=blur(skin.map((v,i)=>v*A[i]),hU*.030),X=new Float32Array(n),Y=new Float32Array(n),Z=new Float32Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,a=m[i+1]-m[i-1],b=m[i+w]-m[i-w];X[i]=a*a;Y[i]=b*b;Z[i]=a*b;}const big=blur(skin,hU*.045),r=hU*.022,x1=blur(X,r),y1=blur(Y,r),z1=blur(Z,r);for(let i=0;i<n;i++)if(skin[i]>.35){const t=ss(.35,.7,skin[i])*ss(.42,.62,big[i]),q=Jx[i]+Jy[i]+1e-9,v=(x1[i]+y1[i]+1e-12);Jx[i]=mix(Jx[i]/q,x1[i]/v,t);Jy[i]=mix(Jy[i]/q,y1[i]/v,t);Jz[i]=mix(Jz[i]/q,z1[i]/v,t);}}
@@ -90,7 +95,7 @@ window.CELL=function(g,im,T){const{push,play,R,N,cl,mix,ss,k,L,base}=T,hU=g.h*(g
  coat({wd:hU*.0085,ln:7,cov:2.2,only:i=>isS(i)&&skB[i]<.88,Q:Qs,s:.35,tol:.12,turn:.4,over:.15,imp:.6,fr:.2});
  coat({wd:hU*.0085,ln:6,cov:1.6,only:i=>isS(i)&&line[i]>.45&&inn[i]>hU*.004,Q:C,tol:.35,turn:.2,s:.2,over:.1,imp:.8,fr:.2});
  // where he ends, paint simply ends: a few strokes run along the rim, some a little over it
- coat({wd:hU*.019,ln:9,cov:1.5,only:i=>cloth[i]>.5&&inn[i]<hU*.016,Q:Qa,s:1.1,tol:.3,over:.12,imp:1.2,fr:.3});
+ coat({wd:hU*.019,ln:9,cov:1.5,only:i=>cloth[i]>.5&&inn[i]<hU*.016&&(!rimAt||rimAt[i]<.985),Q:Qa,s:1.1,tol:.3,over:.12,imp:1.2,fr:.3});
  // under it all, a thin wash of his own colours, a hair smaller than he is, so that no gap shows what stands behind him and no clean edge shows either
  {const u=x2.createImageData(w,h),q=CB.map(c=>blur(c,hU*.012)),e0=hU*.0065;for(let i=0;i<n;i++){for(let e=0;e<3;e++)u.data[i*4+e]=q[e][i]*235;u.data[i*4+3]=255*ss(.72,.95,A[i])*mix(1,ss(0,e0,inn[i]-1),cloth[i]);}x2.putImageData(u,0,0);}
  // last, the smallest brush: his eyes, brows and mouth are put down the way he drew them, and nothing else is

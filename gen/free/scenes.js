@@ -9,16 +9,16 @@ window.RIG = {
   carried: { n: [.5, .44], a: [[.36, .5, .04, .54, .08], [.64, .5, .96, .54, .08]], f: [.5] },
   dizzy: { n: [.5, .47], a: [[.27, .47, .09, .12, .085], [.73, .47, .91, .12, .085]], f: [.5] },
   glad: { n: [.5, .46], f: [.5] },
-  'greet-wave': { n: [.5, .43], e: [[.455, .25, .06, .045], [.62, .255, .06, .045]], a: [[.36, .43, .11, .10, .085], [.74, .5, .92, .79, .07]], f: [.52] },
+  'greet-wave': { n: [.5, .43], e: [[.455, .25, .06, .045], [.62, .255, .06, .045]], a: [[.36, .43, .11, .10, .085], [.74, .5, .92, .79, .07]], f: [.55] },
   joy: { n: [.56, .46], a: [[.35, .43, .09, .16, .085], [.74, .43, .91, .13, .085]], f: [.5, 0, .90] },
   'kneel-back': { n: [.5, .49] }, 'kneel-calm': { n: [.45, .47] }, 'kneel-cry': { n: [.45, .50] },
   'kneel-joy': { n: [.5, .48], a: [[.33, .5, .08, .30, .085], [.67, .5, .92, .30, .085]], f: [.5, 0, .93] },
   'lead-hand': { n: [.5, .42], e: [[.42, .235, .045, .042]], a: [[.45, .48, .07, .53, .085], [.80, .5, .94, .73, .07]], f: [.55, 0, .88] },
   lifted: { n: [.5, .43], a: [[.36, .5, .05, .50, .085], [.64, .5, .95, .50, .085]], f: [.5] },
   'light-give': { n: [.5, .455], e: [[.41, .29, .085, .040], [.68, .285, .085, .040]], f: [.5] },
-  'light-take': { n: [.55, .44], e: [[.43, .30, .06, .04], [.62, .30, .06, .04]], a: [[.42, .52, .10, .555, .085], null], f: [.58] },
+  'light-take': { n: [.55, .44], e: [[.43, .30, .06, .04], [.62, .30, .06, .04]], a: [[.42, .52, .10, .555, .085], null], f: [.64] },
   'look-up': { n: [.48, .42], e: [[.37, .245, .05, .045], [.50, .26, .05, .045]], a: [[.33, .43, .09, .19, .085], [.72, .46, .92, .32, .085]], f: [.55] },
-  offer: { n: [.6, .47], e: [[.435, .255, .055, .042], [.62, .26, .055, .042]], a: [[.42, .53, .10, .53, .08], null], f: [.57] },
+  offer: { n: [.6, .47], e: [[.435, .255, .055, .042], [.62, .26, .055, .042]], a: [[.42, .53, .10, .53, .08], null], f: [.605] },
   'reach-up': { n: [.5, .46], e: [[.40, .23, .055, .045], [.59, .23, .055, .045]], a: [[.27, .46, .10, .13, .085], [.73, .46, .90, .13, .085]], f: [.5] },
   ride: { n: [.5, .42], a: [[.30, .43, .09, .18, .075], [.70, .43, .91, .18, .075]] },
   'run-open': { n: [.55, .49], e: [[.5, .255, .05, .048], [.645, .24, .05, .048]], a: [[.42, .5, .07, .41, .085], [.68, .5, .94, .29, .085]], f: [.42, 0, .86] },
@@ -31,7 +31,7 @@ window.RIG = {
   'taken-hand': { n: [.4, .42], e: [[.40, .255, .05, .042], [.555, .24, .045, .042]], a: [[.56, .46, .91, .30, .085], null], f: [.32, 0, .88] },
   teary: { n: [.5, .49], e: [[.40, .32, .075, .038], [.70, .32, .075, .038]], a: [[.84, .64, .77, .44, .07], null], f: [.5] },
   trio: { n: [.5, .2], e: [[.46, .637, .022, .02], [.541, .632, .022, .02]] },
-  walk: { n: [.45, .45], e: [[.325, .245, .04, .040]], a: [[.32, .5, .08, .73, .07], [.74, .5, .92, .77, .065]], f: [.5, 0, .915] },
+  walk: { n: [.45, .45], e: [[.325, .245, .04, .040]], a: [[.32, .5, .08, .73, .07], [.74, .5, .92, .77, .065]], f: [.53, 0, .915] },
   welcome: { n: [.5, .455], e: [[.41, .26, .055, .042], [.605, .26, .055, .042]], a: [[.33, .5, .08, .73, .08], [.67, .5, .92, .73, .08]], f: [.5] },
   'angel-wave': { n: [.45, .54], e: [[.305, .45, .055, .05], [.50, .40, .055, .05]], a: [[.62, .52, .76, .28, .08], [.36, .70, .10, .76, .07]], w: [[.44, .61, -.21, .30], [.61, .61, 1.21, .22]] },
   'angel-reach': { n: [.55, .53], e: [[.58, .41, .055, .05], [.75, .38, .05, .045]], a: [[.62, .60, .95, .50, .09], null], w: [[.49, .56, .14, .06], [.43, .565, -.13, .25]] },
@@ -51,13 +51,14 @@ window.SCENE = function (J, n) {
   var P = { wind: .17, dir: 1, wspd: 1, gust: 1, sky: 1, water: 1, stream: 0, swell: 0, glow: { '01': .55, '13': .55, '28': .55, '31': .55, '33': .55 }[n] || 0, reveal: null, dark: [1, 1, 1], flick: null, flickc: [1, .75, .4], grow: null, mood: null,
     ac: (J.ac || [0xb8a4f6, 0xe8f8ff, 0xffd8a0]).reduce(function (a, h) { return a.concat([(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255]); }, []) };
   // ── who is on the page ──
-  J.things.forEach(function (o, i) { if (!o.fig) return; var G = o.fig, a = { o: o, i: G.i, img: G.img, h: G.h, id: i * 1.37 + G.i, kid: !!G.img && !/^sheep|^angel/.test(G.img), sheep: /^sheep/.test(G.img || ''), angel: /^angel/.test(G.img || ''), light: !!G.pose, rig: window.RIG[G.img] || {} }; a.shut = /glad|joy|ride|kneel-c|dizzy|back|carried|lifted/.test(G.img || ''); o.act = a; A.push(a); });
-  var by = {}; A.forEach(function (a) { by[a.i] = a; });
+  J.things.forEach(function (o, i) { if (!o.fig || o.part) return; var G = o.fig, a = { o: o, i: G.i, img: G.img, h: G.h, id: i * 1.37 + G.i, kid: !!G.img && !/^sheep|^angel/.test(G.img), sheep: /^sheep/.test(G.img || ''), angel: /^angel/.test(G.img || ''), light: !!G.pose, rig: window.RIG[G.img] || {} }; a.shut = /glad|joy|ride|kneel-c|dizzy|back|carried|lifted/.test(G.img || ''); o.act = a; A.push(a); });
+  var by = {}; A.forEach(function (a) { by[a.i] = a; a.arm = [null, null]; });
+  J.things.forEach(function (o) { if (!o.part) return; var a = o.act = by[o.fig.i]; if (o.part.t === 'arm') a.arm[o.part.n] = o.part.j; });
   function reset(a, t) { var G = a.o.fig, q = a.id; a.rx = G.x; a.ry = G.y; a.x = a.y = a.j = a.r = a.lean = a.head = 0; a.s = a.sx = a.sy = a.al = a.shade = 1; a.a = [0, 0]; a.w = [0, 0]; a.f = [0, 0, 0, 0]; a.show = !G.ex; a.z = a.o.z; a.air = !!G.air; a.pose = null; a.mid = false; a.floor = null;
-    var b = sin(t * 1.55 + q); a.br = a.light ? 0 : .006 + .008 * b; if (a.kid) { a.head = .022 * sin(t * .73 + q * 2); a.lean = .006 * sin(t * .9 + q); }
+    var b = sin(t * 1.55 + q); a.br = a.light ? 0 : .0035 * (1 + b); a.b = [0, 0]; a.wb = [0, 0]; a.sway = [0, 0, 0]; if (a.kid) { a.head = .022 * sin(t * .73 + q * 2); a.lean = .006 * sin(t * .9 + q); }
     var bt = (t + q * 1.9) % 4.3; a.blink = a.shut ? 0 : bt < .17 ? 1 - Math.abs(bt / .085 - 1) : 0; if (Math.floor((t + q * 1.9) / 4.3) % 3 === 1 && bt > .3 && bt < .44) a.blink = 1 - Math.abs((bt - .3) / .07 - 1);
-    if (a.sheep && !a.air) { a.head = 0; a.br = .010 * sin(t * 1.9 + q); }
-    if (a.angel) { var fl = sin(t * 5.2 + q * 3); a.w = [.20 * fl - .04, -.20 * fl + .04]; a.j = .035 * sin(t * 1.3 + q * 3) + .012 * sin(t * 5.2 + q * 3 + 2.4); a.r = .035 * sin(t * .8 + q); a.head = .05 * sin(t * 1.1 + q * 2); } }
+    if (a.sheep && !a.air) { a.head = 0; a.br = .003 * sin(t * 1.9 + q); }
+    if (a.angel) { var fl = sin(t * 5.2 + q * 3); a.w = [.17 * fl - .04, -.17 * fl + .04]; var f2 = sin(t * 5.2 + q * 3 - 1.1); a.wb = [.20 * f2, -.20 * f2]; a.j = .035 * sin(t * 1.3 + q * 3) + .012 * sin(t * 5.2 + q * 3 + 2.4); a.r = .035 * sin(t * .8 + q); a.head = .05 * sin(t * 1.1 + q * 2); } }
   function done(a) { var G = a.o.fig; if (a.mid) { a.ry = G.y - G.h / 2; } a.px = a.x * G.h; a.py = (a.y - a.j) * G.h; if (a.z === a.o.z && a.s !== 1 && !G.air && !a.keep) a.z = a.o.z / a.s; if (a.floor != null) a.j = (a.floor - (G.y + a.y * G.h)) / G.h * -1 + a.j; }
   // ── the Light can take any pose, and go from one to the next ──
   var cp = function (o) { return JSON.parse(JSON.stringify(o)); }, num = function (a, b, f) { return typeof a === 'number' ? mix(a, b, f) : Array.isArray(a) ? a.map(function (v, i) { return b[i] == null ? v : num(v, b[i], f); }) : a && typeof a === 'object' ? Object.keys(a).reduce(function (o, i) { o[i] = b[i] == null ? a[i] : num(a[i], b[i], f); return o; }, {}) : a; };
@@ -73,11 +74,11 @@ window.SCENE = function (J, n) {
   var spot = function (a, u, v, Q) { var G = a.o.fig, A0 = (Q || a.o.P).a, x = (u - A0[0]) * G.s * G.m + G.x, y = (v - A0[1]) * G.s + G.y; return place(a, x, y); };
   var place = function (a, x, y) { var dx = (x - a.rx), dy = (y - a.ry); var up = Math.max(0, -dy); dx += a.lean * up * up / (a.light ? a.h : a.h); dx *= a.s * a.sx; dy *= a.s * a.sy; return [a.rx + dx * cos(a.r) - dy * sin(a.r) + a.px, a.ry + dx * sin(a.r) + dy * cos(a.r) + a.py]; };
   // where a child's hand is now: n = 0 or 1
-  var hand = function (a, n) { var m = a.rig.a[n], o = a.o, G = o.fig, p = o.X(m[2], m[3]), v = o.pv[1 + n], f = G.flip ? -1 : 1, an = a.a[n] * f, dx = p[0] - v[0], dy = p[1] - v[1]; return place(a, v[0] + dx * cos(an) - dy * sin(an), v[1] + dx * sin(an) + dy * cos(an) - a.br * (a.ry - v[1])); };
+  var hand = function (a, n) { var m = a.rig.a[n], o = a.o, G = o.fig, f = G.flip ? -1 : 1, p = o.X(m[2], m[3]), j = a.arm[n], tn = function (p, v, an) { var x = p[0] - v[0], y = p[1] - v[1]; return [v[0] + x * cos(an) - y * sin(an), v[1] + x * sin(an) + y * cos(an)]; }; if (j) { p = tn(p, o.X(j[0] + (m[2] - j[0]) * .42, j[1] + (m[3] - j[1]) * .42), a.b[n] * f); p = tn(p, o.X(j[0], j[1]), a.a[n] * f); } return place(a, p[0], p[1] - a.br * a.h); };
   // a child walks: small quick steps, the body rocks, the feet lift in turn. ph: one step = PI
   var walk = function (a, ph, w) { a.j += .030 * w * Math.abs(sin(ph)); a.r += .050 * w * cos(ph); a.f = [0, -.030 * w * Math.max(0, sin(ph)), 0, -.030 * w * Math.max(0, -sin(ph))]; a.head -= .035 * w * cos(ph); a.a[0] += .16 * w * sin(ph); a.a[1] += .16 * w * sin(ph); };
   // a little jump for joy, with the give of the knees before and after
-  var jump = function (a, x, h) { if (x <= 0 || x >= 1) return; var c = x < .18 ? sin(x / .18 * PI) : x > .82 ? sin((x - .82) / .18 * PI) : 0, y = x > .15 && x < .85 ? hop(x, .15, .7) : 0; a.j += y * h; a.sy *= 1 - .10 * c + .05 * y; a.sx *= 1 + .07 * c - .03 * y; a.a[0] += .22 * y; a.a[1] -= .22 * y; a.f[1] -= -.012 * y; a.f[3] -= -.020 * y; };
+  var jump = function (a, x, h) { if (x <= 0 || x >= 1) return; var c = x < .18 ? sin(x / .18 * PI) : x > .82 ? sin((x - .82) / .18 * PI) : 0, y = x > .15 && x < .85 ? hop(x, .15, .7) : 0; a.j += y * h; a.sy *= 1 - .035 * c; a.sx *= 1 + .012 * c; a.a[0] += .22 * y; a.a[1] -= .22 * y; a.f[1] -= -.012 * y; a.f[3] -= -.020 * y; };
   // how a figure looks further up the road: s = its size there; it goes toward the horizon. dx in widths of the page
   var far = function (a, s, dx) { var G = a.o.fig, hy = J.lens[0] * H; a.s = s; a.y += ((hy + (G.y - hy) * s) - G.y) / G.h; a.x += (dx || 0) * J.w / G.h; };
   // someone who comes walking from there to here. back: 0 = still there, 1 = arrived. s0: the size at the start; dx: how far aside, in widths of the page
@@ -103,11 +104,24 @@ window.SCENE = function (J, n) {
   var s = { J: J, land: land, k: k, W: W, H: H, w: J.w, X0: (W - J.w) / 2, P: P, A: A, E: E, by: by, L: A.filter(function (a) { return a.light; })[0], kid: A.filter(function (a) { return a.kid; }).sort(function (a, b) { return a.i - b.i; }), sheep: A.filter(function (a) { return a.sheep; }), angel: A.filter(function (a) { return a.angel; }), lines: lines, fires: fires, birds: birds, add: add, cc: cc,
     cl: cl, mix: mix, sm: sm, back: back, hop: hop, hs: hs, body: body, step: step, arm: arm, breathe: breathe, turn: turn, blend: blend, spot: spot, place: place, hand: hand, walk: walk, jump: jump, far: far, enter: enter, on: on, wave: wave, tether: tether, num: num, man: function (o) { return window.POSE.man(o); }, POSE: window.POSE, sin: sin, cos: cos, PI: PI };
   if (S.set) S.set(s, P);
+  // ── cloth comes after (Dec 29, Fred: "you know that its a hoodie so the movement is more fluid") ──
+  // the shoulder goes first; the sleeve follows it, swings a little past and settles; so do the hem of the robe and the point of the hood. The robe itself keeps its size.
+  var last = null, spr = function (q, n, to, w, z, dt) { q[n + 'v'] += ((to - q[n]) * w * w - 2 * z * w * q[n + 'v']) * dt; q[n] += q[n + 'v'] * dt; };
+  function cloth(a, t, dt) { if (a.light || a.sheep) return; if (!a.show) { a.q = null; return; } var h = a.h * a.s, X = a.px / h, Y = -a.py / h, q = a.q, i, n; if (!q) { q = a.q = { x: X, y: Y, r: a.r, h: a.head, c0: a.a[0], c1: a.a[1], xv: 0, yv: 0, rv: 0, hv: 0, c0v: 0, c1v: 0 }; }
+    if (Math.abs(q.x - X) + Math.abs(q.y - Y) > .8) { q.x = X; q.y = Y; q.xv = q.yv = 0; }
+    n = Math.max(1, Math.ceil(dt / .012)); for (i = 0; i < n; i++) { spr(q, 'x', X, 9, .5, dt / n); spr(q, 'y', Y, 11, .45, dt / n); spr(q, 'r', a.r, 8, .4, dt / n); spr(q, 'h', a.head, 9, .4, dt / n); spr(q, 'c0', a.a[0], 10.5, .36, dt / n); spr(q, 'c1', a.a[1], 10.5, .36, dt / n); }
+    var f = a.o.fig.flip ? -1 : 1, lx = q.x - X, ly = q.y - Y, lr = q.r - a.r, w = (P.wind || 0) * (P.gust == null ? 1 : P.gust), lim = function (v, m) { return m * Math.tanh(v / m); };
+    a.sway = [lim(lx * .9 - lr * .55, .055) + .034 * w * P.dir * sin(t * 1.7 + a.id * 2) + .012 * w * sin(t * 3.9 + a.id), lim(-ly * .16, .012), lim(lx * .7 + lr * .9 + (q.h - a.head) * f * .8, .09) + .02 * w * sin(t * 1.3 + a.id)];
+    [0, 1].forEach(function (i) { var m = a.rig.a && a.rig.a[i]; if (!a.arm[i] || !m) { a.a[i] = 0; return; } var d = m[2] > a.arm[i][0] ? 1 : -1; a.b[i] = lim((q['c' + i] - a.a[i]) * 1.05 + d * -ly * 1.7 + lr * f * .7, .50) + .16 * w * sin(t * 2.1 + a.id + i * 2.2); }); }
   s.play = function (t, D) {
+    // told to open in the middle, it first plays the last moment before, so that the cloth is where it would have been
+    if (last == null || t < last || t > last + 2) { var no = function () {}, N0 = Object.create(D); N0.stroke = N0.group = N0.thread = N0.flame = N0.bird = no; A.forEach(function (a) { a.q = null; }); for (var u = Math.max(0, t - 1.6), dt = 0; u < t - 1e-4; u += 1 / 30) { moment(u, N0, dt); dt = 1 / 30; } last = t - (t > 0 ? 1 / 30 : 0); }
+    moment(t, D, Math.max(0, t - last)); last = t; };
+  function moment(t, D, dt) {
     A.forEach(function (a) { reset(a, t); }); E.forEach(function (e) { e.op = e.op0; e.n = e.n0; }); s.D = D; s.after = [];
     A.forEach(function (a) { if (a.light && a.o.P.o) a.pose0 = body(a.o.fig.pose); });
     if (S.play) S.play(s, t, D, P);
-    A.forEach(function (a) { if (a.light && !a.pose && a.o.P.o) a.pose = s.man(breathe(a.bodyNow || a.pose0, t)); a.bodyNow = null; done(a); });
+    A.forEach(function (a) { if (a.light && !a.pose && a.o.P.o) a.pose = s.man(breathe(a.bodyNow || a.pose0, t)); a.bodyNow = null; done(a); cloth(a, t, dt); });
     E.forEach(function (e) { if (!e.halo) return; var a = e.halo, c = place(a, e.at[0], e.at[1]); if (a.light && a.pose && a.o.P.head && a.pose.head) c = spot(a, a.pose.head[0], a.pose.head[1] + 130, a.pose); e.E = [c[0], c[1], e.at[2] * a.s, e.at[3] * a.s]; e.op *= a.show ? a.al : 0; e.z = a.z + .02; });
     s.after.forEach(function (f) { f(); });
     if (!S.birds) birds.forEach(function (e, n) { D.group(6e3, P.glow, function () { e.p.forEach(function (b, i) { var v = (.012 + .008 * hs(i + n)) * W * P.dir, x = b[0] + v * t, m = W * 1.16; x = ((x + W * .08) % m + m) % m - W * .08; var glide = sm(sin(t * .5 + i * 2), .1, .6); D.bird(x, b[1] + 10 * k * sin(t * .8 + i), b[2] * 1.12, mix(t * (7.5 + i) + i, 1.2 + .15 * sin(t), glide), e.c || 0x1c2350, P.dir); }); }); });
@@ -138,7 +152,7 @@ window.SCENES = {
   '07': { play: function (s, t, D, P) { var L = s.L, c = s.kid[0]; s.enter(L, t, .2, 3.8, .52, s.land ? -.05 : .10, 7); L.bodyNow = s.step(s.body('walk'), L.ph, L.go * .9 + .0); var look = s.sin(t * .75) * s.sm(t, 3.6, 4.4); L.bodyNow.head[0] += 16 * look; L.j = .012 * L.go * Math.abs(s.sin(L.ph)); L.r = .018 * L.go * s.sin(L.ph);
       var x = (t - 2.2) % 5.2, d = t < 2.2 ? 0 : s.sm(x, 0, .22) * (1 - s.sm(x, 1.8, 2.7)); c.y = .15 * d; c.x = .005 * s.sin(t * 31) * (1 - .3 * d); c.head = .05 * s.sin(t * .75) * (1 - d); c.blink = Math.max(c.blink, d); } },
   // walking on alone, slower, and then not at all
-  '08': { set: function (s, P) { P.wind = .26; P.sky = .8; }, play: function (s, t, D, P) { var a = s.by[1], c = s.by[0], T = 3.9, on = t < T; a.show = on; c.show = !on; if (on) { s.enter(a, t, .1, T, 1, s.land ? -.17 : -.30, 7); a.head -= .05 * s.sm(t, 1.5, 3.6); a.sy = 1 - .04 * s.sm(t, T - .14, T); } else { var y = t - T; c.sy = .96 + .04 * s.back(t, T, T + .3); c.a[0] = .10 * s.sin(t * 3.1) * s.sm(y, .6, 1.2); c.head = .05 * s.sin(t * .9) + .04; c.j = .006 * Math.max(0, s.sin(t * 2.6)); c.blink = Math.max(c.blink, s.hop(y % 2.7, .8, .5)); } } },
+  '08': { set: function (s, P) { P.wind = .26; P.sky = .8; }, play: function (s, t, D, P) { var a = s.by[1], c = s.by[0], T = 3.9, on = t < T; a.show = on; c.show = !on; if (on) { s.enter(a, t, .1, T, 1, s.land ? -.17 : -.30, 7); a.head -= .05 * s.sm(t, 1.5, 3.6); a.sy = 1 - .02 * s.sm(t, T - .14, T); } else { var y = t - T; c.sy = .98 + .02 * s.back(t, T, T + .3); c.a[0] = .10 * s.sin(t * 3.1) * s.sm(y, .6, 1.2); c.head = .05 * s.sin(t * .9) + .04; c.j = .006 * Math.max(0, s.sin(t * 2.6)); c.blink = Math.max(c.blink, s.hop(y % 2.7, .8, .5)); } } },
   // the wind has the child; the string holds
   '09': { set: function (s, P) { P.sky = 3.4; P.wind = .34; P.wspd = 1.7; s.kid[0].keep = 1; }, lines: 1, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], e = s.lines[0], b = t * .9, amp = s.mix(.4, 1, s.sm(t, 0, 2)); c.mid = true; c.x = amp * (.16 * s.sin(b) + .05 * s.sin(b * 2.3)); c.y = amp * (.10 * s.cos(b * 1.3) + .05 * s.sin(b * 2.1)); c.r = amp * .26 * s.sin(b + .8); c.a = [.18 * s.sin(t * 3.1), .18 * s.sin(t * 3.4 + 1)]; c.f = [.02 * s.sin(t * 5), 0, .02 * s.sin(t * 5 + 1), 0];
       var o = s.body('hold'); s.arm(o, 1, .06 * s.sin(b + .5), .05 * s.sin(b * 1.7)); L.bodyNow = o; L.lean = -.02 + .015 * s.sin(b + .4);
@@ -160,7 +174,7 @@ window.SCENES = {
   '15': { set: function (s, P) { P.wind = .2; s.st = s.J.things.filter(function (o) { return o.cut; })[0]; }, play: function (s, t, D, P) { var o = s.st, R = o.h / 2, cx = o.x + R, cy = o.y + R, f = s.cl((t - .5) / 1.9, 0, 1), sh = .010 * R * s.sin(t * 40) * s.hop(t, .15, .5); f = f * f * (3 - 2 * f); var go = 1.72 * R * f; o.move = { rx: cx, ry: cy, s: 1, sx: 1, sy: 1, px: go + sh, py: .03 * R * s.sin(f * 3.1), r: go / R, lean: 0 }; if (f > 0) o.z = 8.64 - .5 * f;
       var L = s.L, G = L.o.fig, u = s.back(t, 1.7, 3.2); L.show = t > .9; L.z = f < .9 ? 9.4 : L.o.z; L.keep = 1; L.s = s.mix(.62, 1, s.sm(t, 1.2, 2.9)); L.y = -.10 * (1 - s.sm(t, 1.2, 2.9)); L.x = s.mix((cx - G.x) / G.h, 0, s.sm(t, 1.6, 2.9)); var b = s.body('up'); s.arm(b, 0, -1.6 * (1 - u) - .05 * s.sin(t * 1.1), -.3 * (1 - u)); s.arm(b, 1, 1.6 * (1 - u) + .05 * s.sin(t * 1.1 + .6), .3 * (1 - u)); L.bodyNow = b;
       var g = s.sm(t, .7, 3.4); P.reveal = [cx, cy, s.mix(.10, 1.7, g) * s.H, s.mix(.16, .8, g) * s.H]; P.dark = [.34, .33, .64]; P.grow = [cx, cy + R, s.mix(.03, 1.5, s.sm(t, 1.4, 4.8)) * s.H, .24 * s.H];
-      var a = s.by[1], c = s.by[2], T = 4.3; a.show = t < T; c.show = !a.show; if (a.show) { s.enter(a, t, 2.3, T, 1, s.land ? .30 : -.42, 8); a.j += .05 * a.go * Math.abs(s.sin(a.ph)); a.sy = 1 - .06 * s.sm(t, T - .12, T); } else { c.sy = .94 + .06 * s.back(t, T, T + .3); s.jump(c, (t - T - .1) / .8, .22); if (t > T + 1.6) s.jump(c, ((t - T - 1.6) % 3.2) / .8, .13); c.a[0] += .10 * s.sin(t * 5); c.a[1] += .10 * s.sin(t * 5 + .7); } } },
+      var a = s.by[1], c = s.by[2], T = 4.3; a.show = t < T; c.show = !a.show; if (a.show) { s.enter(a, t, 2.3, T, 1, s.land ? .30 : -.42, 8); a.j += .05 * a.go * Math.abs(s.sin(a.ph)); a.sy = 1 - .025 * s.sm(t, T - .12, T); } else { c.sy = .975 + .025 * s.back(t, T, T + .3); s.jump(c, (t - T - .1) / .8, .22); if (t > T + 1.6) s.jump(c, ((t - T - 1.6) % 3.2) / .8, .13); c.a[0] += .10 * s.sin(t * 5); c.a[1] += .10 * s.sin(t * 5 + .7); } } },
   // He saw me a great way off, and ran
   '16': { set: function (s, P) { P.wind = .2; }, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], f = s.cl(t / 3.4, 0, 1), g = f * f * (3 - 2 * f), sc = s.mix(.30, 1, Math.pow(g, 1.25)), ph = t * 8.2, w = 1 - s.sm(t, 3.1, 3.7), o = s.step(s.body('ran'), ph, w * 1.1), st = s.sm(t, 3.3, 4.4);
       // He has arrived: He stands, and bends down to the child with both arms still open
