@@ -392,7 +392,7 @@
 
 <div id="book" aria-label="Alpha and Omega — a storybook. Swipe or use arrow keys to turn pages.">
 
-  <section class="page cover" data-n="01" data-top="0.1" style="background:rgb(108,86,111)">
+  <section class="page cover" data-n="01" data-top="0.1" style="background:rgb(108,86,110)">
     <img class="art" alt="The child in blue stands on a flowering hill at night, seen from behind, one hand lifted. In it he holds the end of a scarlet thread that winds up and round into a great golden light.">
     <div class="scrim"></div>
     <div class="text">
@@ -528,7 +528,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="16" style="background:rgb(153,140,112)">
+  <section class="page" data-n="16" style="background:rgb(153,140,113)">
     <img class="art" alt="The Light comes running down the road from the Father&#x27;s house, all the way to the child, with both arms out. The child laughs and jumps, arms open.">
     <div class="scrim"></div>
     <div class="text">
@@ -537,7 +537,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="17" style="background:rgb(183,166,129)">
+  <section class="page" data-n="17" style="background:rgb(183,167,129)">
     <img class="art" alt="The child stands before the Father&#x27;s house, smiling, both hands open. In the sky little angels with golden sashes and wide white wings wave.">
     <div class="scrim"></div>
     <div class="text">
@@ -574,7 +574,7 @@
   </section>
 
 
-<section class="page" data-n="21" style="background:rgb(140,145,93)">
+<section class="page" data-n="21" style="background:rgb(139,145,93)">
     <img class="art" alt="The child kneels in a ploughed field and puts seed into the ground, under a great golden sun.">
     <div class="scrim"></div>
     <div class="text">
@@ -583,7 +583,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="22" style="background:rgb(145,148,126)">
+    <section class="page" data-n="22" style="background:rgb(145,149,126)">
     <img class="art" alt="The child sits under an apple tree, breaks a loaf of bread and holds out half. Sheep graze close by.">
     <div class="scrim"></div>
     <div class="text">
@@ -673,7 +673,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="32" data-top="0.185" style="background:rgb(185,172,111)">
+  <section class="page" data-n="32" data-top="0.185" style="background:rgb(185,172,110)">
     <img class="art" alt="Before the Father&#x27;s house the Light stands among the children with His arms round them. The child in blue is laughing.">
     <div class="scrim"></div>
     <div class="text">
@@ -682,7 +682,7 @@
     </div>
   </section>
 
-<section class="page" data-n="33" data-top="0.19" style="background:rgb(186,154,145)">
+<section class="page" data-n="33" data-top="0.19" style="background:rgb(186,155,145)">
     <img class="art" alt="The child walks along a bright road, holding the hand of the Light. The scarlet thread runs down out of a great golden light to where their hands meet.">
     <div class="scrim"></div>
     <div class="text">
@@ -713,7 +713,7 @@
   // into a band the eye can read on dark chrome. The arc is not invented, it is what the
   // paintings already are — `paid` sits at value 24, `grave` at 43, and `risen` at 131. The
   // reader can see the resurrection in the interface before they reach it.
-  var PAGE_LIGHT = ["#ac8d9c", "#b68a93", "#cbb693", "#b691a5", "#c3cd8f", "#bd9687", "#9495a1", "#7368c3", "#8c9bb1", "#ae9399", "#bc908a", "#d1b584", "#a67392", "#7373b7", "#beb099", "#c7b186", "#ccbc8c", "#eab86b", "#acb5bf", "#cab196", "#bebf7c", "#acb297", "#898ab1", "#acb5a0", "#9e989b", "#b39892", "#c29e93", "#c9b39b", "#a59798", "#b3a58c", "#b6a4a1", "#d8c379", "#c8a299"];
+  var PAGE_LIGHT = ["#ad8d9b", "#b68a93", "#cbb693", "#b691a5", "#c3cd8e", "#bc9688", "#9495a1", "#7368c3", "#8c9bb1", "#ae9399", "#bc908a", "#d1b584", "#a67392", "#7373b7", "#beb199", "#c7b187", "#cdbb8c", "#eab86b", "#acb5bf", "#cab196", "#bebf7c", "#adb396", "#898ab1", "#acb5a0", "#9e989c", "#b39892", "#c29e93", "#c9b39b", "#a59798", "#b3a48c", "#b5a4a1", "#d8c479", "#c8a299"];
   // ⚠ THE SCRIM IS THE PAINTING'S OWN SHADOW, NOT A UI PANEL. One fixed navy bar sat under
   // the poem on every page — which is invisible on a night plate and a BRUISE across the
   // bottom of a golden one (`risen`, `nonight`, `candle`). Each page now darkens with its
@@ -979,7 +979,7 @@
 </script>
 
 <script>
-var ART_V = "098d00c2";
+var ART_V = "8f57fb9b";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1422,7 +1422,7 @@ window.Stage = function (cv) {
         o.eyes = (R.e || []).map(function (e) { var c = X(e[0], e[1]); return [c[0], c[1], (e[2] || .055) * G.iw, (e[3] || .045) * G.h]; });
         var pr = o.part, m = pr && (pr.t === 'arm' ? R.a[pr.n] : pr.t === 'wing' ? R.w[pr.n] : null); o.nk = X(R.n[0], R.n[1]);
         if (m) { var jo = pr.j || m, r = G.iw / G.h, ux = (m[2] - jo[0]) * r, uy = m[3] - jo[1], L2 = ux * ux + uy * uy; o.pj = X(jo[0], jo[1]).concat(X(jo[0] + (m[2] - jo[0]) * .42, jo[1] + (m[3] - jo[1]) * .42)); }
-        if (pr) o.eyes = []; var rr = G.iw / G.h, sl = pr ? (m && pr.t === 'arm' ? [pr] : []) : J.things.filter(function (q) { return q.part && q.part.t === 'arm' && q.fig.i === G.i; }).map(function (q) { return q.part; }).slice(0, 2), turn = function (p, lx, ly) { var a = R.a[p.n], q = p.j || a, ax = (a[2] - q[0]) * rr, ay = a[3] - q[1], l = Math.hypot(ax, ay) || 1, vx = ax / l + (ax < 0 ? -.8 : .8), vy = ay / l, z = Math.hypot(vx, vy); return ss(-.055, .085, ((lx - q[0]) * rr * vx + (ly - q[1]) * vy) / z); }, by = function (p, lx, ly) { var q = p.j; return 1 - ss(.05, .125, Math.hypot((lx - q[0]) * rr, ly - q[1])); }; if (!pr) { o.sl = sl.map(function (p) { return p.n; }); o.pr = [0, 0, 0, 0]; sl.forEach(function (p, i) { var c = X(p.j[0], p.j[1]); o.pr[i * 2] = c[0]; o.pr[i * 2 + 1] = c[1]; }); }
+        if (pr) o.eyes = []; var rr = G.iw / G.h, sl = pr ? (m && pr.t === 'arm' ? [pr] : []) : J.things.filter(function (q) { return q.part && q.part.t === 'arm' && q.fig.i === G.i; }).map(function (q) { return q.part; }).slice(0, 2), turn = function (p, lx, ly) { var a = R.a[p.n], q = p.j || a, ax = (a[2] - q[0]) * rr, ay = a[3] - q[1], l = Math.hypot(ax, ay) || 1, vx = ax / l + (ax < 0 ? -.8 : .8), vy = ay / l, z = Math.hypot(vx, vy); return ss(-.040, .090, ((lx - q[0]) * rr * vx + (ly - q[1]) * vy) / z); }, by = function (p, lx, ly) { var q = p.j; return 1 - ss(.05, .125, Math.hypot((lx - q[0]) * rr, ly - q[1])); }; if (!pr) { o.sl = sl.map(function (p) { return p.n; }); o.pr = [0, 0, 0, 0]; sl.forEach(function (p, i) { var c = X(p.j[0], p.j[1]); o.pr[i * 2] = c[0]; o.pr[i * 2 + 1] = c[1]; }); }
         wt = function (x, y) { var dx = x - G.x, dy = y - (G.y - G.h / 2), lx = (dx * ca + dy * sa) * fl / G.iw + .5, ly = (-dx * sa + dy * ca) / G.h + .5, w = [0, 0, 0, 0, 0, 0, 0, 0], hem = R.f || /^angel/.test(G.img), d = Math.max(0, (ly - R.n[1] - .10) / (.92 - R.n[1] - .10)), hd = 1 - ss(R.n[1] - .07, R.n[1] + .03, ly), hm = hem ? Math.min(1.1, d * d) : 0;
           if (m) w[0] = ss(.15, .95, ((lx - jo[0]) * r * ux + (ly - jo[1]) * uy) / L2);       // how far down the sleeve: it bends all along, like cloth, not at one point
           if (m && pr.t === 'arm') { var cl0 = by(pr, lx, ly); w[1] = turn(pr, lx, ly); w[2] = hd * cl0; w[3] = hm * cl0; }
