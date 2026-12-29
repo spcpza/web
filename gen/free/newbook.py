@@ -14,15 +14,15 @@ ALT = [
  "In a green valley with a stream and sheep the Light lifts the child high over His head. The child spreads his arms and laughs.",
  "At dusk the child walks away down the road. Behind, the Light still holds out His arm.",
  "The child hides behind a dark bush, hands at his chin, eyes wide. Behind him the Light walks through the garden, looking.",
- "The child stands alone in a grey-violet waste under the moon, among bare trees, and wipes away a tear.",
+ "The child walks alone through a grey-violet waste under the moon, among bare trees, then stops and wipes away a tear.",
  "A whirlwind has caught up the child and some sheep. The Light stands on the ground, holding him by a golden string.",
- "A deep dark gorge. A gold path zigzags down from a bright slit of sky. At the bottom the Light kneels in front of the child and takes him by the hands.",
+ "A deep dark gorge. A gold path zigzags down from a bright slit of sky. The Light walks all the way down it, kneels in front of the child and takes him by the hands.",
  "The child stands with his arms out at the very edge of a wide dark gulf. The Father's house shines on the far side.",
- "A golden cross lies across the gulf as a bridge. The Light leads the child over it by the hand, toward the Father's house.",
+ "Plank by plank a golden cross lays itself across the gulf as a bridge. The Light leads the child over it by the hand, toward the Father's house.",
  "The night sky spirals down onto the Light on the cross. The child in blue kneels at His feet, seen from behind. Far away one little house is lit.",
  "Night. A great round stone closes the tomb in the hill. The child kneels in front of it and cries into his hands.",
- "Morning. The stone is rolled away and the Light stands before the open tomb with His arms lifted high. The child comes running.",
- "The Light comes running down the road from the Father's house with both arms out. The child laughs and throws his arms open.",
+ "Morning. The stone rolls away and the Light steps out of the open tomb, His arms lifted high. Flowers spread over the ground. The child comes running.",
+ "The Light comes running down the road from the Father's house, all the way to the child, with both arms out. The child laughs and jumps, arms open.",
  "The child stands before the Father's house, smiling, both hands open. In the sky little angels with golden sashes and wide white wings wave.",
  "Night outside, gold inside. Through a great arched door the Light walks in, with the child riding on His shoulders, laughing, arms in the air.",
  "Two great hands of light pour down a shower of light over the child, who lifts both hands up into it. The last of the red washes away.",
@@ -30,11 +30,11 @@ ALT = [
  "The child kneels in a ploughed field and puts seed into the ground, under a great golden sun.",
  "The child sits under an apple tree, breaks a loaf of bread and holds out half. Sheep graze close by.",
  "Rain and a whirling sky. The child stands on a great rock in the sea, lit all round.",
- "On a hill path the child is falling. Two friends, one on each side, hold him by the hands.",
+ "On a hill path the child slips. Two friends, one on each side, hold him by the hands.",
  "Night. Four children sit round a fire. They hold out their hands to the warmth and to each other.",
  "The child kneels at night in a dark blue room, eyes closed. The Light kneels beside him and reaches out His arms to him.",
  "The Light stands with open arms, filling a sky of turning colours. In His hands and feet are the marks of the nails.",
- "The Light holds open a great door onto a sunrise. A river runs out through it. In front of the door the child looks at you and shows you the way in.",
+ "The Light opens a great door onto a sunrise. A river runs out through it. In front of the door the child looks at you and shows you the way in.",
  "The child walks up the road by night, looking back at a friend whose hand he holds, and points on toward the shining house.",
  "Night. The child holds a small light in his hands, and a friend holds out both hands to take it.",
  "The Light comes in the sky with a rainbow and four little angels with wide white wings. On the hill the children lift up their arms to Him.",
@@ -49,10 +49,11 @@ def one(f):
     h, l, sa = colorsys.rgb_to_hls(*c); r = colorsys.hls_to_rgb(h, .40+.45*l, min(1, sa*1.25))
     return avg, '#%02x%02x%02x' % tuple(int(v*255) for v in r), hashlib.md5(open(f, 'rb').read()).hexdigest()
 def main():
+    JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'scenes.js', 'stage.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
-    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs))
-    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-bg.webp', '-ob.webp', '.json'))).hexdigest()[:8]
+    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in
+    v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-sky.webp', '-bg.webp', '-ob.webp', '.bin', '.json')) + JS.encode()).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
     s = sub(r'<script type="application/ld\+json">.*?</script>\s*', '', s)
@@ -68,10 +69,10 @@ def main():
         t, c1 = re.subn(r'<picture>.*?</picture>', lambda q: f'<img class="art" alt="{H.escape(ALT[i])}">', t, flags=re.S); assert c1 == 1, i
         return re.sub(r'\s*<canvas[^>]*></canvas>', '', t)
     s = re.sub(r'<section class="page.*?</section>', sec, s, flags=re.S); assert k[0] == 32
-    s = sub(r"var PAGE_LIGHT = \[.*?\];", 'var PAGE_LIGHT = ' + json.dumps([c[1] for c in C[:33]]) + ';', s)
+    s = sub(r"var PAGE_LIGHT = \[.*?\];", 'var PAGE_LIGHT = ' + json.dumps([c[1] for c in E]) + ';', s)
     i = s.index('<script src="/engine/character.min.js')                       # everything after the book's own script belonged to the old plates
     j = s.rindex('</script>', 0, i); last = s.rindex('<script>', 0, j)         # the live-word canvas
-    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + open(R + '/gen/free/reader.js', encoding='utf8').read() + '</script>\n<script src="/compare-bar.js"></script>\n</body>\n</html>\n'
+    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + JS + '</script>\n<script src="/compare-bar.js"></script>\n</body>\n</html>\n'
     s = sub(r'\n  </style>\s*</head>|\n  </style>(?=.*?</head>)', '\n' + open(R + '/gen/free/reader.css', encoding='utf8').read() + '  </style>', s)
     if '</head>' not in s: s = s.replace('<body>', '</head>\n<body>', 1)
     open(R + '/newbook.html', 'w', encoding='utf8').write(s)

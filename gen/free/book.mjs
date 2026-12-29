@@ -144,6 +144,15 @@ both('32',t=>{const L=t.L('ring',0,-170,1.72,{halo:.8}),a=t.hand(L,0),b=t.hand(L
 both('33',t=>{const L=t.L('lead',120,0,1.62,{halo:.35}),q=t.to('skip_back',190,-556,t.hand(L,0)),h=t.hand(L,0),g=t.land?[.50,.25]:[.5,.325];return{figs:[L,q],fx:[{k:'rays',x:g[0],y:g[1],r0:.015,r1:t.land?.17:.105,n:800,z:60},{k:'line',p:spiral(g[0],g[1],t.land?.20:.115,t.A,2.2,-1.85,h,t.land?[.385,.36,.45,.50]:[.22,.44,.28,.52]),...RED,taper:.8,n:900,z:6.4}]};},[.5,.668,.165],[.68,.84,.25]);
 set('33',{g:{p:[.5,.325],l:[.50,.25]},cam:{p:[0,2.2,-5,.8,.555],l:[0,2.2,-5,1.15,.62,-.18]}});
 set('31',{g:{p:[.5,.345],l:[.60,.24]},r:{p:.24,l:.27},bow:{p:.21,l:.52}});BOOK['31'].fx.p[0]={k:'rays',x:.5,y:.355,r0:.12,r1:.36,n:900,z:45};
+// ── A SCENE, NOT AN IMAGE (Dec 29) ── someone who is only seen for a moment (ex), and the few built things that move: the stone, the bridge, the door.
+// alt: the same page without that thing; whatever is nearer in the page than in alt becomes a piece of its own (painter.js, cut).
+const also=(n,f,p,l)=>{for(const k of['p','l'])BOOK[n].figs[k].push(...st(f,p,l)[k]);};
+also('08',t=>[t.k('walk',0,0,{flip:1,ex:1})],[.54,.655,.165],[.68,.82,.26]);
+also('15',t=>[t.k('kneel-joy',0,0,{ex:1})],[.255,.668,.215],[.80,.89,.34]);
+for(const n of['14','15'])set(n,{alt:{con:'const vec3 STO=vec3(60.,1.2,5.9);'},cutz:.5,cutm:51});
+set('15',{con:'const vec3 STO=vec3(.7,1.50,5.95);'});   // it is painted where it lay, and rolls away before our eyes (scenes.js)
+set('12',{alt:{objs:home(0,30,.72)},cutz:.97,cutm:42});
+set('28',{alt:{objs:BOOK['28'].objs.replace('if(lf<r.x)r=vec2(lf,42.);','')},cutz:.5,cutm:42});
 export const OV={portrait:1.2,land:1.12};                       // how much wider than the page we paint, so that a tilt has somewhere to look
 const OG={12:20,14:99,15:99,18:99,23:99,26:99};                      // pages where what is built IS the ground, up to this far away
 export function source(P,sh,rd){
@@ -151,11 +160,12 @@ export function source(P,sh,rd){
  const figs=(v(P.figs)||[]).filter(q=>q[3]>.002).map(([n,x,y,h,o={}])=>{const z=PZ[n],u=h/700,m=z?{x:x+(o.flip?-1:1)*z[2]*u/(l?1.6:.5),y:y+z[3]*u,h:z[1]*u}:{x,y,h};return{...(n.startsWith('L:')?{pose:n.slice(2)}:{img:n}),...m,...o};});
  const at=q=>{const z=q.z||cam[1]*cam[3]/Math.max(q.y-lens[0],.03);return[(q.x-.5+lens[1])*A*z/cam[3],q.h*z/cam[3]*.62+(q.air?(lens[0]-q.y)*z/cam[3]+cam[1]:0),cam[2]+z-.35];};
  const him=figs.find(q=>q.pose),src=P.lpk?figs.find(q=>q.img):him,lp=v(P.lp)||(src?at(src):[0,3,2]),skyp=P.pal||SKY[P.skyk],trees=l&&P.treesl?P.treesl.filter(t=>t[2]):P.trees,sun=v(P.sun)||0,moon=v(P.moon)||[0,0,0];
- const o={figs,fx:v(P.fx),halos:v(P.halos),glow:v(P.glow),flora:P.flora,front:v(P.front)??((P.flora??1)<.3||P.land===0?0:1),grass:P.grass,dk:P.dk,sh:P.sh,lit:v(P.lit),rim:P.rim,tint:P.tint,skin:P.skin,wild:P.wild,stars:P.file?0:P.stars||0,starat:v(P.starat),moon,gr:v(P.r)};
+ const o={figs,fx:v(P.fx),halos:v(P.halos),glow:v(P.glow),flora:P.flora,front:v(P.front)??((P.flora??1)<.3||P.land===0?0:1),grass:P.grass,dk:P.dk,sh:P.sh,lit:v(P.lit),rim:P.rim,tint:P.tint,skin:P.skin,wild:P.wild,stars:P.file?0:P.stars||0,starat:v(P.starat),ac:P.ac||AC[P.skyk],moon,gr:v(P.r)};
  const n=+Object.keys(BOOK).find(q=>BOOK[q].t===P.t),W=OV[sh],X=x=>.5+(x-.5)/W,XY=a=>a.map((q,i)=>i%2?q:X(q));o.ov=W;
  for(const g of o.figs)g.x=X(g.x);for(const k of['halos','glow'])if(o[k])o[k]=o[k].map(([x,...r])=>[X(x),...r]);if(o.starat)o.starat=o.starat.map(([a,b,c])=>[X(a),b,c]);if(o.lit)o.lit=[X(o.lit[0]),o.lit[1]];{const g0=v(P.g);o.gp=[X(g0[0]),g0[1]];if(moon[2])o.moon=[X(moon[0]),moon[1],moon[2]];}
  if(o.fx)o.fx=o.fx.map(e=>({...e,...(e.x!=null?{x:X(e.x)}:{}),...(e.rx?{rx:e.rx/W}:{}),...(e.k==='fall'?{w:e.w/W}:{}),...(e.k==='birds'?{p:e.p.map(([x,y,s])=>[X(x),y,s])}:e.p?{p:XY(e.p)}:{})}));
  o.pieces=P.land===0?{}:P.file?{ground:1,objs:P.file==='paid'}:{ground:1,objs:!!(P.objs&&v(P.objs)!==NOO||OG[n])&&!(OG[n]>90),trees:trees.map(t=>({z:t[1]-cam[2],x:t[0],s:t[2]}))};
+ if(P.alt&&!P._a){o.alt=source({...P,...P.alt,alt:null,_a:1},sh,rd).src;o.cutz=P.cutz;o.cutm=P.cutm;}
  if(P.file)return{cam,lens,o,src:rd('lib.glsl')+'\nvec2 rotv(vec2 p,float a){return rot(a)*p;}\n#define OUT(c,mt,f,t,v,n) {o0=vec4(c,mt);o1=vec4(f,t,v);}\n#define FIGv(a,b) a,b\n'+rd('chibi.glsl')+rd(P.file+'.glsl').replace('SEEN=1.;','').replace('//#common',()=>rd('common.glsl')).replace('//#face',()=>rd('face.glsl'))};
  const nt=Math.max(1,trees.length),K=`uniform float PORT;
 #define SKY ${P.sm}
