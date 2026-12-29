@@ -682,7 +682,7 @@
     </div>
   </section>
 
-<section class="page" data-n="33" data-top="0.19" style="background:rgb(186,155,145)">
+<section class="page" data-n="33" data-top="0.19" style="background:rgb(186,154,145)">
     <img class="art" alt="The child walks along a bright road, holding the hand of the Light. The scarlet thread runs down out of a great golden light to where their hands meet.">
     <div class="scrim"></div>
     <div class="text">
@@ -713,7 +713,7 @@
   // into a band the eye can read on dark chrome. The arc is not invented, it is what the
   // paintings already are — `paid` sits at value 24, `grave` at 43, and `risen` at 131. The
   // reader can see the resurrection in the interface before they reach it.
-  var PAGE_LIGHT = ["#ad8d9b", "#b68a93", "#cbb693", "#b691a5", "#c3cd8e", "#bc9688", "#9495a1", "#7368c3", "#8c9bb1", "#ae9399", "#bc908a", "#d1b584", "#a67392", "#7373b7", "#beb199", "#c7b187", "#cdbb8c", "#eab86b", "#acb5bf", "#cab196", "#bebf7c", "#adb396", "#898ab1", "#acb5a0", "#9e989c", "#b39892", "#c29e93", "#c9b39b", "#a59798", "#b3a48c", "#b5a4a1", "#d8c479", "#c8a299"];
+  var PAGE_LIGHT = ["#ad8c9b", "#b68a93", "#cbb693", "#b691a5", "#c3cd8e", "#bc9688", "#9495a1", "#7368c3", "#8c9bb1", "#ae9399", "#bc908a", "#d1b584", "#a67392", "#7373b7", "#beb199", "#c7b187", "#cdbb8c", "#eab86b", "#acb5bf", "#cab196", "#bebf7c", "#adb396", "#898ab1", "#acb5a0", "#9e989c", "#b39892", "#c29e93", "#c9b39b", "#a59798", "#b3a48c", "#b5a4a1", "#d8c479", "#c8a299"];
   // ⚠ THE SCRIM IS THE PAINTING'S OWN SHADOW, NOT A UI PANEL. One fixed navy bar sat under
   // the poem on every page — which is invisible on a night plate and a BRUISE across the
   // bottom of a golden one (`risen`, `nonight`, `candle`). Each page now darkens with its
@@ -979,7 +979,7 @@
 </script>
 
 <script>
-var ART_V = "8f57fb9b";
+var ART_V = "8028686c";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1146,6 +1146,11 @@ window.SCENE = function (J, n) {
   var wave = function (a, n, t, w) { a.a[n] += (n ? -1 : 1) * (.10 + .20 * sin(t * 6.4)) * (w == null ? 1 : w); };
   // the end of a thread goes with the hand that holds it
   var tether = function (e, x, y, w) { var p = e.p.slice(), n = p.length / 2, dx = x - p[n * 2 - 2], dy = y - p[n * 2 - 1]; for (var i = 0; i < n; i++) { var f = Math.pow(i / (n - 1), 2), g = sin(i / (n - 1) * PI) * (w || 0); p[i * 2] += dx * f + g; p[i * 2 + 1] += dy * f + g * .4; } return p; };
+  // a thread nobody pulls (Fred: "that red strand looks tense"): the coil is laid by hand, never quite round, and from it the thread hangs with length to spare.
+  // via: where the loose part drifts, each [x, y, from the hand?] or [how far on the way the coil was going], in units of the way down from the coil to the hand. A slow sway travels along it, and it lies still at both ends.
+  var loose = function (e, x, y, t, via) { var p = e.p.slice(0, 46), i, n = 23, cx = p[0], cy = p[1], q, a, f, w; for (i = 1; i < n; i++) { f = i / (n - 1); a = i * .55; w = 1 + f * (.030 * sin(a * .55 + 1 + t * .35) + .020 * sin(a * .30 - t * .27)); p[i * 2] = cx + (p[i * 2] - cx) * w; p[i * 2 + 1] = cy + (p[i * 2 + 1] - cy) * w; }
+    // one long sweep through all of via at once (no corner anywhere)
+    var X = p[44], Y = p[45], d = Math.abs(y - Y), ux = 1.5 * (X - p[42]) - .5 * (p[42] - p[40]), uy = 1.5 * (Y - p[43]) - .5 * (p[43] - p[41]), ul = Math.hypot(ux, uy) || 1, c = [[X, Y]].concat(via.map(function (v) { if (v.length < 2) return [X + ux / ul * v[0] * d, Y + uy / ul * v[0] * d]; return [(v[2] ? x : X) + v[0] * d, (v[2] ? y : Y) + v[1] * d]; }), [[x, y]]), N = 14; for (i = 1; i <= N; i++) { f = i / N; a = c.map(function (v) { return v.slice(); }); while (a.length > 1) a = a.slice(1).map(function (v, m) { return [a[m][0] + (v[0] - a[m][0]) * f, a[m][1] + (v[1] - a[m][1]) * f]; }); q = Math.pow(sin(f * PI), 2) * d * .035; p.push(a[0][0] + q * sin(t * .8 - f * 3), a[0][1] + q * .5 * sin(t * .8 - f * 3 + 1.2)); } return p; };
   // ── light and weather ──
   var cc = function (l) { var o = []; for (var i = 0; i < 4; i++) { var h = l[i % l.length]; o.push((h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255); } return o; };
   var RAY = [0xfff3b8, 0xffd95e, 0xffb23c, 0xffffff], id = 1, near = function (x, y) { return A.slice().sort(function (a, b) { var d = function (c) { var G = c.o.fig; return Math.hypot(G.x - x, G.y - G.h * .5 - y); }; return d(a) - d(b); })[0]; };
@@ -1159,7 +1164,7 @@ window.SCENE = function (J, n) {
   A.forEach(function (a) { var r = a.o.fig.ring; if (r) a.halo = add({ halo: a, at: r, m: 0, E: [r[0], r[1], r[2], r[3]], E2: [0, 2 * PI, 43 * k, 5.2 * k], C: cc([0xfff3b8, 0xffd95e, 0xffb23c, 0xffe9c8]), n: r[4] * .9, q: 1.08, sp: .10, z: a.o.z + .02 }); });
   var birds = J.fx.filter(function (e) { return e.k === 'birds'; }), fires = J.fx.filter(function (e) { return e.k === 'flame'; }), lines = J.fx.filter(function (e) { return e.k === 'line'; });
   var s = { J: J, land: land, k: k, W: W, H: H, w: J.w, X0: (W - J.w) / 2, P: P, A: A, E: E, by: by, L: A.filter(function (a) { return a.light; })[0], kid: A.filter(function (a) { return a.kid; }).sort(function (a, b) { return a.i - b.i; }), sheep: A.filter(function (a) { return a.sheep; }), angel: A.filter(function (a) { return a.angel; }), lines: lines, fires: fires, birds: birds, add: add, cc: cc,
-    cl: cl, mix: mix, sm: sm, back: back, hop: hop, hs: hs, body: body, step: step, arm: arm, breathe: breathe, turn: turn, blend: blend, spot: spot, place: place, hand: hand, walk: walk, jump: jump, far: far, enter: enter, on: on, wave: wave, tether: tether, num: num, man: function (o) { return window.POSE.man(o); }, POSE: window.POSE, sin: sin, cos: cos, PI: PI };
+    cl: cl, mix: mix, sm: sm, back: back, hop: hop, hs: hs, body: body, step: step, arm: arm, breathe: breathe, turn: turn, blend: blend, spot: spot, place: place, hand: hand, walk: walk, jump: jump, far: far, enter: enter, on: on, wave: wave, tether: tether, loose: loose, num: num, man: function (o) { return window.POSE.man(o); }, POSE: window.POSE, sin: sin, cos: cos, PI: PI };
   if (S.set) S.set(s, P);
   // ── cloth comes after (Dec 29, Fred: "you know that its a hoodie so the movement is more fluid") ──
   // the shoulder goes first; the sleeve follows it, swings a little past and settles; so do the hem of the robe and the point of the hood. The robe itself keeps its size.
@@ -1190,8 +1195,8 @@ window.SCENE = function (J, n) {
 // how a page unfolds: 'set' once, 'play' at every moment t (seconds since the page was opened)
 window.SCENES = {
   // the thread runs down out of the light until it finds the child
-  '01': { lines: 1, set: function (s, P) { P.sky = 2.4; P.wind = .2; }, play: function (s, t, D, P) { var c = s.kid[0], e = s.lines[0], sh = s.mix(.42, 1, s.sm(t, .3, 3)), got = s.back(t, 2.7, 3.5); c.a[1] = .55 * (1 - got) + .05 * s.sin(t * 1.7); c.a[0] = .35 * (1 - got) - .05 * s.sin(t * 1.4); s.jump(c, (t - 3.1) / .8, .10); c.head += .05 * s.sin(t * .8);
-      s.after.push(function () { var h = s.hand(c, 1), p = s.tether(e, h[0], h[1], 5 * s.k * s.sin(t * 1.3)); D.group(e.z, 1, function () { D.thread(p, e.w * s.k, e.c, t, { run: 70 * s.k, taper: e.taper, show: sh, hi: 0xffe9c8 }); }); }); } },
+  '01': { lines: 1, set: function (s, P) { P.sky = 2.4; P.wind = .2; }, play: function (s, t, D, P) { var c = s.kid[0], e = s.lines[0], sh = s.mix(.42, 1, s.sm(t, .3, 3)), got = s.back(t, 2.7, 3.5); c.a[1] = .55 * (1 - got) + (s.land ? .10 : .24) * got + .04 * s.sin(t * 1.3); c.a[0] = .35 * (1 - got) - (s.land ? .16 : .26) * got - .04 * s.sin(t * 1.1); s.jump(c, (t - 3.1) / .8, .10); c.head += .05 * s.sin(t * .8);
+      s.after.push(function () { var h = s.hand(c, 1), p = s.loose(e, h[0], h[1], t, s.land ? [[.55], [.95, -.55, 1], [.62, .10, 1]] : [[.60], [-.32, -.75, 1], [.50, -.35, 1], [.62, .28, 1], [.28, .37, 1]]); D.group(e.z, 1, function () { D.thread(p, e.w * s.k, e.c, t, { run: 24 * s.k, taper: e.taper, show: sh, hi: 0xffe9c8 }); }); }); } },
   // nothing but dark, and then: light
   '02': { set: function (s, P) { P.sky = 1.6; P.water = 1.2; P.swell = 3; }, play: function (s, t, D, P) { var e = s.E[0], o = s.sm(t, .5, 3.6); P.reveal = [e.E[0], e.E[1], s.mix(.13, 1.5, o) * s.H, s.mix(.19, .9, o) * s.H]; P.dark = [.13, .13, .25]; e.op = s.mix(.25, 1, o); e.E[3] = s.J.fx[0].r1 * s.mix(.12, 1, s.back(t, .5, 2.6)); } },
   // He lifts His arms; morning comes, and the ground breaks into flower from where He stands
@@ -1283,7 +1288,7 @@ window.SCENES = {
   '32': { play: function (s, t, D, P) { var L = s.L, u = s.sm(t, .1, .8), b = t * 2.6, o = s.body('ring'); s.arm(o, 0, .10 * s.sin(b), .08 * s.sin(b)); s.arm(o, 1, .10 * s.sin(b), .08 * s.sin(b)); o.head[0] += 8 * s.sin(b); L.bodyNow = s.step(o, b, .35); L.r = .035 * s.sin(b); L.j = .012 * Math.abs(s.sin(b)); s.kid.forEach(function (c, i) { var p = i * 1.1; if (c.img === 'sit-take') { c.a[0] = .15 * s.sin(b * 2); c.head += .06 * s.sin(b); return; } c.x += .10 * s.sin(b * .5 + .3) * u; c.j += .10 * Math.pow(Math.abs(s.sin(b * .5 * 2 + p)), 1.4) * u; c.r += .07 * s.cos(b + p) * u; c.f[1] -= .02 * Math.max(0, s.sin(b + p)); c.f[3] -= .02 * Math.max(0, -s.sin(b + p)); c.a[0] += .12 * s.sin(b + p) * u; c.a[1] += .12 * s.sin(b + p + .5) * u; }); } },
   // all the way home
   '33': { lines: 1, set: function (s, P) { P.sky = 1.8; }, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], e = s.lines[0]; s.enter(L, t, .1, 3.8, s.land ? 1.08 : 1.14, 0, 7); L.bodyNow = s.step(s.body('lead'), L.ph, L.go); s.arm(L.bodyNow, 0, .06 * s.sin(t * 1.6)); L.r = .015 * L.go * s.sin(L.ph); hold2(s, L, c); s.walk(c, L.ph * 2, L.go); c.j += .06 * L.go * Math.abs(s.sin(L.ph * 2)); if (t > 4.4) s.jump(c, ((t - 4.4) % 3.8) / .8, .10); c.a[1] += .10 * s.sin(t * 2.2);
-      if (e) s.after.push(function () { var G = L.o.fig, p = e.p, n = p.length, m = L.pose.hands[0], h = s.spot(L, m[0], m[1], L.pose); p = s.tether(e, h[0], h[1], 4 * s.k * s.sin(t * 1.2)); D.group(Math.min(e.z, L.z - .03), 1, function () { D.thread(p, e.w * s.k, e.c, t, { run: 70 * s.k, taper: e.taper, hi: 0xffe9c8 }); }); }); } }
+      if (e) s.after.push(function () { var G = L.o.fig, p = e.p, n = p.length, m = L.pose.hands[0], h = s.spot(L, m[0], m[1], L.pose); p = s.loose(e, h[0], h[1], t, s.land ? [[1.05], [-.35, -.75, 1]] : [[.95], [.36, -.60, 1]]); D.group(Math.min(e.z, L.z - .03), 1, function () { D.thread(p, e.w * s.k, e.c, t, { run: 24 * s.k, taper: e.taper, hi: 0xffe9c8 }); }); }); } }
 };
 var mixc = function (a, b, f) { var o = 0; [16, 8, 0].forEach(function (q) { o |= Math.round((a >> q & 255) * (1 - f) + (b >> q & 255) * f) << q; }); return o; };
 // two who hold hands walk as one: the second keeps their place beside the first, at the same distance from us
