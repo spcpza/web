@@ -682,7 +682,7 @@
     </div>
   </section>
 
-<section class="page" data-n="33" data-top="0.19" style="background:rgb(187,156,144)">
+<section class="page" data-n="33" data-top="0.19" style="background:rgb(186,156,144)">
     <img class="art" alt="The child walks along a bright road, holding the hand of the Light. The scarlet thread runs down out of a great golden light to where their hands meet.">
     <div class="scrim"></div>
     <div class="text">
@@ -979,7 +979,7 @@
 </script>
 
 <script>
-var ART_V = "4efd0907";
+var ART_V = "47f2670a";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1494,7 +1494,7 @@ window.Stage = function (cv) {
     for (i = 0; i <= M; i++) { a = Math.max(0, i - 1); b = Math.min(M, i + 1); var h = Math.atan2(Y[b] - Y[a], X[b] - X[a]); if (i) while (h - A[i - 1] > Math.PI) h -= TAU; if (i) while (h - A[i - 1] < -Math.PI) h += TAU; A.push(h); } var A1 = soft(A, R, 2);
     for (i = 0; i <= M; i++) { a = Math.max(0, i - R); b = Math.min(M, i + R); K.push(Math.abs(A1[b] - A1[a]) / ((b - a) * st) * (o.turn || J.k * 330)); }
     for (i = 0; i <= M; i++) { var u = i / M, k = Math.min(1.6, K[i]); W.push(.44 + .60 * k / (.55 + k) + .44 * Math.sin(A1[i]) * (o.down == null ? 1 : o.down) + .16 * Math.sin(u * T / w * .055 + 1.7 + (o.seed || 0)) + .05 * Math.sin(t * .6 - u * 9)); } W = soft(W, Math.max(2, Math.round(w * 6.5 / st)), 3); A = ease(A, 2, 2);
-    var sh = o.show == null ? 1 : o.show, end = T * sh, V = [], at = 0, wm = 0; var last = Math.min(M, sh * M), n1 = Math.ceil(last - 1e-6); for (var z = 0; z <= n1; z++) { i = Math.min(z, last); s = i * st; var i0 = Math.min(M - 1, Math.floor(i)), fr = i - i0, mid = function (V) { return V[i0] + (V[i0 + 1] - V[i0]) * fr; }; var left = end - s, pr = Math.max(o.min || .42, Math.min(1.45, mid(W))); pr *= o.born ? .14 + .86 * ss(0, w * 7, s) : .55 + .45 * ss(0, w * 5, s); var lf = ss(-.1 * w, w * (o.lift || 9), left), tip = Math.sqrt(Math.min(1, Math.max(0, s / (w * .55)))), hw = w * pr * tip * (.34 + .66 * lf) * (1 + ((o.taper || 1) - 1) * i / M); at = i * ln / M; var an = mid(A), px = mid(X), py = mid(Y), ca = Math.cos(an), sa = Math.sin(an); for (e = -1; e < 2; e += 2) V.push(px - sa * hw * e, py + ca * hw * e, at, e, pr, left / w, s / w, an); }
+    var sh = o.show == null ? 1 : o.show, end = T * sh, V = [], at = 0, wm = 0; var last = Math.min(M, sh * M), n1 = Math.ceil(last - 1e-6); for (var z = 0; z <= n1; z++) { i = Math.min(z, last); s = i * st; var i0 = Math.min(M - 1, Math.floor(i)), fr = i - i0, mid = function (V) { return V[i0] + (V[i0 + 1] - V[i0]) * fr; }; var left = end - s, pr = Math.max(o.min || .42, Math.min(1.45, mid(W))); pr *= o.born ? .14 + .86 * ss(0, w * 7, s) : .55 + .45 * ss(0, w * 5, s); var lf = ss(-.1 * w, w * (o.lift || 9), left), tip = Math.sqrt(Math.min(1, Math.max(0, s / (w * .55)))) * Math.sqrt(Math.min(1, Math.max(0, left / (w * 1.1)))), hw = w * pr * tip * (.34 + .66 * lf) * (1 + ((o.taper || 1) - 1) * i / M); at = i * ln / M; var an = mid(A), px = mid(X), py = mid(Y), ca = Math.cos(an), sa = Math.sin(an); for (e = -1; e < 2; e += 2) V.push(px - sa * hw * e, py + ca * hw * e, at, e, pr, left / w, s / w, an); }
     if (V.length < 32) return; ON.push({ V: V, C: [0, 1, 2, 3].map(function (i) { return rgb(i === 3 && o.hi ? o.hi : C[i % C.length]).map(function (v) { return v / 255; }); }).reduce(function (a, b) { return a.concat(b); }) }); }
   // a fire (Dec 29, Fred: "the fire looks weird" — it was a stiff triangle). Tongues, each its own height and its own time: they swell low, lean, curl and come to a point.
   // Every stroke is a lick that climbs through its tongue along the curl, red outside, then orange, then gold, and white only low down in the heart.
