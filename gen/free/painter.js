@@ -68,7 +68,7 @@ window.paint=async function(o){
     cm=m;push(key(t,m,m===0?1.9:3),X,Y,dx,dy,w*(m===0?4.5:2.3)*(.8+.5*R()),w,N()*.12,v,play(...v,.8,1),t,cls(m)+20,.95,1.2);}}
   // ── the gestures: long loaded strokes that ride the current of the thing they paint — swirl, slope, flame — thin beside fat,
   // each in a colour borrowed from a little to one side, so bands of paint run through each other
-  const RB={0:[14,23,1.25,1.5],2:[10,18,.9,1.2],4:[0,13,.75,1.2],3:[0,8.5,.62,1.15],1:[0,8,.5,1.2],40:[0,8,.85,1.2],41:[0,4.4,.62,1.3],43:[0,4.2,.58,1.2],50:[0,8,.6,1.2],60:[0,9,.5,1.1]};
+  const RB={0:[14,23,1.25,1.5],2:[13,22,1.0,1.2],4:[0,15,.8,1.2],3:[0,12,.75,1.2],1:[0,11,.68,1.25],40:[0,10,.9,1.2],41:[0,5,.68,1.3],43:[0,4.8,.62,1.2],50:[0,11,.75,1.2],60:[0,11,.6,1.1]};
   {const g=6*k;for(let y=by0;y<by1;y+=g)for(let x=bx0;x<bx1;x+=g){const X=x+R()*g,Y=y+R()*g,i=at(X,Y),m=c[i*4+3],q=RB[m];if(!q)continue;const t=f[i*4+2],h=HOW[m],d=ss(.03,.30,det[i]);if(m===1&&t>30)continue;
     let w=(q[0]?q[0]*k:cl(h[0]*foc/t,h[2]*k,h[3]*k))*cl(Math.exp(N()*.62),.30,2.6)*mix(1,.55,d)*mix(mix(.62,1.55,bold(X,Y)),1,d),l=0;if(m>0)w=Math.min(w,30*k);l=w*q[1]*(.7+.8*R())*mix(1,m===0?.22:.5,d);if(m===0&&d>.6&&R()<.7)continue;if(m===0)l=Math.min(l,520*k);
     if(R()>q[2]*g*g/(w*l*.72))continue;
@@ -188,10 +188,13 @@ window.paint=async function(o){
   const VS=`#version 300 es
   precision highp float;layout(location=0) in vec2 q;layout(location=1) in vec3 a;layout(location=2) in vec4 b;layout(location=3) in vec4 c;layout(location=4) in vec4 d;layout(location=5) in vec3 e;layout(location=6) in vec4 g;layout(location=7) in vec4 g2;
   uniform vec2 RES;out vec2 uv;flat out vec3 c1,c2;flat out vec4 s;flat out float ord,asp,rib;
+  // the hand (the same one as in stage.js): leans in somewhere on its way, lifts at the end, slows and presses in a bend, heavier coming down than going up. A dab is only a touch.
+  float press(float u,float turn,float dn,float sd,float asp){float a=smoothstep(1.8,4.2,asp),h1=fract(sd*.3713+.11),h2=fract(sd*.7177+.37),pk=mix(.20,.64,h1),st=mix(.88,.50,smoothstep(5.,9.,asp)),s=u<pk?mix(st,1.,smoothstep(0.,1.,u/pk)):mix(1.,.15,pow((u-pk)/(1.-pk),1.5));
+   s*=1.+.20*sin(6.2832*(u*(.9+.8*h2)+h2))*smoothstep(8.,14.,asp);s*=.93+.50*min(1.,abs(turn)*.55)+.14*dn;return mix(1.,clamp(s*1.32,.15,1.70),a);}
   void main(){ // a:order,x,y  b:dx,dy,len,wid  c:bend,r,g,b  d:r2,g2,b2,seed  e:cls,op,imp
-   vec2 D=normalize(b.xy),P=vec2(-D.y,D.x);float t=q.x-.5;vec2 p=a.yz+D*t*b.z+P*(q.y*b.w*.62+c.x*(.25-t*t)*b.z);
+   vec2 D=normalize(b.xy),P=vec2(-D.y,D.x);float t=q.x-.5,as=b.z/max(b.w,.01),lf=e.x>19.?0.:1.;vec2 p=a.yz+D*t*b.z+P*(q.y*b.w*.62*mix(1.,press(q.x,c.x*3.,D.y,d.w,as),lf)+c.x*(.25-t*t)*b.z);
    rib=0.;if(g2.z!=0.||g2.w!=0.){rib=1.;float u=q.x*3.;vec2 A=g.xy,B=g.zw,C=g2.xy,E=g2.zw;p=A*(-(u-1.)*(u-2.)*(u-3.)/6.)+B*(u*(u-2.)*(u-3.)/2.)+C*(-u*(u-1.)*(u-3.)/2.)+E*(u*(u-1.)*(u-2.)/6.);
-    vec2 T=A*(-(3.*u*u-12.*u+11.)/6.)+B*((3.*u*u-10.*u+6.)/2.)+C*(-(3.*u*u-8.*u+3.)/2.)+E*((3.*u*u-6.*u+2.)/6.);T=normalize(T+1e-5);p+=vec2(-T.y,T.x)*q.y*b.w*.62;}
+    vec2 T=A*(-(3.*u*u-12.*u+11.)/6.)+B*((3.*u*u-10.*u+6.)/2.)+C*(-(3.*u*u-8.*u+3.)/2.)+E*((3.*u*u-6.*u+2.)/6.);vec2 T2=A*(2.-u)+B*(3.*u-5.)+C*(4.-3.*u)+E*(u-1.);float dl=length(T)+1e-3,tr=(T.x*T2.y-T.y*T2.x)/(dl*dl)*3.;T=normalize(T+1e-5);p+=vec2(-T.y,T.x)*q.y*b.w*.62*press(q.x,tr,T.y,d.w,dl*3./max(b.w,.01));}
    uv=q;c1=c.yzw;c2=d.xyz;s=vec4(d.w,e);ord=a.x;asp=b.z/b.w;gl_Position=vec4(p.x/RES.x*2.-1.,1.-p.y/RES.y*2.,0.,1.);}`;
   const FS=`#version 300 es
   precision highp float;in vec2 uv;flat in vec3 c1,c2;flat in vec4 s;flat in float ord,asp,rib;uniform sampler2D M;uniform vec2 RES;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
@@ -199,8 +202,7 @@ window.paint=async function(o){
   float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){float u=uv.x,v=uv.y,sd=s.x;
    float br=n(vec2(v*5.+sd,u*1.4+sd))*.55+n(vec2(v*13.+sd*1.7,u*2.6))*.45;
-   float hd=.42/max(asp,1.2);float half1=u<hd?sqrt(max(0.,1.-pow((hd-u)/hd,2.))):mix(1.,.74,smoothstep(.3,1.,u));half1*=.86+.14*n(vec2(u*asp*1.2,sd));
-   if(rib>.5)half1*=mix(1.,.34+.80*pow(sin(3.14159*pow(clamp(u*.96+.03,0.,1.),.35+.75*fract(sd*.37))),.8),.85); // the hand presses, then lifts — each one somewhere else
+   float hd=.42/max(asp,1.2);float half1=u<hd?sqrt(max(0.,1.-pow((hd-u)/hd,2.))):mix(1.,.86,smoothstep(.5,1.,u));half1*=.86+.14*n(vec2(u*asp*1.2,sd));
    float k=s.y;bool leaf=k>19.;if(leaf){k-=20.;half1=pow(max(0.,sin(3.14159*pow(clamp(u*.98+.01,0.,1.),.62))),.80)*(.90+.10*n(vec2(u*4.,sd)));}
    float ed=1.-smoothstep(half1-.16,half1,abs(v)+.10*(br-.5));
    float end=.70+.30*n(vec2(v*4.5+sd*2.3,sd));if(!leaf){ed*=1.-smoothstep(end-.05,end+.02,u);ed*=smoothstep(-.10,.10,br-(u-.62)*1.05);}
