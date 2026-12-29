@@ -29,8 +29,8 @@ A = {
 hexa = lambda h: np.array([h >> 16 & 255, h >> 8 & 255, h & 255])/255.
 def ramp(t, st):
     p = [q[0] for q in st]; c = np.array([hexa(q[1]) for q in st]); return np.dstack([np.interp(t, p, c[:, e]) for e in range(3)])
-LINEN = [(0,0x4a50a8),(.30,0x7f8cd8),(.55,0xbcc2f2),(.74,0xe9def6),(.88,0xfff2dc),(1,0xffffff)]
-HAIR = [(0,0x4a4594),(.28,0x7a78bc),(.52,0xb0aad8),(.72,0xdccfe2),(.88,0xffecc8),(1,0xfffdf2)]
+LINEN = [(0,0x86649c),(.30,0xbe9cc6),(.55,0xe6cedc),(.74,0xf9e8de),(.88,0xfff5e2),(1,0xfffdf6)]   # warm white (Dec 29: robe and hair were one white, and the hair became a shawl)
+HAIR = [(0,0x3c3a72),(.28,0x6e72a8),(.52,0x9da4cc),(.72,0xc6cde8),(.88,0xe6ecfa),(1,0xfafcff)]      # his silver, seen by moonlight
 GOLD = [(0,0x8a3a1c),(.3,0xc8741c),(.55,0xf0a828),(.8,0xffd75c),(1,0xfff6c0)]
 def make(n):
     d = A[n]; im = Image.open(os.path.join(R, '../../cast/kid-angel-%s.webp' % n)).convert('RGBA'); w, h = im.size
