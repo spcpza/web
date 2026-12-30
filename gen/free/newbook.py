@@ -84,7 +84,7 @@ def main():
     i = s.index('<script src="/engine/character.min.js')                       # everything after the book's own script belonged to the old plates
     j = s.rindex('</script>', 0, i); last = s.rindex('<script>', 0, j)         # the live-word canvas
     s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + JS + '</script>\n<script src="/compare-bar.js"></script>\n</body>\n</html>\n'
-    s = sub(r'\n  </style>\s*</head>|\n  </style>(?=.*?</head>)', '\n' + open(R + '/gen/free/reader.css', encoding='utf8').read() + '  </style>', s)
+    s = sub(r'\n  </style>\s*</head>|\n  </style>(?=.*?</head>)', '\n' + open(R + '/gen/free/reader.css', encoding='utf8').read().replace('HAND_FONT', 'data:font/woff2;base64,' + __import__('base64').b64encode(open(R + '/gen/free/hand.woff2', 'rb').read()).decode()) + '  </style>', s)
     if '</head>' not in s: s = s.replace('<body>', '</head>\n<body>', 1)
     open(R + '/newbook.html', 'w', encoding='utf8').write(s)
     # the promise: not one word differs from the book
