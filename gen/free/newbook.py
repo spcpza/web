@@ -42,6 +42,8 @@ ALT = [
  "The child walks along a bright road, holding the hand of the Light. The same thread of light runs down out of a great golden light to where their hands meet.",
 ]
 TOP = {1: .10, 13: .16, 31: .195, 32: .185, 33: .19}   # tall pictures: how far down the top may be cut
+# a phone held sideways shows only two thirds of the height of a wide picture: how far down it begins on each page, so that faces and what they do are in it
+LOW = dict(zip(range(1, 34), (.20, .18, .16, .12, .08, .11, .24, .24, .08, .25, .22, .15, .13, .20, .16, .20, .18, .14, .20, .19, .25, .24, .15, .20, .25, .26, .07, .24, .25, .25, .10, .25, .22)))
 def one(f):
     im = Image.open(f).convert('RGB').resize((48, 96 if 'portrait' in f else 30)); px = list(im.getdata()); n = len(px)
     avg = tuple(sum(p[i] for p in px)//n for i in range(3))
@@ -60,12 +62,15 @@ def main():
     s = sub(r'\s*<link rel="canonical"[^>]*>', '', s); s = sub(r'\s*<meta (?:property="og:|name="twitter:)[^>]*>', '', s, 0); s = sub(r'\s*<meta name="description"[^>]*>', '', s)
     s = sub(r'<title>.*?</title>', '<title>Alpha and Omega — the new hand (preview)</title>\n  <meta name="robots" content="noindex, nofollow">', s)
     s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en"', s)
+    # Dec 30: a tap on the story card turns the story, as always; a tap on the picture wakes the picture (scenes.js, 'the picture answers')
+    a, b = "var p = pages[pageIndex()]; if (p && story.indexOf(p) >= 0) advance(p);", "var p = pages[pageIndex()], c = p && p.querySelector(p.classList.contains('card-open') ? '.text' : '.card-tab'), r = c && c.getBoundingClientRect(), m = p && p.classList.contains('card-open') ? 6 : 26; var on = r && r.width && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; if (!on && window.TOUCH && TOUCH(e.clientX, e.clientY)) return; if (p && story.indexOf(p) >= 0) advance(p);"
+    assert s.count(a) == 1; s = s.replace(a, b)
     s = sub(r'<a href="/" class="on">', '<a href="/newbook" class="on">', s)
     s = re.sub(r'<!--.*?-->\s*', '', s[:s.index('<body>')], flags=re.S) + re.sub(r'<!--.*?-->\s*', '', s[s.index('<body>'):], flags=re.S)
     k = [-1]
     def sec(m):
         k[0] += 1; i = k[0]; t = m.group(0); a = C[i][0]; top = ' data-top="%s"' % TOP[i+1] if i+1 in TOP else ''
-        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} style="background:rgb{a}">'.replace(', ', ','), t, count=1)
+        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} data-low="{LOW[i+1]}" style="background:rgb{a}">'.replace(', ', ','), t, count=1)
         t, c1 = re.subn(r'<picture>.*?</picture>', lambda q: f'<img class="art" alt="{H.escape(ALT[i])}">', t, flags=re.S); assert c1 == 1, i
         return re.sub(r'\s*<canvas[^>]*></canvas>', '', t)
     s = re.sub(r'<section class="page.*?</section>', sec, s, flags=re.S); assert k[0] == 32

@@ -1,6 +1,6 @@
 // node testbook.mjs <url> <out dir> <phone|desk> [--from=0 --to=32] — turn every page like a reader, photograph it, report errors, memory and what is loaded
 import {spawn} from 'node:child_process';import fs from 'node:fs';
-const [url,out,kind]=process.argv.slice(2),o=Object.fromEntries(process.argv.slice(5).map(a=>a.slice(2).split('='))),A=+(o.from||0),B=+(o.to||32),ph=kind==='phone',W=ph?390:1440,H=+(o.h||(ph?844:900));fs.mkdirSync(out,{recursive:true});
+const [url,out,kind]=process.argv.slice(2),o=Object.fromEntries(process.argv.slice(5).map(a=>a.slice(2).split('='))),A=+(o.from||0),B=+(o.to||32),ph=kind==='phone',W=+(o.w||(ph?390:1440)),H=+(o.h||(ph?844:900));fs.mkdirSync(out,{recursive:true});
 const PORT=9800+Math.floor(Math.random()*900),sl=t=>new Promise(r=>setTimeout(r,t)),c=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--use-angle=metal','--hide-scrollbars','--remote-debugging-port='+PORT,'--user-data-dir='+fs.mkdtempSync('/tmp/tb-'),'about:blank'],{stdio:'ignore'});
 let l;for(let i=0;i<60&&!l;i++){await sl(200);try{l=await(await fetch(`http://localhost:${PORT}/json`)).json()}catch{}}
 const ws=new WebSocket(l.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let id=0;const P={},bad=[];

@@ -169,7 +169,7 @@ window.Stage = function (cv) {
   var DN = 9000, DB = new ArrayBuffer(DN * 36), DI = new Int16Array(DB), DU = new Uint16Array(DB), D8 = new Uint8Array(DB), dn = 0, GR = [];
   var rgb = function (h) { return [h >> 16 & 255, h >> 8 & 255, h & 255]; };
   function stroke(p, w, c1, c2, kind, seed, op) { if (dn >= DN) return; var i = dn * 18, j = dn * 36; for (var e = 0; e < 8; e++) DI[i + e] = Math.max(-32000, Math.min(32000, p[e] * 8)); DU[i + 8] = w * 64; DU[i + 9] = 100; for (e = 0; e < 3; e++) { D8[j + 24 + e] = c1[e]; D8[j + 28 + e] = c2[e]; } D8[j + 27] = kind; D8[j + 31] = seed & 255; D8[j + 35] = (op == null ? 1 : op) * 255; dn++; }
-  function group(z, h, f) { var a = dn, m = ON.length, li = 0; f(); for (; m < ON.length; m++) { if (ON[m].li) li = 1; GR.push({ z: z, one: ON[m], h: h }); } if (dn > a) GR.push({ z: z, dyn: 1, a: a, n: dn - a, h: h, li: li }); }
+  function group(z, h, f, lit) { var a = dn, m = ON.length, li = lit || 0; f(); for (; m < ON.length; m++) { if (ON[m].li) li = 1; GR.push({ z: z, one: ON[m], h: h }); } if (dn > a) GR.push({ z: z, dyn: 1, a: a, n: dn - a, h: h, li: li }); }
   // a thread: strokes that follow one another along a line, so it can be seen to run
   function thread(p, w, C, t, o) { o = o || {}; if (!(w > .8)) return; var n = p.length / 2, D = [], g = function (j) { j = Math.max(0, Math.min(n - 1, j)); return [p[j * 2], p[j * 2 + 1]]; }, L = [0], i, e;
     for (i = 0; i < n - 1; i++) for (e = 0; e < 8; e++) { var f = e / 8, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), v = [0, 1].map(function (q) { return .5 * (2 * b[q] + (c[q] - a[q]) * f + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * f * f + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * f * f * f); }); if (D.length) L.push(L[L.length - 1] + Math.hypot(v[0] - D[D.length - 1][0], v[1] - D[D.length - 1][1])); D.push(v); }
@@ -216,7 +216,8 @@ window.Stage = function (cv) {
   this.load = function (j, sky, bg, ob, bin, n) {
     J = j; tex.br || boot(); pic('sky', sky); pic('bg', bg); pic('ob', ob); this.n = n; this.j = j;
     gl.bindBuffer(gl.ARRAY_BUFFER, BUF.rec); gl.bufferData(gl.ARRAY_BUFFER, bin, gl.STATIC_DRAW);
-    var gz = null, a = J.rng.grass; if (a[1]) { var u = new Uint16Array(bin, a[0] * 36, a[1] * 18); gz = new Float32Array(a[1]); for (var i = 0; i < a[1]; i++) gz[i] = u[i * 18 + 9] / 100; } me.gz = gz;
+    var gz = null, a = J.rng.grass; if (a[1]) { var u = new Uint16Array(bin, a[0] * 36, a[1] * 18); gz = new Float32Array(a[1]); for (var i = 0; i < a[1]; i++) gz[i] = u[i * 18 + 9] / 100; } me.gz = gz; LV = null;
+    var wa = J.rng.water, wi = wa[1] ? new Int16Array(bin, wa[0] * 36, wa[1] * 18) : null; me.wat = wi && new Float32Array(wa[1] * 2); for (i = 0; wi && i < wa[1]; i++) { me.wat[i * 2] = (wi[i * 18] + wi[i * 18 + 6]) / 16; me.wat[i * 2 + 1] = (wi[i * 18 + 1] + wi[i * 18 + 7]) / 16; }
     J.things.forEach(function (o) { if (o.k !== 'light') return; o.P = window.POSE[o.fig.pose]; o.cp = caps(o.P); o.ids = Object.keys(o.cp); o.ba = new Float32Array(136); o.bb = new Float32Array(68); });
     SC = me.sc = window.SCENE(J, n); lamps(sky, bg, bin); me.glow = SC.P.glow || 0; me.ho = hold(me.glow); build(); currents();
   };
@@ -237,12 +238,16 @@ window.Stage = function (cv) {
   function skylamps(v) { var t = v.t, L = [], n = 1 - .62 * DAY, g = J.gp; if (g && g[2]) L.push([g[0], g[1], g[2] * .92, g[2] * .92, PALE, (.50 + .05 * Math.sin(t * .7)) * n, 1, null, .12]);
     STAR.forEach(function (s, i) { var r = s[2] * 3.1; L.push([s[0], s[1], r, r, GOLD, (.95 + .22 * Math.sin(t * (1.1 + hash(i)) + i * 2.4)) * n, i, null, .50]); }); SC.E.forEach(function (e, i) { if (e.sky && e.m === 0 && !e.halo && e.op > 0) L.push([e.E[0], e.E[1], e.E[3] * 1.5, e.E[3] * 1.5, GOLD, .75 * Math.min(1, e.op) * n, i, null, .35]); }); shine(v, L, me.glow); }
   function lamplight(v) { var t = v.t, L = [], n = 1 - .60 * DAY, H = J.H || J.h, one = null; J.things.forEach(function (o, i) { if (o.k !== 'light' || !o.act || !o.act.show || o.fig.on > 0) return; var a = o.act, b = o.box, s = a.s, x = a.rx + (b[0] - a.rx) * s + a.px, y = a.ry + (b[1] - a.ry) * s + a.py, z = .20 * H; if (one && Math.hypot(one[0] - x, one[1] - y) < .05 * H) return; one = [x, y]; L.push([x, y, b[2] * s + z, b[3] * s * 1.05 + z, GOLD, (.86 + .07 * Math.sin(t * 1.1)) * n * a.al, i, hv(J.zf / a.z), .62, .05]); if (SC.P.aura) { z = (.10 + .10 * s) * H; L.push([x, y, b[2] * s + z, b[3] * s + z, GOLD, SC.P.aura * (1 + .06 * Math.sin(t * .9)) * a.al, i + 3, hv(J.zf / a.z), .95, .42]); } });
+    (SC.s.shine || []).forEach(function (q, i) { if (q[4] > .01) L.push([q[0], q[1], q[2], q[3], i % 2 ? GOLD : WARM, q[4] * n, i + 40, q[5], q[6]]); });
     SC.s.fires.forEach(function (e, i) { var f = 1 + .10 * Math.sin(t * 7.3) + .07 * Math.sin(t * 11.9 + 1); L.push([e.x, e.y - e.h * .35, e.h * 3.4 * f, e.h * 2.7 * f, WARM, .95 * f * n, i, hv(J.zf / e.z), .60]); });
     SC.E.forEach(function (e, i) { if (e.sky || e.halo || e.m !== 0 || e.op <= 0) return; var r = e.E[3] * 1.9; L.push([e.E[0], e.E[1], r, r, GOLD, .80 * Math.min(1, e.op) * (1 + .06 * Math.sin(t * 1.7 + i)) * n, i, hv(J.zf / Math.min(e.z, 900)), .60]); }); shine(v, L, 1); }
+  // a finger on the painting: sx, sy = where on the canvas, 0 to 1. What it wakes is written in scenes.js (s.touch)
+  var LV = null; this.touch = function (sx, sy) { var v = LV; if (!v || !J || !SC) return; var x = (J.W - J.w) / 2 + ((sx - .5) * v.kx + .5 + v.cx) * J.w, y = ((sy - .5) * v.ky + .5 + v.cy) * J.h; SC.s.touch(x, y, v.t, DAY, wet(x, y)); };
+  function wet(x, y) { var a = J.rng.water, I = me.wat; if (!I) return false; for (var i = 0, n = 0; i < a[1]; i++) { if (Math.abs(I[i * 2] - x) < .022 * J.h && Math.abs(I[i * 2 + 1] - y) < .010 * J.h && ++n > 1) return true; } return false; }
   // ── one moment of the scene. v: kx,ky,cx,cy = what part shows; tx,ty = the tilt; t = seconds since it began ──
   this.draw = function (v, W, H) {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    var t = v.t, S = SC.P, P, u; dn = 0; GR = []; ON = []; SC.play(t, { stroke: stroke, group: group, thread: thread, one: one, flame: flame, bird: bird, hv: hv, rgb: rgb, hash: hash });
+    var t = v.t, S = SC.P, P, u; LV = v; dn = 0; GR = []; ON = []; SC.play(t, { stroke: stroke, group: group, thread: thread, one: one, flame: flame, bird: bird, hv: hv, rgb: rgb, hash: hash });
     if (dn) { gl.bindBuffer(gl.ARRAY_BUFFER, BUF.dyn); gl.bufferData(gl.ARRAY_BUFFER, D8.subarray(0, dn * 36), gl.DYNAMIC_DRAW); }
     // the sky: a first coat, then its running strokes, its stars, the light that streams from it
     P = PR.msh; com(P, v); u = P.u; gl.uniform1i(u.P, 0); gl.uniform1i(u.KD, 0); gl.uniform1f(u.HV, me.glow); gl.uniform1f(u.OP, 1); gl.uniform4f(u.WP, 0, 0, 0, 0); gl.uniform1f(u.BL, 0);

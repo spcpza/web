@@ -34,7 +34,7 @@ function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];   // o and the names (l0 a1
  // Dec 29, Fred: "the light's hands … look like it's attached to his chest instead of his shoulders": an arm begins at the END of the shoulders, outside the chest,
  // rises a little when it is lifted, and none of its strokes reaches in past the joint (sh, painter.js). The hand stays where the pose put it.
  // Dec 29, Fred: "the light character's arms are too long": the poses say where an arm goes; it goes four fifths of the way there, so that hanging down the hand rests at the hip
- const AR=(o.arms||[]).map(a=>({...a,p:a.p.map((v,q)=>a.p[q%2]+(v-a.p[q%2])*(a.len||.80))})),SW=(o.sw||76)*1.36;for(const[i,a]of AR.entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.hw!=null?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
+ const AR=(o.arms||[]).map(a=>({...a,p:a.p.map((v,q)=>a.p[q%2]+(v-a.p[q%2])*(a.len||.80))})),SW=(o.sw||76)*1.36;for(const[i,a]of AR.entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=a.out!=null?a.out:Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.hw!=null?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
   (a.back?B:F).push({id:'a'+i,over:a.over,root:[X,Y,54],...(out?{sh:[X,Y,ch[0]]}:{}),c:[[X,Y,43,E,a.p[3],35],[E,a.p[3],35,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.0,a.f||1)]});}
  const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
  const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,70,hip[0],hip[1]-16,66],...[-1,1].map(e=>[wx+e*(o.hw??44)*.45,wy,54,hip[0]+e*(o.hw??44),hip[1]+34,49])]};
@@ -58,7 +58,8 @@ Object.defineProperty(POSE,'man',{value:man});Object.assign(POSE,{
  // one arm keeps the door, the other says come in (Rev 3:8, 22:17)
  door:man({...S0,arms:[{p:[380,316,304,404,232,262],a:-Math.PI/2-.30,f:1},{p:[520,322,628,430,744,498],a:.42,f:1}]}),
  // lifting the child up over His head; the child upon His shoulders (Luke 15:5); hand in hand with them all
- toss:man({...S0,arms:[{len:.94,p:[384,306,318,190,352,58],a:-HP+.10,f:1},{len:.94,p:mir([384,306,318,190,352,58]),a:-HP-.10,f:-1}]}),
+ // Dec 30: the child is HELD, a hand on each side of the hoodie, and does not stand on His head
+ toss:man({...S0,arms:[{len:1,p:[384,306,276,150,306,-34],a:-HP+.34,f:1},{len:1,p:mir([384,306,276,150,306,-34]),a:-HP-.34,f:-1}]}),
  ride:man({...S0,head:[450,150],arms:[{len:.97,p:[374,322,256,418,322,318],a:-1.05,f:1},{len:.97,p:mir([374,322,256,418,322,318]),a:Math.PI+1.05,f:-1}]}),
  ring:man({...S0,arms:[{p:[376,322,266,470,168,600],a:Math.PI-.75,f:-1},{p:mir([376,322,266,470,168,600]),a:.75,f:1}]}),
  // He made me with His own hands (Psalm 119:73): two hands, and the child sitting in them
