@@ -70,7 +70,7 @@
     if (draw.last && gap < 200 && now > cur.t0 + 800) { slow = slow * .97 + gap * .03; if (slow > 23 && lite < 3) { lite++; slow = 16; } } draw.last = now;
     var d = Math.min(devicePixelRatio || 1, [2, 1.6, 1.3, 1.3][lite]), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return;
     sx += (tx - sx) * .06; sy += (ty - sy) * .06; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
-    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.min(PLAIN && cv.clientWidth < cv.clientHeight ? .022 : 1, Math.max(0, q.sl - q.y - m)));      // with the words in the sky, nobody's face is tilted up under them
+    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.min(PLAIN && cv.clientWidth < cv.clientHeight ? pages[cur.i].dataset.n === '06' ? .004 : .022 : 1, Math.max(0, q.sl - q.y - m)));      // with the words in the sky, nobody's face is tilted up under them
     if (write.n) S.ink([1, 1, 1, 1, 1, 1, 1, 1, .84], .75);         // the words are simply there, from the first moment (Dec 30, Fred: "readable asap")
     S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
   }
