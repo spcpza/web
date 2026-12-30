@@ -55,7 +55,7 @@ def lit(f):
     b = (.04, .72, .96, .96) if 'portrait' in f else (.06, .52, .50, .95); v = []
     for e in ('.webp', '-end.webp'):
         im = Image.open(f[:-5] + e).convert('L'); w, h = im.size; px = list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((24, 24), Image.BOX).getdata()); v.append(sum(px) / len(px) / 255)
-    return round(max(v), 2)
+    return '%.2f' % max(v) + ('n' if v[0] < .72 * max(v) else '')                                     # n = it begins in the dark
 def main():
     JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'flora.js', 'scenes.js', 'stage.js', 'letters.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()

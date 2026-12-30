@@ -10,3 +10,6 @@
     html:not(.painted) canvas.dry { display: none; }
     html[data-legible="paper"].painted .page:last-child .endnav { position: static; display: block; margin: 0; padding: 0; }
     html[data-legible="paper"].painted .page:last-child .endnav a { position: absolute; z-index: 5; width: 48px; height: 44px; margin: -22px 0 0 -24px; padding: 0; border: 0; background: none; border-radius: 14px; }
+    html.painted .cover .text { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }      /* the title is painted; this one is for those who listen */
+    html.painted .cover .scrim { display: none; }
+    html.painted .cover .begin { bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
