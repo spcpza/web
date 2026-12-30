@@ -56,21 +56,18 @@ def lit(f):
     for e in ('.webp', '-end.webp'):
         im = Image.open(f[:-5] + e).convert('L'); w, h = im.size; px = list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((24, 24), Image.BOX).getdata()); v.append(sum(px) / len(px) / 255)
     return '%.2f' % max(v) + ('n' if v[0] < .72 * max(v) else '')                                     # n = it begins in the dark
-# the corner where the plain words stand: how much of the book's own night has to lie over it for light letters to be read. A dark sky is hardly touched, a white one goes to evening
-SOFT = {(6, True): .34, (7, False): .30, (19, False): .26}      # He stands close to the words here: the dark stays off Him, the letters' own shadow is enough
-def sky(f):
-    b = (.05, .06, .86, .24) if 'portrait' in f else (.03, .17, .37, .56); P = []
+# where the plain words stand: how much of the book's own night has to lie over the ground there for light letters to be read. A dark ground is hardly touched, a white one goes to evening
+def dusk(f):
+    b = (.05, .74, .95, .94) if 'portrait' in f else (.04, .52, .40, .92); P = []
     for e in ('.webp', '-end.webp'):
         im = Image.open(f[:-5] + e).convert('RGB'); w, h = im.size; P.append(list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((40, 24), Image.BOX).getdata()))
-    lu = lambda q: (.2126*q[0] + .7152*q[1] + .0722*q[2]) / 255; top = max(sorted(map(lu, q))[int(len(q)*.93)] for q in P)
-    n = int(os.path.basename(f)[:2]); up = 'portrait' in f; d = (.135, .075, .33); k = lu([v*255 for v in d]); a = max(.22, min(.74, (top - .40) / max(.05, top - k)))      # one evening for the whole book (Dec 30, Fred: 'having 2 different types is inconsistent and therefore not beautiful')
-    if (n, up) in SOFT: a = SOFT[n, up]
-    return 'rgba(%d,%d,%d,%.2f)' % (*[round(v*255) for v in d], a)
+    lu = lambda q: (.2126*q[0] + .7152*q[1] + .0722*q[2]) / 255; top = max(sorted(map(lu, q))[int(len(q)*.93)] for q in P); d = (.135, .075, .33); k = lu([v*255 for v in d])
+    return 'rgba(%d,%d,%d,%.2f)' % (*[round(v*255) for v in d], max(.30, min(.76, (top - .38) / max(.05, top - k))))      # one evening for the whole book (Dec 30, Fred: 'having 2 different types is inconsistent and therefore not beautiful')
 def main():
     JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'flora.js', 'scenes.js', 'stage.js', 'letters.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
-    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); INK = list(e.map(lit, fs)); SKY = list(e.map(sky, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in
+    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); INK = list(e.map(lit, fs)); DUSK = list(e.map(dusk, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in
     v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-sky.webp', '-bg.webp', '-ob.webp', '.bin', '.json')) + JS.encode()).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
@@ -86,7 +83,7 @@ def main():
     k = [-1]
     def sec(m):
         k[0] += 1; i = k[0]; t = m.group(0); a = C[i][0]; top = ' data-top="%s"' % TOP[i+1] if i+1 in TOP else ''
-        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} data-low="{LOW[i+1]}" data-lit="{INK[i]} {INK[i+33]}" style="background:rgb{a};--su:{SKY[i]};--sl:{SKY[i+33]}">'.replace(', ', ','), t, count=1)
+        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} data-low="{LOW[i+1]}" data-lit="{INK[i]} {INK[i+33]}" style="background:rgb{a};--su:{DUSK[i]};--sl:{DUSK[i+33]}">'.replace(', ', ','), t, count=1)
         t, c1 = re.subn(r'<picture>.*?</picture>', lambda q: f'<img class="art" alt="{H.escape(ALT[i])}">', t, flags=re.S); assert c1 == 1, i
         return re.sub(r'\s*<canvas[^>]*></canvas>', '', t)
     s = re.sub(r'<section class="page.*?</section>', sec, s, flags=re.S); assert k[0] == 32

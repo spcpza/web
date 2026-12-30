@@ -21,20 +21,20 @@
   // to be found by tilting. data-top = the highest thing on that page that must always be seen.
   function view(i, W, H) {
     var up = W < H, a = W / H, low = a > 2, z = up ? .90 : low ? 1 : .95, A = up ? .5 : 1.6, kx = a > A ? z : z * a / A, ky = a > A ? z * A / a : z, sl = 1 - ky, y = sl / 2;
-    if (up && PLAIN) y = 0;                                       // the words stand in the sky, so all of the sky is shown
-    else if (up) { var ch = parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
+    if (up) { var ch = PLAIN ? PH(i) : parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
     if (low) y = Math.max(0, Math.min(sl, +pages[i].dataset.low + .3225 - ky / 2));                          // a phone held sideways (Dec 30)
     return { kx: kx, ky: ky, y: y, sl: sl, z: z };
   }
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
-  // ── the plain words ──  /newbook?plain (Dec 30, Fred: "the writing is just purple and it does not look good… try the most plain maybe", then "i want to emphasize the art though, so maybe the top left is best?
-  // but how do we make it more legible?"). The painting has the whole screen; the story stands small and white in its top left corner, and the sky behind it goes a little deeper, as evening does. No box, no paper.
-  var PLAIN = /[?&](plain|paint)\b/.test(location.search), leaf = [];
-  function plain() {      // one size of letter for the whole book: as large as its longest row allows
+  // ── the plain words ──  /newbook?plain (Dec 30, Fred: "the writing is just purple… try the most plain maybe", "i want to emphasize the art", "we have to decide on one", then of the top corner:
+  // "if the text is on the top, the focus is not on the art. maybe put it below?"). The painting has the whole screen; the story stands at its foot, one kind of light letter on every page, over one evening that rises from the ground.
+  var PLAIN = /[?&](plain|paint)\b/.test(location.search), PF = 20, leaf = [];
+  function plain() {      // one size of letter for the whole book: as large as its longest row allows.
     var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "600 100px 'EB Garamond', Georgia, serif";
     leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
-    var f = Math.min(W * (up ? .895 : .38) / wide, up ? H * .0262 : H * .056); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', Math.max(11, f * .6).toFixed(2) + 'px');
+    var f = PF = Math.min(W * (up ? .895 : .36) / wide, up ? H * .0262 : Math.max(Math.min(H * .056, 22), H * .036)), v = Math.max(11, f * .6); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', v.toFixed(2) + 'px');
   }
+  function PH(i) { var b = leaf[i]; return PF * (Math.max(4, b ? b.rows.length : 0) * 1.3 + .42) + Math.max(11, PF * .6) * 1.3 + 8 + (i === pages.length - 1 ? 34 : 0); }      // the room a page's words take: everyone's feet stand above them
   if (PLAIN) (function () {
     document.documentElement.classList.add('plain'); pages.forEach(function (p, i) {
       var l = p.querySelector('.line'), v = p.querySelector('.verse'), b, q, n; if (!l) return; b = document.createElement('div'); b.className = 'say p' + p.dataset.n; q = document.createElement('p'); b.rows = []; said(l).forEach(function (x) { var c = x.length > 33 ? x.indexOf(', ') : -1; if (c > 0) b.rows.push(x.slice(0, c + 1), x.slice(c + 2)); else b.rows.push(x); }); b.rows.forEach(function (x, k) { if (k) q.appendChild(document.createElement('br')); q.appendChild(document.createTextNode(x)); }); b.appendChild(q);
@@ -70,7 +70,7 @@
     if (draw.last && gap < 200 && now > cur.t0 + 800) { slow = slow * .97 + gap * .03; if (slow > 23 && lite < 3) { lite++; slow = 16; } } draw.last = now;
     var d = Math.min(devicePixelRatio || 1, [2, 1.6, 1.3, 1.3][lite]), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return;
     sx += (tx - sx) * .06; sy += (ty - sy) * .06; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
-    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.min(PLAIN && cv.clientWidth < cv.clientHeight ? pages[cur.i].dataset.n === '06' ? .004 : .022 : 1, Math.max(0, q.sl - q.y - m)));      // with the words in the sky, nobody's face is tilted up under them
+    var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
     if (write.n) S.ink([1, 1, 1, 1, 1, 1, 1, 1, .84], .75);         // the words are simply there, from the first moment (Dec 30, Fred: "readable asap")
     S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
   }
