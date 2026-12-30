@@ -1222,7 +1222,10 @@
     }
     story.forEach(prepare);
     sizeCards(); addEventListener('resize', sizeCards);
+    // the screen can take its last shape after 'resize' has been said (a phone being turned): follow the book's own size, not only the word for it
+    if (window.ResizeObserver) { var bw = book.clientWidth, bh = book.clientHeight; new ResizeObserver(function () { if (book.clientWidth === bw && book.clientHeight === bh) return; bw = book.clientWidth; bh = book.clientHeight; sizeCards(); }).observe(book); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeCards);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', sizeCards);   // on a slow line the verse's slanted letters come later than the rest: measure again when they are here
     // a page that ARRIVES: the painting holds the screen alone for a moment, then the paper opens and writes
     story.forEach(function (p) {
       new MutationObserver(function () {
