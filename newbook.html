@@ -379,6 +379,7 @@
       html[data-legible="paper"] .page:not(.cover) .verse { font-size: max(13px, 1.08vw) !important; }
     }
     html[data-legible="paper"] .page:not(.cover) .verse { text-wrap: balance; }
+    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(14px, 4.4vw, 18.2px) !important; } }      /* the longest line of the story just fits the narrowest phone */
     /* ⭐ A PHONE HELD SIDEWAYS (Dec 30, Fred: "check for the portrait and landscape on phone so the story can be read in both orientation"). The screen is wide and very low: the card
        takes its size from the words, keeps clear of the camera at the side, and the arrows (which sat on the words) go; a finger turns the page. */
     @media (orientation: landscape) and (max-height: 500px) {
@@ -448,7 +449,7 @@
     </div>
   </section>
 
-<section class="page" data-n="05" data-low="0.08" style="background:rgb(181,188,143)">
+<section class="page" data-n="05" data-top="0.085" data-low="0.08" style="background:rgb(181,188,143)">
     <img class="art" alt="In a green valley with a stream and sheep the Light lifts the child high over His head. The child spreads his arms and laughs.">
     <div class="scrim"></div>
     <div class="text">
@@ -998,7 +999,7 @@
 </script>
 
 <script>
-var ART_V = "93292a0d";
+var ART_V = "6af631e9";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.

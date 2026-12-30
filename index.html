@@ -395,6 +395,7 @@
       html[data-legible="paper"] .page:not(.cover) .verse { font-size: max(13px, 1.08vw) !important; }
     }
     html[data-legible="paper"] .page:not(.cover) .verse { text-wrap: balance; }
+    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(14px, 4.4vw, 18.2px) !important; } }      /* the longest line of the story just fits the narrowest phone */
     /* ⭐ A PHONE HELD SIDEWAYS (Dec 30, Fred: "check for the portrait and landscape on phone so the story can be read in both orientation"). The screen is wide and very low: the card
        takes its size from the words, keeps clear of the camera at the side, and the arrows (which sat on the words) go; a finger turns the page. */
     @media (orientation: landscape) and (max-height: 500px) {

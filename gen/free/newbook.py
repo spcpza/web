@@ -41,7 +41,7 @@ ALT = [
  "Before the Father's house the Light stands among the children with His arms round them. The child in blue is laughing.",
  "The child walks along a bright road, holding the hand of the Light. The same thread of light runs down out of a great golden light to where their hands meet.",
 ]
-TOP = {1: .10, 13: .16, 31: .195, 32: .185, 33: .19}   # tall pictures: how far down the top may be cut
+TOP = {1: .10, 5: .085, 13: .16, 31: .195, 32: .185, 33: .19}   # tall pictures: how far down the top may be cut
 # a phone held sideways shows only two thirds of the height of a wide picture: how far down it begins on each page, so that faces and what they do are in it
 LOW = dict(zip(range(1, 34), (.20, .18, .16, .12, .08, .11, .24, .24, .08, .25, .22, .15, .13, .20, .16, .20, .18, .14, .20, .19, .25, .24, .15, .20, .25, .26, .07, .24, .25, .25, .10, .25, .22)))
 def one(f):
