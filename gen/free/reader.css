@@ -15,7 +15,7 @@
     html.painted .cover .begin { bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
     /* /newbook?plain: the painting has the whole screen and nothing is laid over it; the story stands at its foot in gold, and round every letter runs its opposite, a deep blue (Dec 30, Fred: "can you not darken the bottom?… making the text gold with an inverse border"; then "a bit tacky… the border just thin, i want it elegant", "legible enough without taking the focus from the art": a hairline, and a breath of the same blue close round the letter) */
     @font-face { font-family: 'Hand'; src: url(HAND_FONT) format('woff2'); font-display: block; }
-    html.plain { --gold: #ffe9a3; --deep: #0a1150; --soft: rgba(10,17,80,.8); --softer: rgba(10,17,80,.5); }
+    html.plain { --gold: #ffe9a3; --deep: #5a3a1c; --soft: rgba(74,46,20,.72); --softer: rgba(74,46,20,.46); }      /* the border is the gold's own shadow, a warm brown (Fred, of the dark blue: "less dark so it is less intense") */
     html.plain .page:not(.cover) .text, html.plain .card-tap, html.plain .card-tab, html.plain .scrim { display: none !important; }
     html.plain .say, html.plain .cover .text { position: absolute; z-index: 4; inset: auto 0 0 0; top: auto; width: auto; box-sizing: border-box; padding: 0 4vw calc(34px + env(safe-area-inset-bottom)); text-align: center; color: var(--gold); pointer-events: none; }
     html.plain .say, html.plain .cover h1, html.plain .cover .sub { -webkit-text-stroke: 0 var(--deep); paint-order: stroke fill; stroke-linejoin: round; }
