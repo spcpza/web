@@ -52,7 +52,7 @@ Object.defineProperty(POSE,'man',{value:man});Object.assign(POSE,{
  reach:man({...S0,head:[462,128],arms:[{back:1,p:[384,322,330,462,318,598],a:HP+.1,f:-1},{p:[520,318,664,350,806,308],a:-.22,f:-1}]}),
  hold:man({...S0,head:[458,130],arms:[{back:1,p:[384,322,322,456,330,590],a:HP,f:-1},{p:[516,314,628,216,676,76],a:-HP+.2,f:-1}]}),
  // seen from behind, walking, His hand let down to the child's height
- lead:man({...S0,arms:[{p:[380,322,292,440,226,566],a:HP+.42,f:-1},{p:[520,322,578,456,570,592],a:HP,f:1}],legs:[[402,612,397,745,394,870,384,904],[498,612,505,740,508,838,518,870]]}),
+ lead:man({keep:0,...S0,arms:[{p:[380,322,292,440,226,566],a:HP+.42,f:-1},{p:[520,322,578,456,570,592],a:HP,f:1}],legs:[[402,612,397,745,394,870,384,904],[498,612,505,740,508,838,518,870]]}),
  // the child on His arm (Luke 15:5). Faces right; the near arm goes round him.
  carry:man({...S0,head:[404,134],ch:[420,322],hip:[436,590],arms:[{back:1,p:[470,330,580,420,690,400],a:-.3,f:-1},{over:1,p:[400,338,500,498,668,486],a:-.22,f:-1}],legs:[L1,L2]}),
  // one arm keeps the door, the other says come in (Rev 3:8, 22:17)

@@ -71,11 +71,14 @@
     var n = performance.now(), dt = tT ? Math.min(.5, (n - tT) / 1000) : 0, k = dt ? 1 - Math.exp(-dt / .06) : 1; tT = n; if (fr == null) { fr = roll; fp = g0 = pitch; }      // the same feel as the book: a short smoothing,
     fr += (roll - fr) * k; fp += wrap(pitch - fp) * k; var dp = wrap(fp - g0); g0 += dp * (dt ? 1 - Math.exp(-dt / 8) : 0); tx = cl(fr / 30); ty = cl(-dp / 24);                     // and "straight ahead" slowly follows your grip
   }
-  if (D && !calm && 'ontouchstart' in window) {
-    var on = function () { addEventListener('deviceorientation', onTilt); }, ask = function () {                    // iPhone: the first time it must be asked from a real button, as in the book
-      var pill = document.createElement('button'); pill.className = 'pano-hint'; pill.type = 'button'; pill.textContent = 'tilt to explore';
-      pill.addEventListener('click', function () { D.requestPermission().then(function (s) { if (s === 'granted') on(); pill.remove(); }).catch(function () { pill.remove(); }); });
-      document.body.appendChild(pill); var hide = function () { pill.classList.toggle('gone', at() === 0); }; hide(); book.addEventListener('scroll', hide, { passive: true }); };
+  // No button (Dec 30, Fred: the slide is small, so nothing should promise "explore"). An iPhone only gives the tilt after a tap, so the first tap on a
+  // story page, the one that moves the story on, also asks. Whatever the answer, it is asked once; the other phones need no asking.
+  if (D && !calm && touch) {
+    var on = function () { addEventListener('deviceorientation', onTilt); }, p0 = null, busy = false;
+    var press = function (e) { var q = e.touches[0]; p0 = e.touches.length === 1 ? [q.clientX, q.clientY, e.timeStamp] : null; };
+    var tap = function (e) { var p = p0, q = e.changedTouches[0]; p0 = null; if (!p || busy || at() === 0 || Math.hypot(q.clientX - p[0], q.clientY - p[1]) > 10 || e.timeStamp - p[2] > 450 || e.target.closest && e.target.closest('a,button,nav,.endnav')) return; busy = true;
+      D.requestPermission().then(function (s) { removeEventListener('touchstart', press); removeEventListener('touchend', tap); if (s === 'granted') on(); }, function () { busy = false; }); };
+    var ask = function () { addEventListener('touchstart', press, { passive: true }); addEventListener('touchend', tap, { passive: true }); };
     if (D.requestPermission) D.requestPermission().then(function (s) { if (s === 'granted') on(); else ask(); }, ask); else on();
   }
   book.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { tx = cl(e.clientX / innerWidth * 2 - 1); ty = cl(e.clientY / innerHeight * 2 - 1); } }, { passive: true });
