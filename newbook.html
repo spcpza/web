@@ -375,17 +375,19 @@
     }
     /* the words grow with the box on a wide screen, and no word of a verse is left standing alone on its line */
     @media (min-aspect-ratio: 1/1) and (min-height: 501px) {
-      html[data-legible="paper"] .page:not(.cover) .line, html[data-legible="paper"] .page:last-child .line { font-size: max(17px, 1.62vw) !important; }
+      html[data-legible="paper"] .page:not(.cover) .line, html[data-legible="paper"] .page:last-child .line { font-size: max(19px, 1.92vw) !important; }
+      html[data-legible="paper"] .page:not(.cover) .line.long { font-size: max(17px, 1.62vw) !important; }
       html[data-legible="paper"] .page:not(.cover) .verse { font-size: max(13px, 1.08vw) !important; }
     }
     html[data-legible="paper"] .page:not(.cover) .verse { text-wrap: balance; }
-    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(14px, 4.4vw, 18.2px) !important; } }      /* the longest line of the story just fits the narrowest phone */
+    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(16.4px, 5.15vw, 21.5px) !important; } html[data-legible="paper"] .page:not(.cover) .line.long { font-size: clamp(14px, 4.4vw, 18.2px) !important; } }      /* the longest line of the story just fits the narrowest phone */
     /* ⭐ A PHONE HELD SIDEWAYS (Dec 30, Fred: "check for the portrait and landscape on phone so the story can be read in both orientation"). The screen is wide and very low: the card
        takes its size from the words, keeps clear of the camera at the side, and the arrows (which sat on the words) go; a finger turns the page. */
     @media (orientation: landscape) and (max-height: 500px) {
       html[data-legible="paper"] { --cw: max(37vw, 306px); --cl: max(2.6vw, calc(env(safe-area-inset-left) - 6px)); --cb: calc(18px + env(safe-area-inset-bottom) * .5); }
       html[data-legible="paper"] .page:not(.cover) .text { width: var(--cw) !important; left: var(--cl) !important; bottom: var(--cb) !important; padding: 19px 12px 16px 22px !important; }
-      html[data-legible="paper"] .page:not(.cover):not(:last-child) .line, html[data-legible="paper"] .page:last-child .line { font-size: clamp(14.6px, 1.82vw, 17.5px); line-height: 1.2; }
+      html[data-legible="paper"] .page:not(.cover):not(:last-child) .line, html[data-legible="paper"] .page:last-child .line { font-size: clamp(16.6px, 2.12vw, 20.4px); line-height: 1.24; }
+      html[data-legible="paper"] .page:not(.cover):not(:last-child) .line.long { font-size: clamp(14.2px, 1.78vw, 17px); }
       html[data-legible="paper"] .page:not(.cover):not(:last-child) .verse, html[data-legible="paper"] .page:last-child .verse { font-size: clamp(12px, 1.4vw, 13px); line-height: 1.18; padding-top: .35em; }
       html[data-legible="paper"] .card-tab { left: var(--cl); bottom: var(--cb); }
       html[data-legible="paper"] .card-tap { --u: .9px; left: calc(var(--cl) + var(--cw) - 34px); bottom: calc(var(--cb) + 24px); }
@@ -426,7 +428,7 @@
     <img class="art" alt="A burst of white and gold light breaks open over a dark, heaving sea.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Before the first morning,<br>before the first bird sang,<br>before there was anything at all,<br>there was the <em>Light</em>.</p>
+      <p class="line">Before the first morning,<br>there was the <em>Light</em>.</p>
       <p class="verse">“In the beginning was the Word, and the Word was with God, and the Word was God.” <b>— John 1:1</b></p>
     </div>
   </section>
@@ -435,7 +437,7 @@
     <img class="art" alt="The first morning. The Light, a person made only of light, stands on a shore of new flowers with both arms lifted, and the colours of dawn pour into the night sky.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">The Light made the whole world.<br>He spoke, and colour filled the dark.<br>He spoke, and there was morning.<br>And it was <em>good</em>.</p>
+      <p class="line">He spoke,<br>and colour filled the dark.<br>It was <em>good</em>.</p>
       <p class="verse">“And God said, Let there be light: and there was light.” <b>— Genesis 1:3</b></p>
     </div>
   </section>
@@ -444,7 +446,7 @@
     <img class="art" alt="Two great hands of light, held out together among the stars. On them the child, just made, laughs with his arms wide open.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">And best of all,<br>the Light made <em>me</em>.<br>He knew my name before I did.<br>He made me on purpose,<br>to be near Him.</p>
+      <p class="line">And He made <em>me</em>.<br>On purpose.</p>
       <p class="verse">“All things were made by him.” <b>— John 1:3</b></p>
     </div>
   </section>
@@ -453,7 +455,7 @@
     <img class="art" alt="In a green valley with a stream and sheep the Light lifts the child high over His head. The child spreads his arms and laughs.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">What was He like?<br>He lifted me up high,<br>and He never, ever dropped me.<br>Everything He did, He did for love.<br>The Light <em>is</em> love.</p>
+      <p class="line">He lifted me up high.<br>He never dropped me.<br>The Light <em>is</em> love.</p>
       <p class="verse">“God is love.” <b>— 1 John 4:8</b></p>
     </div>
   </section>
@@ -462,7 +464,7 @@
     <img class="art" alt="At dusk the child walks away down the road. Behind, the Light still holds out His arm.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">But one day, I let go of His hand.<br>No one pushed me.<br>I just turned my face away,<br>and walked into the dark.</p>
+      <p class="line">But I let go of His hand.<br>No one pushed me.</p>
       <p class="verse">“By one man sin entered into the world.” <b>— Romans 5:12</b></p>
     </div>
   </section>
@@ -471,7 +473,7 @@
     <img class="art" alt="The child hides behind a dark bush, hands at his chin, eyes wide. Behind him the Light walks through the garden, looking.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He came looking for me.<br>I hid. I made myself very small.<br>But He knew where I was,<br>and He called me by my <em>name</em>.</p>
+      <p class="line">He came looking for me.<br>I hid.<br>He still called my <em>name</em>.</p>
       <p class="verse">“Where art thou?” <b>— Genesis 3:9</b></p>
     </div>
   </section>
@@ -480,7 +482,7 @@
     <img class="art" alt="The child walks alone through a grey-violet waste under the moon, among bare trees, then stops and wipes away a tear.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">I did not answer.<br>I went far into the dark,<br>and then farther,<br>until I could not find the road,<br>until I could not find my way home.</p>
+      <p class="line">I did not answer.<br>I kept on walking,<br>until I was <em>lost</em>.</p>
       <p class="verse">“The wages of sin is death.” <b>— Romans 6:23</b></p>
     </div>
   </section>
@@ -489,7 +491,7 @@
     <img class="art" alt="A whirlwind has caught up the child and some sheep. The Light stands on the ground, holding him by a golden string.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">But even there,<br>far out, like a balloon on the wind,<br>He was holding the string.<br><em>He would not let me go.</em></p>
+      <p class="line">I had let go of Him.<br><em>He would not let me go.</em></p>
       <p class="verse">“They shall never perish, neither shall any man pluck them out of my hand.” <b>— John 10:28</b></p>
     </div>
   </section>
@@ -498,7 +500,7 @@
     <img class="art" alt="A deep dark gorge. A gold path zigzags down from a bright slit of sky. The Light walks all the way down it, kneels in front of the child and takes him by the hands.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Then the Light did what no one expected.<br>He did not call from far away.<br>He did not send someone else.<br>He came down into the dark <em>Himself</em>,<br>and He looked until He found me.</p>
+      <p class="line">He did not shout from far away.<br>He came into the dark <em>Himself</em>,<br>and found me.</p>
       <p class="verse">“The Son of man is come to seek and to save that which was lost.” <b>— Luke 19:10</b></p>
     </div>
   </section>
@@ -507,7 +509,7 @@
     <img class="art" alt="The child stands with his arms out at the very edge of a wide gulf, so deep that the river at the foot of its cliffs is a thread. The Father&#x27;s house shines on the far side.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Now I wanted home<br>more than anything.<br>He set my feet on the road.<br>But the road stopped<br>at the edge of a deep, wide valley.</p>
+      <p class="line">I wanted to go home.<br>But the road stopped,<br>and I could not get across.</p>
       <p class="verse">“I will arise and go to my father.” <b>— Luke 15:18</b></p>
     </div>
   </section>
@@ -516,7 +518,7 @@
     <img class="art" alt="Plank by plank a golden cross lays itself across the gulf as a bridge. The Light leads the child over it by the hand, toward the Father&#x27;s house.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">It was too wide to jump.<br>It was too deep to climb.<br>How would I ever get home?<br>There was only one way over:<br>the Light would <em>become</em> the way.</p>
+      <p class="line">There was no way home.<br>So He <em>became</em> the way.</p>
       <p class="verse">“I am the way.” <b>— John 14:6</b></p>
     </div>
   </section>
@@ -525,7 +527,7 @@
     <img class="art" alt="The night sky spirals down onto the Light on the cross. The child in blue kneels at His feet, seen from behind. Far away one little house is lit.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">The way home cost everything,<br>and the Light paid it all.<br>He took all my dark<br>on His own back,<br>and He died instead of <em>me</em>.</p>
+      <p class="line">It cost Him everything.<br>He took all my dark,<br>and He died instead of <em>me</em>.</p>
       <p class="verse">“Christ died for our sins.” <b>— 1 Corinthians 15:3</b></p>
     </div>
   </section>
@@ -534,7 +536,7 @@
     <img class="art" alt="Night. A great round stone closes the tomb in the hill. The child kneels in front of it and cries into his hands.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">They laid Him in the dark,<br>and shut it with a great big stone.<br>One day went by.<br>Two days.<br>The whole world held its breath.</p>
+      <p class="line">They laid Him in the dark<br>and shut it with a stone.<br>One day. Two days.</p>
       <p class="verse">“He was buried…” <b>— 1 Corinthians 15:4</b></p>
     </div>
   </section>
@@ -543,7 +545,7 @@
     <img class="art" alt="Morning. The stone rolls away and the Light steps out of the open tomb, His arms lifted high. Flowers spread over the ground. The child comes running.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Then came the third morning.<br>The stone could not keep Him.<br>The dark could not hold Him.<br>The <em>Light stood up</em>!</p>
+      <p class="line">On the third morning,<br>the dark could not hold Him.<br>The <em>Light stood up</em>!</p>
       <p class="verse">“He is not here: for he is risen.” <b>— Matthew 28:6</b></p>
     </div>
   </section>
@@ -552,7 +554,7 @@
     <img class="art" alt="The Light comes running down the road from the Father&#x27;s house, all the way to the child, with both arms out. The child laughs and jumps, arms open.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">I could see home now,<br>but I was still a long way off.<br>He did not wait for me to get there.<br>He saw me, and He <em>ran</em>.<br><em>He would not let me go.</em></p>
+      <p class="line">I was still a long way off.<br>He saw me, and He <em>ran</em>.<br><em>He would not let me go.</em></p>
       <p class="verse">“When he was yet a great way off, his father saw him… and ran.” <b>— Luke 15:20</b></p>
     </div>
   </section>
@@ -561,7 +563,7 @@
     <img class="art" alt="The child stands before the Father&#x27;s house, smiling, both hands open. In the sky little angels with golden sashes and wide white wings wave.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">And what did I have to pay?<br>Nothing. Nothing at all.<br>It was a <em>gift</em>.<br>I only opened my hands<br>and said: <em>thank you</em>.</p>
+      <p class="line">What did I have to pay?<br>Nothing.<br>It was a <em>gift</em>.</p>
       <p class="verse">“It is the gift of God.” <b>— Ephesians 2:8</b></p>
     </div>
   </section>
@@ -570,7 +572,7 @@
     <img class="art" alt="Night outside, gold inside. Through a great arched door the Light walks in, with the child riding on His shoulders, laughing, arms in the air.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He carried me the last of the way,<br>in through the open door.<br>Once I was lost in the dark.<br>Now I was <em>home in the Light</em>.</p>
+      <p class="line">He carried me through the door.<br>I had been lost.<br>Now I was <em>home</em>.</p>
       <p class="verse">“This my son was dead, and is alive again.” <b>— Luke 15:24</b></p>
     </div>
   </section>
@@ -579,7 +581,7 @@
     <img class="art" alt="Before snow-white hills two great hands of light pour down a shower of light over the child, who lifts both hands up into it. The last of the red washes away.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He washed me with His own hands,<br>gently, until every stain was gone.<br>What had been red<br>was <em>white as snow</em>.</p>
+      <p class="line">He washed me clean,<br>even the stains I hid.<br><em>White as snow</em>.</p>
       <p class="verse">“Though your sins be as scarlet, they shall be as white as snow.” <b>— Isaiah 1:18</b></p>
     </div>
   </section>
@@ -588,17 +590,17 @@
     <img class="art" alt="The child stands in a field of flowers and blossom trees, eyes closed, with a light shining in his chest.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He made me <em>new</em>.<br>Not mended. New!<br>And deep inside me,<br>where the dark can never reach,<br>He put His own light.</p>
+      <p class="line">He did not just mend me.<br>He made me <em>new</em>,<br>and put His light inside.</p>
       <p class="verse">“If any man be in Christ, he is a new creature.” <b>— 2 Corinthians 5:17</b></p>
     </div>
   </section>
 
 
-<section class="page" data-n="21" data-low="0.25" style="background:rgb(135,144,92)">
+<section class="page" data-n="21" data-low="0.25" style="background:rgb(136,145,91)">
     <img class="art" alt="The child kneels in a ploughed field and puts seed into the ground, under a great golden sun.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">So my life began again.<br>I stayed close to Him,<br>and what I planted, He made grow:<br>the seed into a flower,<br>and the flower into fruit.</p>
+      <p class="line">I planted one small seed.<br>I stayed close to Him.<br>He made it <em>grow</em>.</p>
       <p class="verse">“He that abideth in me… bringeth forth much fruit.” <b>— John 15:5</b></p>
     </div>
   </section>
@@ -607,7 +609,7 @@
     <img class="art" alt="The child sits under an apple tree, breaks a loaf of bread and holds out half. Sheep graze close by.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Every morning He fed me.<br>Every night He kept me.<br>I could not see the whole road,<br>but He lit the next step,<br>and then the next.</p>
+      <p class="line">Every day, He fed me.<br>I could not see the whole road.<br>He lit the next <em>step</em>.</p>
       <p class="verse">“I am the bread of life.” <b>— John 6:35</b></p>
     </div>
   </section>
@@ -616,7 +618,7 @@
     <img class="art" alt="Rain and a whirling sky. The child stands on a great rock in the sea, among high waves, lit all round.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Storms still came. Storms always do.<br>The wind blew, and the rain poured,<br>but I was standing on the Rock,<br>and I did not fall.<br><em>He would not let me go.</em></p>
+      <p class="line">Storms still came.<br>But I did not fall.<br><em>He would not let me go.</em></p>
       <p class="verse">“The floods came… and it fell not: for it was founded upon a rock.” <b>— Matthew 7:25</b></p>
     </div>
   </section>
@@ -625,7 +627,7 @@
     <img class="art" alt="On a hill path the child slips. Two friends, one on each side, hold him by the hands.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">And I was not alone.<br>Others walked the road with me.<br>When I slipped, they pulled me up.<br>When they slipped, I pulled them up.</p>
+      <p class="line">I was not alone.<br>When I slipped, they held me.<br>When they slipped, I held <em>them</em>.</p>
       <p class="verse">“A threefold cord is not quickly broken.” <b>— Ecclesiastes 4:12</b></p>
     </div>
   </section>
@@ -634,7 +636,7 @@
     <img class="art" alt="Night. Four children sit round a fire. They hold out their hands to the warmth and to each other.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He gave me a whole family,<br>big ones and little ones,<br>all around the fire:<br>many faces,<br><em>one Light</em>.</p>
+      <p class="line">He gave me a family.<br>So many faces.<br><em>One Light</em>.</p>
       <p class="verse">“They continued stedfastly in… fellowship, and in breaking of bread.” <b>— Acts 2:42</b></p>
     </div>
   </section>
@@ -643,7 +645,7 @@
     <img class="art" alt="The child kneels at night in a dark blue room, eyes closed. The Light kneels beside him and reaches out His arms to him.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">And when the night was very dark,<br>I whispered, <em>Are You there?</em><br>He always answered.<br>He always said: <em>I am here</em>.</p>
+      <p class="line">Some nights I could not see Him.<br><em>Are You there?</em> I whispered.<br><em>I am here</em>, He said.</p>
       <p class="verse">“Call unto me, and I will answer thee.” <b>— Jeremiah 33:3</b></p>
     </div>
   </section>
@@ -652,7 +654,7 @@
     <img class="art" alt="The Light stands with open arms, filling a sky of turning colours. In His hands and feet are the marks of the nails.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Who is He, this Light<br>who made me, and loved me,<br>and came down to bring me home?<br>This Light is God,<br>and His name is <em>Jesus</em>.</p>
+      <p class="line">Who is this Light?<br>He is God.<br>His name is <em>Jesus</em>.</p>
       <p class="verse">“I am the light of the world.” <b>— John 8:12</b></p>
     </div>
   </section>
@@ -661,7 +663,7 @@
     <img class="art" alt="The Light opens a great door onto a sunrise. A river runs out through it. In front of the door the child looks at you and shows you the way in.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">He is holding the door open, even now.<br>There is still room.<br>Will you <em>come home</em>?</p>
+      <p class="line">The door is still open.<br>Will you <em>come home</em>?</p>
       <p class="verse">“Whosoever will, let him take the water of life freely.” <b>— Revelation 22:17</b></p>
     </div>
   </section>
@@ -670,7 +672,7 @@
     <img class="art" alt="The child walks up the road by night, looking back at a friend whose hand he holds, and points on toward the shining house.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Then He told me there’s more work to do —<br>the best work there is.<br>To take a friend’s hand,<br>and show the way home.</p>
+      <p class="line long">Then He told me there’s more work to do —<br>the best work there is.<br>To take a friend’s hand,<br>and show the way home.</p>
       <p class="verse">“We are labourers together with God.” <b>&mdash; 1 Corinthians 3:9</b></p>
     </div>
   </section>
@@ -679,7 +681,7 @@
     <img class="art" alt="Night. The child holds a small light in his hands, and a friend holds out both hands to take it.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">So I carry His light into the dark.<br>I am small, and my light is small.<br>But one small light<br>is enough to see by.</p>
+      <p class="line">I carry His light now.<br>It is small,<br>but the dark cannot put it <em>out</em>.</p>
       <p class="verse">“Let your light so shine before men.” <b>— Matthew 5:16</b></p>
     </div>
   </section>
@@ -688,7 +690,7 @@
     <img class="art" alt="The Light comes in the sky with a rainbow and four little angels with wide white wings. On the hill the children lift up their arms to Him.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">And one day soon,<br>the Light is coming back.<br>Not only for the whole wide world.<br>For <em>me</em>.</p>
+      <p class="line">One day He is coming back.<br>For the whole wide world.<br>And for <em>me</em>.</p>
       <p class="verse">“Behold, I come quickly.” <b>— Revelation 22:12</b></p>
     </div>
   </section>
@@ -697,7 +699,7 @@
     <img class="art" alt="Before the Father&#x27;s house the Light stands among the children with His arms round them. The child in blue is laughing.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">Then I will be home for good,<br>with everyone He made new.<br>No more dark.<br>No more tears.<br>No more night, only the <em>Light</em>.</p>
+      <p class="line">No more tears. No more night.<br>Only the <em>Light</em>,<br>and all of us home.</p>
       <p class="verse">“There shall be no night there… for the Lord God giveth them light.” <b>— Revelation 22:5</b></p>
     </div>
   </section>
@@ -706,7 +708,7 @@
     <img class="art" alt="The child walks along a bright road, holding the hand of the Light. The same thread of light runs down out of a great golden light to where their hands meet.">
     <div class="scrim"></div>
     <div class="text">
-      <p class="line">I came from the Light.<br>I am going home to the Light.<br>And all the way,<br>there was the <em>Light</em>.</p>
+      <p class="line">I came from the Light.<br>I walk with the Light.<br>I am going home to the <em>Light</em>.</p>
       <p class="verse">“In him was life; and the life was the light of men.” <b>— John 1:4</b></p>
       <nav class="endnav">
         <a href="#" class="quiet" id="again">↺ read the story again</a>
@@ -733,7 +735,7 @@
   // into a band the eye can read on dark chrome. The arc is not invented, it is what the
   // paintings already are — `paid` sits at value 24, `grave` at 43, and `risen` at 131. The
   // reader can see the resurrection in the interface before they reach it.
-  var PAGE_LIGHT = ["#be9d9c", "#cc9c8f", "#ceba91", "#c29ba7", "#c8d08c", "#b58f93", "#9d9fa2", "#7c70c2", "#8fa1b6", "#b19697", "#be9391", "#d1b288", "#ad7a8f", "#817eb7", "#c0b396", "#b9b492", "#cebe8c", "#ebba6c", "#bdc2b7", "#c8b296", "#bec17b", "#aab296", "#a49daa", "#a7b59d", "#b2a697", "#b79b91", "#c7a891", "#d3bd96", "#ad9c9a", "#b0a28b", "#baa79e", "#dac978", "#d0b291"];
+  var PAGE_LIGHT = ["#be9d9c", "#cc9c8f", "#ceba91", "#c29ba7", "#c8d08c", "#b58f93", "#9d9fa2", "#7c70c2", "#8fa1b6", "#b19697", "#be9391", "#d1b288", "#ad7a8f", "#817eb7", "#c0b396", "#b9b492", "#cebe8c", "#ebba6c", "#bdc2b7", "#c8b296", "#bfc17a", "#aab296", "#a49daa", "#a7b59d", "#b2a697", "#b79b91", "#c7a891", "#d3bd96", "#ad9c9a", "#b0a28b", "#baa79e", "#dac978", "#d0b291"];
   // ⚠ THE SCRIM IS THE PAINTING'S OWN SHADOW, NOT A UI PANEL. One fixed navy bar sat under
   // the poem on every page — which is invisible on a night plate and a BRUISE across the
   // bottom of a golden one (`risen`, `nonight`, `candle`). Each page now darkens with its
@@ -841,6 +843,7 @@
       var mx = 0;
       story.forEach(function (p) { var k = prepare(p), tx = p.querySelector('.text');
         k.parts.forEach(function (x) { x.classList.add('measure'); if (x.classList.contains('line')) x.style.display = 'block'; mx = Math.max(mx, tx.offsetHeight); x.classList.remove('measure'); x.style.display = ''; }); });
+      var end = pages[pages.length - 1].querySelector('.text'); if (end) mx = Math.max(mx, end.offsetHeight);   // the last page (verse and links) is the same box too
       st.remove(); if (mx) root.style.setProperty('--cardh', mx + 'px');
     }
     story.forEach(prepare);
@@ -999,7 +1002,7 @@
 </script>
 
 <script>
-var ART_V = "83f236f1";
+var ART_V = "c0e368eb";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1408,7 +1411,7 @@ window.SCENES = {
       P.reveal = [hx, hy, s.mix(.13, 1.6, f) * s.H, s.mix(.18, .8, f) * s.H]; P.dark = [.36, .34, .66]; P.flick = [hx, hy, .20 * s.H, .10 * b]; P.grow = [G.x, G.y, s.mix(.02, 1.4, s.sm(t, 1.4, 5)) * s.H, .22 * s.H]; } },
   // a small seed out of a small hand, and what comes of it
   '21': { set: function (s, P) { s.sd = s.E.filter(function (e) { return e.m === 3; }); s.sd.forEach(function (e) { e.E2[0] = -Math.abs(e.E2[0]) * 2.4; e.sp = .55; }); }, play: function (s, t, D, P) { var c = s.kid[0], G = c.o.fig, T = 2.6, x = (t % T) / T, sw = x < .35 ? s.sm(x, 0, .35) : 1 - s.sm(x, .35, .62); c.a[0] = .66 * sw - .03; c.lean += .03 * sw; c.r += .03 * sw; var th = s.sm(x, .40, .55) * (1 - s.sm(x, .85, 1)); s.sd.forEach(function (e) { e.op *= .25 + .75 * th; }); c.j += .02 * s.hop(x, .32, .3);
-      var h = s.sd.length ? [s.sd[0].E[0], G.y] : [G.x + G.h * .3, G.y], d = s.land ? .050 : .058; for (var i = 0; i < 8; i++) (function (i) { var a = s.back(t, 1.2 + i * .55, 2.6 + i * .55); if (a <= 0) return; var X = h[0] + (i + .45 + .34 * (s.hs(i) - .5)) * d * s.J.w, dp = [.35, .9, .15, .75, .4, 1, .1, .6][i], Y = G.y + (dp - .55) * .046 * s.H, q = (s.land ? .070 : .056) * (.86 + .28 * dp) * s.H, w = .07 * s.sin(t * 1.3 - i * .8) * a; D.group(6.0 + .4 * (.5 - dp), 1, function () { sprout(D, X, Y, q, a, w, i, s.sm(t, 3.6 + i * .55, 5 + i * .55)); }); })(i); } },
+      P.sprout = s.cl((t - .9) / 6.5, 0, 1); } },      // what he sows is the field's own grass and flowers, and it comes up round his hand (stage.js, PW)
   // broken, and enough for everyone
   '22': { play: function (s, t, D, P) { var c = s.kid[0], x = t % 5.4, g = s.back(t, .5, 1.5), o = s.sm(x, 2.4, 3.1) * (1 - s.sm(x, 4.2, 4.9)); c.a[0] = .55 * (1 - g) - .16 * o + .02 * s.sin(t * 2); c.r += .035 * o; c.head += .04 * o; s.jump(c, (t - 1.6) / .7, .08); graze(s, t); var a = s.sheep[s.sheep.length - 1]; s.enter(a, t, .3, 3.6, 1, s.land ? .10 : .16, 7); a.a = [0, 0]; } },
   // let it blow
@@ -1449,36 +1452,6 @@ function angels(s, t, t0) { s.angel.forEach(function (a, i) { var u = s.back(t, 
 // page 21 (his 20): what grows from the seeds (Dec 29, Fred: "the sapling's body should also be drawn, looks like copy paste"). Eight plants, each with the body that belongs to its own flower:
 // daffodil (straps from the ground, a bent neck) · poppy (wiry, ferny leaves, a hanging bud) · tulip (broad wrapping leaves) · daisies (a rosette, three stalks) · lavender (a bush) · rose (branches, leaflets, thorns) · cornflower (thin, silver) · sunflower (thick, heart-shaped leaves)
 // a = how far it is up (0-1) · fl = how far its flower is open · w = the wind. A plant is one body: everything is measured along its own bend, so nothing comes loose.
-function sprout(D, X, Y, q, a, w, i, fl, own) {      // own: a number of its own, so that no two that a child calls up are the same
-  var sd = 77 + i * 131 + (own || 0) * 9973, side = own && own % 2 ? -1 : 1, R = function () { sd = sd + 0x6D2B79F5 | 0; var v = Math.imul(sd ^ sd >>> 15, 1 | sd); v = v + Math.imul(v ^ v >>> 7, 61 | v) ^ v; return ((v ^ v >>> 14) >>> 0) / 4294967296; }, N = function () { return (R() + R() + R() - 1.5) * .9; }, cl = function (v, x, y) { return Math.max(x, Math.min(y, v)); }, ss = function (x, y, v) { v = cl((v - x) / (y - x), 0, 1); return v * v * (3 - 2 * v); }, pk = function (l) { return l[R() * l.length | 0]; }, m = i * 37, PI = Math.PI;
-  var lean = [.10, -.06, .03, -.10, .02, .12, -.05, .07][i], g = .25 + .75 * a, up = a, P = function (u, v) { return [X + ((u * g + lean * v * v * up) * side + w * v * v) * q, Y - v * up * q]; }, vary = function (c, d) { return D.rgb(c).map(function (e) { return cl(e * (1 + (d || .10) * N()) + 8 * N(), 0, 255); }); };
-  var S = function (p, W, c1, c2, kd) { D.stroke([].concat(p[0], p[1], p[2], p[3]), Math.max(1, W * q * g), vary(c1), vary(c2), kd, m += 1 + (R() * 7 | 0)); };
-  // greens of its own: dark, body, light, and one touch of another colour
-  var G = [[0x1f6a50, 0x3f9a62, 0x9ad07a, 0x5ab0b8], [0x3a6a2c, 0x5f9440, 0xb4cc5c, 0xb8783c], [0x2a7466, 0x55a486, 0xb4e0b4, 0x6a8ad8], [0x2c6a2a, 0x4e9a34, 0xa8d84e, 0xd8b83c], [0x55745c, 0x84a084, 0xc4d4ae, 0x8a7ac8], [0x2a4a30, 0x3f7a40, 0x8cbc54, 0xa84a4a], [0x4a7a70, 0x7aa898, 0xc8dcc8, 0x6a9ae0], [0x2f6a24, 0x55982c, 0xb8d444, 0xe0a03c]][i];
-  var at = function (p, f) { var n = p.length - 1, k = Math.min(n - 1, f * n | 0), e = f * n - k, A = p[Math.max(0, k - 1)], B = p[k], C = p[k + 1], E = p[Math.min(n, k + 2)]; return [0, 1].map(function (z) { return .5 * (2 * B[z] + (C[z] - A[z]) * e + (2 * A[z] - 5 * B[z] + 4 * C[z] - E[z]) * e * e + (3 * B[z] - A[z] - 3 * C[z] + E[z]) * e * e * e); }); };
-  // a line of the brush along p (in the plant's own measures), from f0 to f1, o to the side
-  var run = function (p, f0, f1, W, c1, c2, kd, o) { S([0, 1 / 3, 2 / 3, 1].map(function (e) { var f = f0 + (f1 - f0) * e, b = at(p, f); return P(b[0] + (o || 0), b[1]); }), W, c1, c2, kd); };
-  // a stalk is laid in pieces: its dark side whole, its body in two or three pulls that do not quite meet, light where the sun is
-  var stem = function (p, W, C) { C = C || G; run(p, 0, 1, W * 1.25, C[0], C[0], 1, -W * .16); var n = 2 + (R() * 2 | 0); for (var e = 0; e < n; e++) run(p, Math.max(0, e / n - .06), Math.min(1, (e + 1) / n + .05), W * (1.02 - .22 * e / n), C[1], e ? C[2] : C[1], 0, W * .04 * N()); run(p, .15 + .2 * R(), .80 + .15 * R(), W * .40, C[2], C[2], 1, W * .22); };
-  // a leaf: the dark of it, the body in two halves with their own green, a light along the upper edge, sometimes a touch of something else. Each has its own length, bend and turn
-  var leaf = function (b, an, l, W, cu, j, C) { C = C || G; var o = ss(.30 + .07 * (j || 0), .92 + .02 * (j || 0), a); if (o < .04) return; l *= o * (.88 + .24 * R()); W *= .35 + .65 * o; an += .10 * N(); cu *= .7 + .6 * R(); var L = [[b[0], b[1]]], x = b[0], y = b[1], A = an; for (var e = 0; e < 4; e++) { x += Math.cos(A) * l / 4; y += Math.sin(A) * l / 4; A += cu / 4 * (1 + e * .35); L.push([x, Math.max(-.03, y)]); } var s = Math.cos(an) > 0 ? 1 : -1, nx = -Math.sin(an) * s, ny = Math.cos(an) * s, sh = function (k) { return L.map(function (v, z) { var f = Math.sin(PI * Math.min(1, .12 + z / 4.4)); return [v[0] + nx * W * k * f, v[1] + ny * W * k * f]; }); };
-    run(L, 0, 1, W * 1.04, C[0], C[1], 2); run(sh(-.17), .06, .94, W * .52, C[0], C[1], 1); run(sh(.16), .04, .90 + .08 * R(), W * .58, C[1], C[2], 1); run(sh(.30), .22 + .15 * R(), .72 + .18 * R(), W * .24, C[2], C[2], 0); if (R() < .55) run(sh(N() * .2), .3, .3 + .35 * R() + .1, W * .22, C[3], C[1], 0); };
-  var bloom = function (p, r, kind, roll, late) { var f = ss(late || 0, 1, fl), c = P(p[0], p[1]); if (f <= .02) return; window.BLOOM({ R: R, N: N, cl: cl, hex: D.rgb, lab: function (r, g, b) { var l = (r + g + b) / 765; return [l, r / 255 - l, b / 255 - l]; }, rgb: function (l, a, b) { return [l + a, l - a - b, l + b].map(function (v) { return cl(v * 255, 0, 255); }); } }, { x: c[0], y: c[1], r: q * r * f, roll: roll, kind: kind, k: 0, lit: function (v) { return v; }, put: function (o, x, y, dx, dy, l, W, bd, c1, c2, lf) { var z = Math.hypot(dx, dy) || 1, ux = dx / z, uy = dy / z, p = []; [-.5, -1 / 6, 1 / 6, .5].forEach(function (u) { var e = bd * (.25 - u * u) * l; p.push(x + ux * u * l - uy * e, y + uy * u * l + ux * e); }); D.stroke(p, W, c1, c2, lf ? 2 : 0, m++); } }); };
-  // a bud: closed green, and the colour already showing at its tip
-  var bud = function (p, an, s, c1, c2) { var o = ss(.6, 1, a) * s, x = Math.cos(an), y = Math.sin(an), L = [[p[0], p[1]], [p[0] + x * o * .5, p[1] + y * o * .5], [p[0] + x * o, p[1] + y * o]]; if (o < .01) return; run(L, 0, 1.0, o * .74, c1, c2, 2); run(L, 0, .78, o * .62, G[0], G[1], 2, -o * .07); run(L, 0, .70, o * .34, G[1], G[2], 2, o * .12); };
-  // the earth it stands in, opened a little, with its own shadow
-  var e, z, sg; for (e = 0; e < 7; e++) { var u = N() * .30, o = .015 - .06 * R(), T1 = .30 * N(), l1 = .45 + .5 * R(); S([[-.13, 0], [-.04, .012], [.05, .010], [.13, -.004]].map(function (v) { return P(v[0] * l1 + u - .05, v[1] + o + v[0] * T1); }), .035 + .035 * R(), pk(e < 3 ? [0x5a2a3c, 0x74383a, 0x4a2a4a] : [0xb0602e, 0xc87a38, 0x96502e]), pk(e < 3 ? [0x74383a, 0x8a4634] : [0xe09a48, 0xc87a38]), 0); }
-  if (i === 0) { leaf([-.03, 0], 1.95, .86, .115, -.35, 0); leaf([.03, 0], 1.12, .98, .105, .10, 1); var s0 = [[0, 0], [.01, .42], [-.02, .82], [.05, 1.04], [.15, 1.08]]; stem(s0, .070); leaf([.02, 0], .74, .66, .110, -.75, 2); leaf([-.02, 0], 2.36, .56, .095, .62, 1); leaf([0, 0], 1.50, .62, .090, .30, 3); if (fl < .5) bud([.12, 1.07], .5, .22, 0xffd860, 0xfff0a8); bloom([.20, 1.05], .29, 3, .90); }
-  else if (i === 1) { var fern = function (b, an, l, cu, j) { var o = ss(.25 + .08 * j, .95, a), x = b[0], y = b[1], A = an, L = [[x, y]]; if (o < .05) return; l *= o; for (var e = 0; e < 5; e++) { x += Math.cos(A) * l / 5; y += Math.sin(A) * l / 5; A += cu / 5; L.push([x, Math.max(-.02, y)]); } run(L, 0, 1, .034, G[0], G[1], 1); for (e = 1; e < 6; e++) for (var s = -1; s < 2; s += 2) { var B = L[e], d = an + cu * e / 5 + s * (.75 + .2 * N()), n = l * (.34 - .045 * e) * (.8 + .4 * R()); run([B, [B[0] + Math.cos(d) * n * .5, B[1] + Math.sin(d) * n * .5], [B[0] + Math.cos(d - s * .3) * n, B[1] + Math.sin(d - s * .3) * n]], 0, 1, .058, pk([G[0], G[1]]), pk([G[1], G[2]]), 2); } };
-    fern([-.02, 0], 2.55, .58, -.5, 0); fern([.02, 0], .48, .54, .55, 1); stem([[0, 0], [-.06, .28], [.05, .60], [.03, .94]], .036); stem([[.03, 0], [.13, .36], [.17, .50], [.27, .62], [.34, .52]], .028); bud([.34, .54], -1.35, .19, 0xd8301e, 0xff6a3a); fern([0, .02], 1.95, .42, .5, 2); fern([.05, .30], .95, .24, -.3, 3); if (fl < .4) bud([.03, .86], 1.5, .20, 0xd8301e, 0xff6a3a); bloom([.03, .92], .26, 0, .85); }
-  else if (i === 2) { leaf([.02, 0], 1.02, .84, .250, .28, 0); stem([[0, 0], [.02, .30], [-.01, .62], [.01, .90], [.02, 1.06]], .082, [0x4a8a58, 0x86b878, 0xd4ecb0, 0x6a8ad8]); leaf([-.03, 0], 2.20, .72, .235, -.62, 1); leaf([.03, .02], .66, .50, .170, -.85, 2); if (fl < .5) bud([.02, .88], 1.57, .26, 0xe04a7c, 0xffa8c4); bloom([.02, 1.02], .29, 4, .90); }
-  else if (i === 3) { for (e = 0; e < 8; e++) { z = [2.95, .22, 2.55, .62, 2.1, 1.0, 1.75, .40][e]; sg = Math.cos(z) > 0 ? -1 : 1; leaf([Math.cos(z) * .04, .015], z, .28 + .10 * R(), .120, sg * .5, e % 4); } stem([[0, .02], [.05, .36], [.01, .70], [.05, 1.0]], .034); stem([[-.02, .02], [-.12, .30], [-.20, .56], [-.21, .74]], .030); stem([[.03, .02], [.12, .22], [.20, .40], [.27, .47]], .026); bud([.26, .46], .9, .13, 0xffffff, 0xffe9f0); bloom([-.21, .76], .17, 1, .3, .35); bloom([.05, 1.02], .25, 1, .6); }
-  else if (i === 4) { var Q = [[-.34, .70], [.33, .66], [-.17, .92], [.18, .96], [.01, 1.10]]; Q.forEach(function (v, k) { var L = [[v[0] * .12, 0], [v[0] * .42, v[1] * .36], [v[0] * .80, v[1] * .72], [v[0], v[1]]]; stem(L, .026); for (var e = 0; e < 5; e++) { var b = at(L, .12 + e * .105), s = (e + k) % 2 ? 1 : -1; leaf(b, PI / 2 - s * (.62 + .25 * R()) - v[0] * .4, .22 + .07 * R(), .046, s * .25, e % 3); } }); Q.forEach(function (v, k) { bloom([v[0], v[1] - .03], .100 + .018 * R(), 2, .2, k * .12); }); }
-  else if (i === 5) { var K = [0x3a3a2c, 0x5a6a38, 0x9aa854, 0xa84a4a], T = [[0, 0], [.05, .28], [-.03, .58], [.03, .98]], spray = function (b, an, l, j) { var s = Math.cos(an) > 0 ? 1 : -1, c = [b[0] + Math.cos(an) * l, b[1] + Math.sin(an) * l]; run([b, [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2 + .02], c], 0, 1, .026, K[1], G[1], 1); [[.45, 1.15, .72], [.45, -1.0, .66], [.98, 0, 1]].forEach(function (v) { leaf([b[0] + (c[0] - b[0]) * v[0], b[1] + (c[1] - b[1]) * v[0]], an + s * v[1], .22 * v[2], .135 * v[2], -s * .3, j); }); };
-    stem(T, .056, K); stem([[.02, .40], [.15, .54], [.24, .74]], .034, K); spray([.03, .20], 2.70, .22, 0); spray([.03, .34], .28, .24, 1); spray([-.02, .60], 2.45, .20, 2); spray([.17, .58], .35, .13, 3); for (e = 0; e < 5; e++) { var b = at(T, .16 + e * .17); sg = e % 2 ? 1 : -1; run([b, [b[0] + sg * .025, b[1] + .012], [b[0] + sg * .052, b[1] + .006]], 0, 1, .026, 0x8a3a3a, 0xc86a5a, 1); } bud([.24, .72], 1.35, .19, 0xe84a86, 0xffa0c0); if (fl < .5) bud([.03, .95], 1.6, .24, 0xe84a86, 0xffa0c0); bloom([.03, 1.04], .27, 4, .2); }
-  else if (i === 6) { var U = [[0, 0], [-.05, .36], [.05, .78], [-.01, 1.22]], V = [[.01, .44], [.14, .62], [.25, .92]]; stem(U, .030); stem(V, .024); for (e = 0; e < 8; e++) { sg = e % 2 ? 1 : -1; leaf(at(U, .05 + e * .10), PI / 2 - sg * (.85 - .05 * e), .40 - .030 * e, .052, sg * (e < 3 ? -.75 : .35), e % 4); } leaf(at(V, .45), .65, .20, .042, .3, 2); bud([.25, .90], 1.25, .14, 0x3f6cf0, 0x9cc8ff); if (fl < .4) bud([-.01, 1.19], 1.6, .16, 0x3f6cf0, 0x9cc8ff); bloom([-.01, 1.25], .26, 5, .2); }
-  else { var Z = [[0, 0], [-.04, .40], [.03, .86], [-.01, 1.30], [-.09, 1.40]], heart = function (f, s, l, j) { var b = at(Z, f), c = [b[0] + s * .15, b[1] + .09]; run([b, [b[0] + s * .08, b[1] + .07], c], 0, 1, .032, G[0], G[1], 1); leaf(c, s > 0 ? .10 : PI - .10, l, l * .62, -s * .85, j); leaf([c[0], c[1] + .015], s > 0 ? .42 : PI - .42, l * .80, l * .40, -s * .7, j); }; heart(.12, 1, .34, 0); stem(Z, .092); heart(.22, -1, .40, 0); heart(.40, 1, .36, 1); heart(.55, -1, .29, 2); heart(.70, 1, .22, 3); if (fl < .5) bud([-.07, 1.36], 2.1, .26, 0xf8b01c, 0xffe05a); bloom([-.10, 1.42], .33, 3, .2); }
-}
 // page 10: He is painted kneeling; standing and walking are the same strokes on the same bones, straightened
 // the way down into the dark (Luke 19:10), corner by corner, in the painter's own measures (came.glsl W0-W6), seen through the same lens; dir: -1 = going left, 1 = going right
 var WAY10 = { p: { c: [0, 1.7, -4.6, .62, .47, 0], w: [[0.5, 13.2, 16.2], [-2.3, 10.2, 15], [2, 7.6, 13.4], [-1.75, 5, 11.4], [1.75, 2.8, 8.9], [0.05, 0.95, 5.9], [1.05, 0, 2.9]] }, l: { c: [0, 1.8, -5.2, .87, .60, -.15], w: [[0.5, 13.2, 16.2], [-2.9, 10.6, 15.3], [3, 8, 14], [-2.9, 5.5, 12.2], [2.8, 3.1, 10], [0.3, 0.95, 6.5], [1.3, 0, 2.9]] } };
@@ -1525,13 +1498,13 @@ window.Stage = function (cv) {
   var SRC = {
     // strokes with a place of their own: 1 star · 2 water · 3 grass and flowers · 4 the Light · 0 drawn afresh every frame
     stk: [HEAD + 'layout(location=0) in vec2 q;layout(location=1) in vec4 p0;layout(location=2) in vec4 p1;layout(location=3) in vec2 wz;layout(location=4) in vec2 r0;layout(location=5) in vec4 a1;layout(location=6) in vec4 a2;layout(location=7) in vec4 bb;' + PLACE + CELL + PRESS + FIG +
-      'uniform int MODE;uniform float ZF,FH,HV;uniform vec4 WT,GW,WL;uniform vec4 BA[34];uniform vec2 BB[34];out vec2 uv;flat out vec3 c1,c2;flat out float op;out vec2 tn;' +
+      'uniform int MODE;uniform float ZF,FH,HV;uniform vec4 WT,GW,WL,PW;uniform float PG;uniform vec4 BA[34];uniform vec2 BB[34];out vec2 uv;flat out vec3 c1,c2;flat out float op;out vec2 tn;' +
       'vec2 bo(int i,vec2 p){vec4 a=BA[i];return vec2(a.x*p.x+a.y*p.y,a.z*p.x+a.w*p.y)+BB[i];}' +
       'void main(){vec2 P[4];P[0]=p0.xy*.125;P[1]=p0.zw*.125;P[2]=p1.xy*.125;P[3]=p1.zw*.125;vec2 R=r0*.125;float w=wz.x/64.,z=wz.y*.01,sd=a2.w*255.,h=hold(ZF/max(z,.01)),sh=1.;c1=a1.rgb;c2=a2.rgb;op=bb.w;' +
       'if(MODE==1){float hs=fract(sin(R.x*.37+R.y*.11)*437.5),r=distance(P[1],R),k=(hs<.5?-1.:1.)*t*(.10+7./(r+24.))+0.,s=1.+.055*sin(t*(1.3+hs)+hs*40.),fl=0.;for(int i=0;i<4;i++)if(TC[i].z>=0.&&TC[i].w>=2.){float q=distance(R,TC[i].xy-T*(1.-HV)*DIM)/DIM.y,a=TC[i].z-q*1.3;if(a>0.)fl+=exp(-q*4.5)*smoothstep(0.,.22,a)*exp(-1.1*a);}s*=1.+.55*fl;k+=fl*1.5;c1*=1.+.35*fl;c2*=1.+.35*fl;for(int i=0;i<4;i++)P[i]=R+rt(P[i]-R,k)*s;h=HV;op*=.92+.08*sin(t*2.3+hs*9.);}' +
       'if(MODE==2){vec2 D=P[3]-P[0];float l=length(D);D/=max(l,1e-3);if(WT.y>0.&&D.y<0.)D=-D;float ph=fract(t*WT.x*(.05+.03*fract(sd*.137))+sd*.6180),f=(ph-.5)*l*1.15;float dz=ZF/z;' +
         'if(WT.y<=0.&&mod(sd,2.)<1.)f=-f;for(int i=0;i<4;i++){P[i]+=D*f;float a=P[i].x*.0062/max(dz,.12)+P[i].y*.004;P[i]+=vec2(cos(t*1.25-a),sin(t*1.25-a)*.8)*WT.z*dz*(.7+.3*sin(t*.31+a*.27));}w*=pow(sin(3.14159*ph),.45);for(int j=0;j<4;j++)if(TC[j].z>=0.&&TC[j].w<2.){float a=TC[j].z,near=clamp(dz,.40,1.2);vec2 c=.5*(P[1]+P[2]),e=(c-TC[j].xy)/DIM.y/near;e.y*=2.4;float r=length(e),q=r-a*.085,k0=exp(-q*q*300.)*smoothstep(0.,.25,a)*(1.-smoothstep(2.2,4.6,a));if(k0>.02){vec2 tg=normalize(vec2(-e.y,e.x/2.4)+1e-4);vec2 D1=normalize(P[3]-P[0]+1e-4);if(dot(tg,D1)<0.)tg=-tg;float an=atan(D1.x*tg.y-D1.y*tg.x,dot(D1,tg))*min(1.,k0*1.5),k=cos(q*105.)*k0;for(int i=0;i<4;i++){P[i]=c+rt(P[i]-c,an)*(1.-.45*k0);P[i].y-=k*.007*DIM.y*near;}w*=1.+.35*k;c1=mix(c1,vec3(1.,.98,.90),.80*max(0.,k));c2=mix(c2,vec3(1.,.95,.82),.70*max(0.,k));c1*=1.-.38*max(0.,-k);c2*=1.-.38*max(0.,-k);}}if(WL.w>0.){float q0=clamp((P[1].y-WL.y)/max(DIM.y-WL.y,1.),0.,1.),m=max(0.,1.-abs(.5*(P[1].x+P[2].x)-WL.x)/(WL.z*(.55+1.5*q0)));float tw=.5+.5*sin(t*(1.1+fract(sd*.271))+sd*2.4),k=WL.w*smoothstep(.0,.34,m*1.05*(1.-.45*q0)-.86*fract(sd*.6180)+.26*tw)*smoothstep(q0,q0+.25,WT.w*1.25);vec3 g=mix(vec3(1.18,.66,.12),vec3(1.24,1.06,.60),smoothstep(.2,.95,m+.35*(fract(sd*.419)-.5)));g=mix(vec3(1.14,1.10,.98),g,smoothstep(.6,.95,WL.w));c1=mix(c1,g,k*.88);c2=mix(c2,g*vec3(1.,.90,.70),k*.80);w*=1.+.25*k;}}' +
-      'if(MODE==3){float b=wind(R,sd*.02),g=GW.w>0.?smoothstep(GW.z,GW.z-GW.w,distance(R,GW.xy)+GW.w*.25*fract(sd*.31)):1.;g*=1.+.35*sin(3.14159*g)*(1.-g);if(g<.02){gl_Position=vec4(2.);return;}w*=min(1.,.25+.75*g);float up1=0.,wm=0.;for(int j=0;j<4;j++)if(TC[j].z>=0.&&TC[j].w<2.){vec2 e=(R-TC[j].xy)/DIM.y;e.y*=1.6;float q=length(e),a=TC[j].z-q*1.4,f=exp(-q*q*62.);if(a>0.){b+=f*(e.x/(abs(e.x)+.018))*exp(-1.35*a)*smoothstep(0.,.12,a)*(.40+.85*cos(a*7.5+sd*.01));float u1=f*smoothstep(0.,.45,a)*(1.-smoothstep(3.,6.5,a));up1+=u1;if(TC[j].w>1.2)wm+=u1;}}up1=min(up1,1.2);g*=1.+(.30+.45*fract(sd*.0419+R.x*.013))*up1;w*=1.+.30*up1;c1*=1.+.08*up1;c2*=1.+.08*up1;wm=min(wm,1.)*(.35+.45*fract(sd*.173));c1=mix(c1,vec3(1.3,.98,.50),wm);c2=mix(c2,vec3(1.3,.80,.34),wm);for(int i=0;i<4;i++){vec2 d=(P[i]-R)*g;float up=max(0.,-d.y);d.x+=b*up;d.y+=.32*b*b*up;P[i]=R+d;}}' +
+      'if(MODE==3){float b=wind(R,sd*.02),g=GW.w>0.?smoothstep(GW.z,GW.z-GW.w,distance(R,GW.xy)+GW.w*.25*fract(sd*.31)):1.;if(PW.z>0.){vec2 e=(R-PW.xy)/PW.zw;float q=length(e),st=.60*q+.18*fract(sin(R.x*.129+R.y*.782)*437.5);if(q<1.02)g*=smoothstep(st,st+.22,PG);}g*=1.+.35*sin(3.14159*g)*(1.-g);if(g<.02){gl_Position=vec4(2.);return;}w*=min(1.,.25+.75*g);float up1=0.,wm=0.;for(int j=0;j<4;j++)if(TC[j].z>=0.&&TC[j].w<2.){vec2 e=(R-TC[j].xy)/DIM.y;e.y*=1.6;float q=length(e),a=TC[j].z-q*1.4,f=exp(-q*q*62.);if(a>0.){b+=f*(e.x/(abs(e.x)+.018))*exp(-1.35*a)*smoothstep(0.,.12,a)*(.40+.85*cos(a*7.5+sd*.01));float u1=f*smoothstep(0.,.45,a)*(1.-smoothstep(3.,6.5,a));up1+=u1;if(TC[j].w>1.2)wm+=u1;}}up1=min(up1,1.2);g*=1.+(.30+.45*fract(sd*.0419+R.x*.013))*up1;w*=1.+.30*up1;c1*=1.+.08*up1;c2*=1.+.08*up1;wm=min(wm,1.)*(.35+.45*fract(sd*.173));c1=mix(c1,vec3(1.3,.98,.50),wm);c2=mix(c2,vec3(1.3,.80,.34),wm);for(int i=0;i<4;i++){vec2 d=(P[i]-R)*g;float up=max(0.,-d.y);d.x+=b*up;d.y+=.32*b*b*up;P[i]=R+d;}}' +
       'if(MODE==4){int a=int(bb.x*255.+.5),b=int(bb.y*255.+.5);for(int i=0;i<4;i++)P[i]=fig(mix(bo(a,P[i]),bo(b,P[i]),bb.z),FH);w*=.5*(SZ.x+SZ.y);h=HV;float s=.045*sin(t*1.7+sd*.7)+.06*sin(t*1.1-P[1].y*.022+P[1].x*.008);c1*=1.+s;c2*=1.+s;w*=1.+.10*sin(t*2.1+sd);}' +
       'if(MODE==0)h=HV;' +
       'float u=q.x*3.;vec2 p=P[0]*(-(u-1.)*(u-2.)*(u-3.)/6.)+P[1]*(u*(u-2.)*(u-3.)/2.)+P[2]*(-u*(u-1.)*(u-3.)/2.)+P[3]*(u*(u-1.)*(u-2.)/6.);' +
@@ -1787,7 +1760,7 @@ window.Stage = function (cv) {
       gl.uniform3f(u.FP, C[0] + dir * o.w * .22, C[1] - o.h * .10, an); gl.uniform2f(u.FT, fx, fy); }
     if (!p && o.sl) { gl.uniform4fv(u.PR, o.pr); gl.uniform2f(u.AR, o.sl.length ? a.a[o.sl[0]] * f : 0, o.sl.length > 1 ? a.a[o.sl[1]] * f : 0); } gl.uniform1f(u.HD, o.nk ? a.head * f : 0); gl.uniform2fv(u.NK, o.nk || [0, 0]); if (o.nk) gl.uniform3f(u.SW, a.sway[0], a.sway[1], a.sway[2]); else gl.uniform3f(u.SW, 0, 0, 0);
     for (i = 0; i < 3; i++) e.push.apply(e, o.eyes && o.eyes[i] || [0, 0, 0, 0]); gl.uniform4fv(u.EY, e); gl.uniform1f(u.BL, a.blink); gl.uniform2f(u.TS, 1 / J.ob[0], 1 / J.ob[1]); gl.bindVertexArray(VA.msh); gl.drawArrays(gl.TRIANGLES, o.a, o.n); }
-  function recd(v, mode, r, h, a) { var P = PR.stk, u = P.u, S = SC.P; com(P, v); use(0, tex.br); gl.uniform1i(u.BR, 0); gl.uniform1i(u.MODE, mode); gl.uniform1f(u.ZF, J.zf); gl.uniform1f(u.HV, h || 0); gl.uniform4f(u.WT, S.water, S.stream ? 1 : 0, S.swell * J.k, S.sea == null ? 1 : S.sea); gl.uniform4fv(u.GW, S.grow || [0, 0, 0, 0]); var wl = J.gp && J.gp[2] ? J.gp : null; gl.uniform4f(u.WL, wl ? wl[0] : 0, J.sky, .20 * (J.H || J.h), mode === 2 && wl ? (1 - .45 * DAY) : 0); if (a) { bright(u); figU(u, a); gl.uniform1f(u.FH, a.o.fig.h); gl.uniform4fv(u.BA, a.o.ba); gl.uniform2fv(u.BB, a.o.bb); } gl.bindVertexArray(VA.stk); strip(BUF.strip); recs(BUF.rec, r[0] * 36); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SG + 1) * 2, r[1]); }
+  function recd(v, mode, r, h, a) { var P = PR.stk, u = P.u, S = SC.P; com(P, v); use(0, tex.br); gl.uniform1i(u.BR, 0); gl.uniform1i(u.MODE, mode); gl.uniform1f(u.ZF, J.zf); gl.uniform1f(u.HV, h || 0); gl.uniform4f(u.WT, S.water, S.stream ? 1 : 0, S.swell * J.k, S.sea == null ? 1 : S.sea); gl.uniform4fv(u.GW, S.grow || [0, 0, 0, 0]); gl.uniform4fv(u.PW, J.patch || [0, 0, 0, 0]); gl.uniform1f(u.PG, S.sprout == null ? 1 : S.sprout); var wl = J.gp && J.gp[2] ? J.gp : null; gl.uniform4f(u.WL, wl ? wl[0] : 0, J.sky, .20 * (J.H || J.h), mode === 2 && wl ? (1 - .45 * DAY) : 0); if (a) { bright(u); figU(u, a); gl.uniform1f(u.FH, a.o.fig.h); gl.uniform4fv(u.BA, a.o.ba); gl.uniform2fv(u.BB, a.o.bb); } gl.bindVertexArray(VA.stk); strip(BUF.strip); recs(BUF.rec, r[0] * 36); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SG + 1) * 2, r[1]); }
   function dynd(v, g) { var P = PR.stk, u = P.u; com(P, v); if (g.li) bright(u); use(0, tex.br); gl.uniform1i(u.BR, 0); gl.uniform1i(u.MODE, 0); gl.uniform1f(u.HV, g.h); gl.bindVertexArray(VA.dyn); strip(BUF.strip); recs(BUF.dyn, g.a * 36); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SG + 1) * 2, g.n); }
   function oned(v, g) { if (g.one.li) ribbon(v, g, g.one.Q, 2); else ribbon(v, g, g.one.V, 0); }
   function ribbon(v, g, V, li) { var P = PR.one, u = P.u, d = new Float32Array(V); com(P, v); if (li) bright(u); gl.uniform2f(u.LI, li, g.one.t); gl.uniform1f(u.HV, g.h); gl.uniform3fv(u.CC, g.one.C); gl.bindVertexArray(VA.one); gl.bindBuffer(gl.ARRAY_BUFFER, BUF.one); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); [0, 1].forEach(function (i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, d.length / 8); }
