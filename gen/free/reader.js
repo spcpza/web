@@ -21,11 +21,28 @@
   // to be found by tilting. data-top = the highest thing on that page that must always be seen.
   function view(i, W, H) {
     var up = W < H, a = W / H, low = a > 2, z = up ? .90 : low ? 1 : .95, A = up ? .5 : 1.6, kx = a > A ? z : z * a / A, ky = a > A ? z * A / a : z, sl = 1 - ky, y = sl / 2;
-    if (up) { var ch = parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
+    if (up && PLAIN) y = 0;                                       // the words stand in the sky, so all of the sky is shown
+    else if (up) { var ch = parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
     if (low) y = Math.max(0, Math.min(sl, +pages[i].dataset.low + .3225 - ky / 2));                          // a phone held sideways (Dec 30)
     return { kx: kx, ky: ky, y: y, sl: sl, z: z };
   }
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
+  // ── the plain words ──  /newbook?plain (Dec 30, Fred: "the writing is just purple and it does not look good… try the most plain maybe", then "i want to emphasize the art though, so maybe the top left is best?
+  // but how do we make it more legible?"). The painting has the whole screen; the story stands small and white in its top left corner, and the sky behind it goes a little deeper, as evening does. No box, no paper.
+  var PLAIN = /[?&]plain\b/.test(location.search), leaf = [];
+  function plain() {      // one size of letter for the whole book: as large as its longest row allows
+    var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "600 100px 'EB Garamond', Georgia, serif";
+    leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
+    var f = Math.min(W * (up ? .895 : .38) / wide, up ? H * .0262 : H * .056); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', Math.max(11, f * .6).toFixed(2) + 'px');
+  }
+  if (PLAIN) (function () {
+    document.documentElement.classList.add('plain'); pages.forEach(function (p, i) {
+      var l = p.querySelector('.line'), v = p.querySelector('.verse'), b, q, n; if (!l) return; b = document.createElement('div'); b.className = 'say p' + p.dataset.n; q = document.createElement('p'); b.rows = []; said(l).forEach(function (x) { var c = x.length > 33 ? x.indexOf(', ') : -1; if (c > 0) b.rows.push(x.slice(0, c + 1), x.slice(c + 2)); else b.rows.push(x); }); b.rows.forEach(function (x, k) { if (k) q.appendChild(document.createElement('br')); q.appendChild(document.createTextNode(x)); }); b.appendChild(q);
+      if (v) { q = document.createElement('small'); q.textContent = said(v).join(' ').replace(/— /, '—\u00a0').replace(/(\d?) ?(\w+) (\d+:\d+)$/, function (m) { return m.replace(/ /g, '\u00a0'); }); b.appendChild(q); }
+      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); g.strokeStyle = '#fffaf0'; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, .19, 3, 1e4, false, 0); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
+      p.appendChild(b); leaf[i] = b; });
+    plain(); if (document.fonts && document.fonts.load) document.fonts.load("500 20px 'EB Garamond'").then(function () { plain(); frame(); }, function () {});
+  })();
   // ── the stage ──  The page you are on is played on ONE shared canvas (stage.js draws it, scenes.js says what happens). The still picture is the
   // first moment of the scene, so nothing jumps when it begins; the other pages wait as stills. Tilting is as before: the people and the ground
   // they stand on are one solid scene, only what lies behind it slides. The picture itself never drifts.
@@ -59,7 +76,7 @@
   }
   // ── the story, painted ──  /newbook?paint (Dec 30, Fred: "what if we do not use a text box, but just paint the story on the scene?… you have to squint your eyes and then you can see"). The rows of the
   // page become a sheet of letters; stage.js gives the paint that lies inside them another pigment. They stand on the still picture already (dry), so a page has its words while it is still sliding in.
-  var PAINT = S.ok && /[?&]paint\b/.test(location.search), Q = new URLSearchParams(location.search);
+  var PAINT = !PLAIN && S.ok && /[?&]paint\b/.test(location.search), Q = new URLSearchParams(location.search);
   if (PAINT) { document.documentElement.classList.add('painted'); pages.forEach(function (p, i) { var l = p.querySelector('.line'), v = p.querySelector('.verse'), e; if (!l) return; e = document.createElement('p'); e.className = 'sr-only'; e.textContent = (said(l).join(' ') + ' ' + (v ? said(v).join(' ') : '')); p.appendChild(e); }); }     // for those who listen
   // the last page keeps its two links, as two small painted signs under the verse; the links themselves lie over them, unseen, as large as a finger
   var nav = PAINT && pages[pages.length - 1].querySelector('.endnav'), home = nav && nav.parentNode, SIGNS = '↺       ⚿', A = nav ? nav.querySelectorAll('a') : [], say = ['Read the story again', 'Privacy'], was0 = [].map.call(A, function (a) { return a.textContent; });
@@ -106,9 +123,9 @@
   // a tap on the picture (not on the story card) goes to the picture; newbook.py lets the book's own tap ask here first
   window.TOUCH = function (x, y) { if (!cur || !cv.classList.contains('on') || cur.i !== at()) return false; var r = cv.getBoundingClientRect(); S.touch((x - r.left) / r.width, (y - r.top) / r.height); return true; };
   var T = 0, seen = -1;
-  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); dry(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
+  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); dry(i); if (PLAIN) plain(); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
   book.addEventListener('scroll', turn, { passive: true });
-  var refit = 0, was = shape(); addEventListener('resize', function () { clearTimeout(refit); refit = setTimeout(function () { var i = at(); if (cur && write.n) write(cur.i, innerWidth, book.clientHeight); dry(i); dry(i + 1); dry(i - 1); }, 120); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
+  var refit = 0, was = shape(); addEventListener('resize', function () { if (PLAIN) { plain(); frame(); } clearTimeout(refit); refit = setTimeout(function () { var i = at(); if (cur && write.n) write(cur.i, innerWidth, book.clientHeight); dry(i); dry(i + 1); dry(i - 1); }, 120); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
   document.addEventListener('visibilitychange', function () { cancelAnimationFrame(raf); if (document.hidden) turn.away = performance.now(); else if (cur) { cur.t0 += performance.now() - (turn.away || performance.now()); draw.last = 0; raf = requestAnimationFrame(draw); } });                 // the scene waits for you
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); cv.classList.remove('on'); cur = null; paper(true); });
   cv.addEventListener('webglcontextrestored', function () { S.reboot(); paper(false); turn(); });

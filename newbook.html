@@ -406,6 +406,38 @@
     html.painted .cover .text { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }      /* the title is painted; this one is for those who listen */
     html.painted .cover .scrim { display: none; }
     html.painted .cover .begin { bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
+    /* /newbook?plain: the painting has the whole screen, and the story stands small and white in its top left corner */
+    html.plain .page:not(.cover) .text, html.plain .card-tap, html.plain .card-tab, html.plain .scrim { display: none !important; }
+    .say { position: absolute; z-index: 4; left: 0; top: 0; padding: calc(50px + env(safe-area-inset-top)) 16vw 11vh calc(5.4vw + env(safe-area-inset-left)); text-align: left; color: #fffdf6; pointer-events: none; }
+    .say p { margin: 0; font: 600 var(--pf)/1.3 'EB Garamond', Georgia, serif; white-space: nowrap; text-shadow: 0 1px 2px rgba(14,8,40,.55), 0 0 10px rgba(14,8,40,.4); }
+    .say small { display: block; margin-top: calc(var(--pf) * .42); max-width: 82vw; font: italic 500 var(--pv)/1.28 'EB Garamond', Georgia, serif; opacity: .9; text-wrap: balance; text-shadow: 0 1px 2px rgba(14,8,40,.6), 0 0 8px rgba(14,8,40,.4); }
+    html[data-legible="paper"].plain .page:last-child .endnav { position: static; display: flex; justify-content: flex-start; gap: 10px; margin: 2px 0 0 -10px; padding: 0; border: 0; pointer-events: auto; }
+    html[data-legible="paper"].plain .page:last-child .endnav a { display: block; width: 48px; height: 44px; margin: 0; padding: 0; border: 0; background: none; text-align: center; }
+    .endnav a canvas { width: 33px; height: 33px; margin-top: 4px; }
+    @media (orientation: landscape) { .say { padding: calc(40px + env(safe-area-inset-top)) 9vw 16vh calc(3vw + env(safe-area-inset-left)); } .say small { max-width: 36vw; } }
+    /* the sky behind the words: the corner's own colour (newbook.py, sky()), full under every letter, then fading into the painting on both sides */
+    html.plain .say::before, html.plain .cover .text::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--su);
+      --d: linear-gradient(to bottom, #000 calc(100% - 9.5vh), rgba(0,0,0,.78) calc(100% - 7vh), rgba(0,0,0,.3) calc(100% - 3.4vh), transparent); --r: linear-gradient(to right, #000 calc(100% - 36vw), rgba(0,0,0,.76) calc(100% - 26vw), rgba(0,0,0,.28) calc(100% - 12vw), transparent);
+      -webkit-mask: var(--d), var(--r); -webkit-mask-composite: source-in; mask: var(--d), var(--r); mask-composite: intersect; }
+    html.plain .say { right: auto; width: max-content; box-sizing: border-box; padding-right: 35vw; padding-bottom: 9vh; isolation: isolate; }
+    html.plain .p06 small { margin: 4px 0 0 41vw; max-width: 52vw; }      /* upright, His head is right under the words: the verse stands beside it */
+    /* the cover: the title in the same corner */
+    html.plain .cover .text { right: auto; width: 128vw; box-sizing: border-box; padding: calc(48px + env(safe-area-inset-top)) 0 12vh calc(5.4vw + env(safe-area-inset-left)); text-align: left; isolation: isolate; }
+    html.plain .cover h1 { font-size: min(12.6vw, 6.4vh); text-shadow: 0 1px 2px rgba(14,8,40,.55), 0 0 14px rgba(14,8,40,.45); }
+    html.plain .cover .sub { margin-top: .2em; color: #fffaf0; font-weight: 600; font-size: min(5vw, 2.5vh); text-shadow: 0 1px 2px rgba(14,8,40,.6), 0 0 10px rgba(14,8,40,.5); }
+    @media (orientation: landscape) {
+      html.plain .say { width: max-content; padding-right: 20vw; padding-bottom: 17vh; } html.plain .cover .text { width: 60vw; padding-bottom: 17vh; }
+      html.plain .say::before, html.plain .cover .text::before { background: var(--sl); --d: linear-gradient(to bottom, #000 calc(100% - 18vh), rgba(0,0,0,.76) calc(100% - 13vh), rgba(0,0,0,.28) calc(100% - 6vh), transparent); --r: linear-gradient(to right, #000 calc(100% - 21vw), rgba(0,0,0,.74) calc(100% - 15vw), rgba(0,0,0,.27) calc(100% - 7vw), transparent); }
+      html.plain .p06 small { margin-left: 0; max-width: 36vw; }
+      html.plain .cover .text { padding-top: calc(40px + env(safe-area-inset-top)); padding-left: calc(3vw + env(safe-area-inset-left)); }
+      html.plain .cover h1 { font-size: min(5.4vw, 13vh); } html.plain .cover .sub { font-size: min(2.2vw, 5vh); }
+    }
+    @media (orientation: portrait) {      /* where someone's face, or the Father's house, is close to the words the shade stops short of it */
+      html.plain .p05 { padding-bottom: 5vh; } html.plain .p05::before { right: 9vw; }
+      html.plain .p06::before { bottom: 11vh; }
+      html.plain .p29 small { max-width: 50vw; } html.plain .p29::before { right: 9vw; bottom: 2vh; } html.plain .p28::before, html.plain .p31::before { bottom: 3vh; }
+    }
+    @media (min-width: 701px) and (min-height: 501px) { html.plain .say, html.plain .cover .text { padding-left: 74px; } }      /* clear of the arrow */
   </style>
 <link rel="alternate" type="text/plain" href="/llms-full.txt" title="the whole book as plain text">
 </head>
@@ -421,7 +453,7 @@
 
 <div id="book" aria-label="Alpha and Omega — a storybook. Swipe or use arrow keys to turn pages.">
 
-  <section class="page cover" data-n="01" data-top="0.1" data-low="0.2" data-lit="0.39 0.31" style="background:rgb(138,114,128)">
+  <section class="page cover" data-n="01" data-top="0.1" data-low="0.2" data-lit="0.39 0.31" style="background:rgb(138,114,128);--su:rgba(85,17,41,0.64);--sl:rgba(40,17,85,0.34)">
     <img class="art" alt="The child in blue stands on a flowering hill at night, seen from behind, one hand lifted. In it he holds the end of a thread of light that comes winding out of the heart of a great golden light.">
     <div class="scrim"></div>
     <div class="text">
@@ -431,7 +463,7 @@
     <div class="begin" role="img" aria-label="swipe to begin"><span class="trail"></span><span class="ring"></span><svg class="hand" viewBox="-4 0 52 62" aria-hidden="true"><g transform="rotate(-10 22 40)"><g fill="#2a2140" stroke="#2a2140" stroke-width="2.3" stroke-linejoin="round"><rect x="15" y="3" width="10" height="34" rx="5"/><rect x="24" y="21" width="9" height="19" rx="4.5"/><rect x="31" y="24" width="8.5" height="17" rx="4.25"/><rect x="37" y="28" width="6.5" height="13" rx="3.25"/><rect x="13" y="31" width="29" height="25" rx="9"/><rect x="5" y="30" width="10" height="19" rx="5" transform="rotate(-32 10 40)"/></g><g fill="#fffaf0"><rect x="15" y="3" width="10" height="34" rx="5"/><rect x="24" y="21" width="9" height="19" rx="4.5"/><rect x="31" y="24" width="8.5" height="17" rx="4.25"/><rect x="37" y="28" width="6.5" height="13" rx="3.25"/><rect x="13" y="31" width="29" height="25" rx="9"/><rect x="5" y="30" width="10" height="19" rx="5" transform="rotate(-32 10 40)"/></g><path d="M17.5 7.5 q2.5 -2 5 0" fill="none" stroke="#e2cfb2" stroke-width=".9" stroke-linecap="round"/></g></svg></div>
   </section>
 
-  <section class="page" data-n="02" data-low="0.18" data-lit="0.47n 0.13n" style="background:rgb(21,14,30)">
+  <section class="page" data-n="02" data-low="0.18" data-lit="0.47n 0.13n" style="background:rgb(21,14,30);--su:rgba(68,17,85,0.65);--sl:rgba(26,17,85,0.16)">
     <img class="art" alt="A burst of white and gold light breaks open over a dark, heaving sea.">
     <div class="scrim"></div>
     <div class="text">
@@ -440,7 +472,7 @@
     </div>
   </section>
 
-<section class="page" data-n="03" data-low="0.16" data-lit="0.67n 0.63n" style="background:rgb(103,92,113)">
+<section class="page" data-n="03" data-low="0.16" data-lit="0.67n 0.63n" style="background:rgb(103,92,113);--su:rgba(85,17,63,0.64);--sl:rgba(77,17,85,0.58)">
     <img class="art" alt="The first morning. The Light, a person made only of light, stands on a shore of new flowers with both arms lifted, and the colours of dawn pour into the night sky.">
     <div class="scrim"></div>
     <div class="text">
@@ -449,7 +481,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="04" data-low="0.12" data-lit="0.37 0.56" style="background:rgb(110,87,105)">
+    <section class="page" data-n="04" data-low="0.12" data-lit="0.37 0.56" style="background:rgb(110,87,105);--su:rgba(52,17,85,0.53);--sl:rgba(85,17,67,0.68)">
     <img class="art" alt="Two great hands of light, held out together among the stars. On them the child, just made, laughs with his arms wide open.">
     <div class="scrim"></div>
     <div class="text">
@@ -458,7 +490,7 @@
     </div>
   </section>
 
-<section class="page" data-n="05" data-top="0.085" data-low="0.08" data-lit="0.73 0.62" style="background:rgb(181,188,143)">
+<section class="page" data-n="05" data-top="0.085" data-low="0.08" data-lit="0.73 0.62" style="background:rgb(181,188,143);--su:rgba(17,48,85,0.69);--sl:rgba(39,66,21,0.61)">
     <img class="art" alt="In a green valley with a stream and sheep the Light lifts the child high over His head. The child spreads his arms and laughs.">
     <div class="scrim"></div>
     <div class="text">
@@ -467,7 +499,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="06" data-low="0.11" data-lit="0.39 0.42" style="background:rgb(138,99,116)">
+    <section class="page" data-n="06" data-low="0.11" data-lit="0.39 0.42" style="background:rgb(138,99,116);--su:rgba(74,17,85,0.34);--sl:rgba(85,17,78,0.27)">
     <img class="art" alt="At dusk the child walks away down the road. Behind, the Light still holds out His arm.">
     <div class="scrim"></div>
     <div class="text">
@@ -476,7 +508,7 @@
     </div>
   </section>
 
-<section class="page" data-n="07" data-low="0.24" data-lit="0.34 0.66" style="background:rgb(95,104,114)">
+<section class="page" data-n="07" data-low="0.24" data-lit="0.34 0.66" style="background:rgb(95,104,114);--su:rgba(37,17,85,0.52);--sl:rgba(21,66,28,0.30)">
     <img class="art" alt="The child hides behind a dark bush, hands at his chin, eyes wide. Behind him the Light walks through the garden, looking.">
     <div class="scrim"></div>
     <div class="text">
@@ -485,7 +517,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="08" data-low="0.24" data-lit="0.25 0.23" style="background:rgb(83,70,141)">
+  <section class="page" data-n="08" data-low="0.24" data-lit="0.25 0.23" style="background:rgb(83,70,141);--su:rgba(29,17,85,0.44);--sl:rgba(23,17,85,0.16)">
     <img class="art" alt="The child walks alone through a grey-violet waste under the moon, among bare trees, then stops and wipes away a tear.">
     <div class="scrim"></div>
     <div class="text">
@@ -494,7 +526,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="09" data-low="0.08" data-lit="0.38 0.40" style="background:rgb(108,126,140)">
+  <section class="page" data-n="09" data-low="0.08" data-lit="0.38 0.40" style="background:rgb(108,126,140);--su:rgba(17,37,85,0.63);--sl:rgba(28,17,85,0.16)">
     <img class="art" alt="A whirlwind has caught up the child and some sheep. The Light stands on the ground, holding him by a golden string.">
     <div class="scrim"></div>
     <div class="text">
@@ -503,7 +535,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="10" data-low="0.25" data-lit="0.48n 0.26n" style="background:rgb(66,48,87)">
+  <section class="page" data-n="10" data-low="0.25" data-lit="0.48n 0.26n" style="background:rgb(66,48,87);--su:rgba(34,17,85,0.35);--sl:rgba(33,17,85,0.16)">
     <img class="art" alt="A deep dark gorge. A gold path zigzags down from a bright slit of sky. The Light walks all the way down it, kneels in front of the child and takes him by the hands.">
     <div class="scrim"></div>
     <div class="text">
@@ -512,7 +544,7 @@
     </div>
   </section>
 
-<section class="page" data-n="11" data-low="0.22" data-lit="0.30 0.26" style="background:rgb(136,96,119)">
+<section class="page" data-n="11" data-low="0.22" data-lit="0.30 0.26" style="background:rgb(136,96,119);--su:rgba(75,33,11,0.64);--sl:rgba(48,17,85,0.16)">
     <img class="art" alt="The child stands with his arms out at the very edge of a wide gulf, so deep that the river at the foot of its cliffs is a thread. The Father&#x27;s house shines on the far side.">
     <div class="scrim"></div>
     <div class="text">
@@ -521,7 +553,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="12" data-low="0.15" data-lit="0.56 0.32" style="background:rgb(161,142,128)">
+  <section class="page" data-n="12" data-low="0.15" data-lit="0.56 0.32" style="background:rgb(161,142,128);--su:rgba(89,31,13,0.64);--sl:rgba(31,17,85,0.24)">
     <img class="art" alt="Plank by plank a golden cross lays itself across the gulf as a bridge. The Light leads the child over it by the hand, toward the Father&#x27;s house.">
     <div class="scrim"></div>
     <div class="text">
@@ -530,7 +562,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="13" data-top="0.16" data-low="0.13" data-lit="0.18 0.16" style="background:rgb(99,65,103)">
+  <section class="page" data-n="13" data-top="0.16" data-low="0.13" data-lit="0.18 0.16" style="background:rgb(99,65,103);--su:rgba(85,17,77,0.16);--sl:rgba(26,17,85,0.16)">
     <img class="art" alt="The night sky spirals down onto the Light on the cross. The child in blue kneels at His feet, seen from behind. Far away one little house is lit.">
     <div class="scrim"></div>
     <div class="text">
@@ -539,7 +571,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="14" data-low="0.2" data-lit="0.26 0.22" style="background:rgb(76,78,116)">
+    <section class="page" data-n="14" data-low="0.2" data-lit="0.26 0.22" style="background:rgb(76,78,116);--su:rgba(46,17,85,0.57);--sl:rgba(17,23,85,0.37)">
     <img class="art" alt="Night. A great round stone closes the tomb in the hill. The child kneels in front of it and cries into his hands.">
     <div class="scrim"></div>
     <div class="text">
@@ -548,7 +580,7 @@
     </div>
   </section>
 
-<section class="page" data-n="15" data-low="0.16" data-lit="0.59n 0.45n" style="background:rgb(55,47,84)">
+<section class="page" data-n="15" data-low="0.16" data-lit="0.59n 0.45n" style="background:rgb(55,47,84);--su:rgba(48,17,85,0.60);--sl:rgba(85,17,83,0.54)">
     <img class="art" alt="Morning. The stone rolls away and the Light steps out of the open tomb, His arms lifted high. Flowers spread over the ground. The child comes running.">
     <div class="scrim"></div>
     <div class="text">
@@ -557,7 +589,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="16" data-low="0.2" data-lit="0.42 0.31" style="background:rgb(123,132,114)">
+  <section class="page" data-n="16" data-low="0.2" data-lit="0.42 0.31" style="background:rgb(123,132,114);--su:rgba(75,33,11,0.65);--sl:rgba(17,25,85,0.16)">
     <img class="art" alt="The Light comes running down the road from the Father&#x27;s house, all the way to the child, with both arms out. The child laughs and jumps, arms open.">
     <div class="scrim"></div>
     <div class="text">
@@ -566,7 +598,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="17" data-low="0.18" data-lit="0.65 0.61" style="background:rgb(183,168,129)">
+  <section class="page" data-n="17" data-low="0.18" data-lit="0.65 0.61" style="background:rgb(183,168,129);--su:rgba(75,33,11,0.67);--sl:rgba(21,66,22,0.60)">
     <img class="art" alt="The child stands before the Father&#x27;s house, smiling, both hands open. In the sky little angels with golden sashes and wide white wings wave.">
     <div class="scrim"></div>
     <div class="text">
@@ -575,7 +607,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="18" data-low="0.14" data-lit="0.70 0.70" style="background:rgb(192,154,103)">
+  <section class="page" data-n="18" data-low="0.14" data-lit="0.70 0.70" style="background:rgb(192,154,103);--su:rgba(75,33,11,0.60);--sl:rgba(75,33,11,0.54)">
     <img class="art" alt="Night outside, gold inside. Through a great arched door the Light walks in, with the child riding on His shoulders, laughing, arms in the air.">
     <div class="scrim"></div>
     <div class="text">
@@ -584,7 +616,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="19" data-low="0.2" data-lit="0.72 0.63" style="background:rgb(182,186,193)">
+    <section class="page" data-n="19" data-low="0.2" data-lit="0.72 0.63" style="background:rgb(182,186,193);--su:rgba(17,38,85,0.68);--sl:rgba(17,22,85,0.14)">
     <img class="art" alt="Before snow-white hills two great hands of light pour down a shower of light over the child, who lifts both hands up into it. The last of the red washes away.">
     <div class="scrim"></div>
     <div class="text">
@@ -593,7 +625,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="20" data-low="0.19" data-lit="0.58n 0.61n" style="background:rgb(65,56,98)">
+  <section class="page" data-n="20" data-low="0.19" data-lit="0.58n 0.61n" style="background:rgb(65,56,98);--su:rgba(26,17,85,0.59);--sl:rgba(17,50,85,0.64)">
     <img class="art" alt="The child stands in a field of flowers and blossom trees, eyes closed, with a light shining in his chest.">
     <div class="scrim"></div>
     <div class="text">
@@ -603,7 +635,7 @@
   </section>
 
 
-<section class="page" data-n="21" data-low="0.25" data-lit="0.48 0.58" style="background:rgb(136,145,91)">
+<section class="page" data-n="21" data-low="0.25" data-lit="0.48 0.58" style="background:rgb(136,145,91);--su:rgba(75,33,11,0.64);--sl:rgba(42,66,21,0.60)">
     <img class="art" alt="The child kneels in a ploughed field and puts seed into the ground, under a great golden sun.">
     <div class="scrim"></div>
     <div class="text">
@@ -612,7 +644,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="22" data-low="0.24" data-lit="0.48 0.64" style="background:rgb(142,147,123)">
+    <section class="page" data-n="22" data-low="0.24" data-lit="0.48 0.64" style="background:rgb(142,147,123);--su:rgba(49,66,21,0.74);--sl:rgba(35,66,21,0.68)">
     <img class="art" alt="The child sits under an apple tree, breaks a loaf of bread and holds out half. Sheep graze close by.">
     <div class="scrim"></div>
     <div class="text">
@@ -621,7 +653,7 @@
     </div>
   </section>
 
-<section class="page" data-n="23" data-low="0.15" data-lit="0.51n 0.23" style="background:rgb(71,69,109)">
+<section class="page" data-n="23" data-low="0.15" data-lit="0.51n 0.23" style="background:rgb(71,69,109);--su:rgba(43,17,85,0.58);--sl:rgba(18,17,85,0.16)">
     <img class="art" alt="Rain and a whirling sky. The child stands on a great rock in the sea, among high waves, lit all round.">
     <div class="scrim"></div>
     <div class="text">
@@ -630,7 +662,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="24" data-low="0.2" data-lit="0.53 0.67" style="background:rgb(146,158,136)">
+  <section class="page" data-n="24" data-low="0.2" data-lit="0.53 0.67" style="background:rgb(146,158,136);--su:rgba(15,55,72,0.70);--sl:rgba(50,66,21,0.64)">
     <img class="art" alt="On a hill path the child slips. Two friends, one on each side, hold him by the hands.">
     <div class="scrim"></div>
     <div class="text">
@@ -639,7 +671,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="25" data-low="0.25" data-lit="0.53n 0.33n" style="background:rgb(79,68,89)">
+    <section class="page" data-n="25" data-low="0.25" data-lit="0.53n 0.33n" style="background:rgb(79,68,89);--su:rgba(44,17,85,0.51);--sl:rgba(17,21,85,0.16)">
     <img class="art" alt="Night. Four children sit round a fire. They hold out their hands to the warmth and to each other.">
     <div class="scrim"></div>
     <div class="text">
@@ -648,7 +680,7 @@
     </div>
   </section>
 
-<section class="page" data-n="26" data-low="0.26" data-lit="0.61n 0.30n" style="background:rgb(92,77,102)">
+<section class="page" data-n="26" data-low="0.26" data-lit="0.61n 0.30n" style="background:rgb(92,77,102);--su:rgba(17,18,85,0.16);--sl:rgba(21,17,85,0.16)">
     <img class="art" alt="The child kneels at night in a dark blue room, eyes closed. The Light kneels beside him and reaches out His arms to him.">
     <div class="scrim"></div>
     <div class="text">
@@ -657,7 +689,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="27" data-low="0.07" data-lit="0.41n 0.36n" style="background:rgb(84,71,91)">
+  <section class="page" data-n="27" data-low="0.07" data-lit="0.41n 0.36n" style="background:rgb(84,71,91);--su:rgba(75,33,11,0.64);--sl:rgba(32,17,85,0.16)">
     <img class="art" alt="The Light stands with open arms, filling a sky of turning colours. In His hands and feet are the marks of the nails.">
     <div class="scrim"></div>
     <div class="text">
@@ -666,7 +698,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="28" data-low="0.24" data-lit="0.75n 0.48n" style="background:rgb(100,85,118)">
+    <section class="page" data-n="28" data-low="0.24" data-lit="0.75n 0.48n" style="background:rgb(100,85,118);--su:rgba(85,17,73,0.65);--sl:rgba(36,17,85,0.40)">
     <img class="art" alt="The Light opens a great door onto a sunrise. A river runs out through it. In front of the door the child looks at you and shows you the way in.">
     <div class="scrim"></div>
     <div class="text">
@@ -675,7 +707,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="29" data-low="0.25" data-lit="0.38 0.23" style="background:rgb(121,112,114)">
+  <section class="page" data-n="29" data-low="0.25" data-lit="0.38 0.23" style="background:rgb(121,112,114);--su:rgba(68,17,85,0.65);--sl:rgba(17,32,85,0.16)">
     <img class="art" alt="The child walks up the road by night, looking back at a friend whose hand he holds, and points on toward the shining house.">
     <div class="scrim"></div>
     <div class="text">
@@ -684,7 +716,7 @@
     </div>
   </section>
 
-<section class="page" data-n="30" data-low="0.25" data-lit="0.59n 0.38n" style="background:rgb(58,53,78)">
+<section class="page" data-n="30" data-low="0.25" data-lit="0.59n 0.38n" style="background:rgb(58,53,78);--su:rgba(40,17,85,0.19);--sl:rgba(17,25,85,0.16)">
     <img class="art" alt="Night. The child holds a small light in his hands, and a friend holds out both hands to take it.">
     <div class="scrim"></div>
     <div class="text">
@@ -693,7 +725,7 @@
     </div>
   </section>
 
-    <section class="page" data-n="31" data-top="0.195" data-low="0.1" data-lit="0.55n 0.56n" style="background:rgb(80,67,110)">
+    <section class="page" data-n="31" data-top="0.195" data-low="0.1" data-lit="0.55n 0.56n" style="background:rgb(80,67,110);--su:rgba(44,17,85,0.60);--sl:rgba(46,17,85,0.49)">
     <img class="art" alt="The Light comes in the sky with a rainbow and four little angels with wide white wings. On the hill the children lift up their arms to Him.">
     <div class="scrim"></div>
     <div class="text">
@@ -702,7 +734,7 @@
     </div>
   </section>
 
-  <section class="page" data-n="32" data-top="0.185" data-low="0.25" data-lit="0.60 0.58" style="background:rgb(186,175,109)">
+  <section class="page" data-n="32" data-top="0.185" data-low="0.25" data-lit="0.60 0.58" style="background:rgb(186,175,109);--su:rgba(75,33,11,0.67);--sl:rgba(75,33,11,0.57)">
     <img class="art" alt="Before the Father&#x27;s house the Light stands among the children with His arms round them. The child in blue is laughing.">
     <div class="scrim"></div>
     <div class="text">
@@ -711,7 +743,7 @@
     </div>
   </section>
 
-<section class="page" data-n="33" data-top="0.19" data-low="0.22" data-lit="0.61 0.64" style="background:rgb(188,165,139)">
+<section class="page" data-n="33" data-top="0.19" data-low="0.22" data-lit="0.61 0.64" style="background:rgb(188,165,139);--su:rgba(68,17,85,0.60);--sl:rgba(42,17,85,0.45)">
     <img class="art" alt="The child walks along a bright road, holding the hand of the Light. The same thread of light runs down out of a great golden light to where their hands meet.">
     <div class="scrim"></div>
     <div class="text">
@@ -1012,7 +1044,7 @@
 </script>
 
 <script>
-var ART_V = "16da1c4c";
+var ART_V = "01e2d436";
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
@@ -1379,7 +1411,7 @@ window.SCENES = {
   // up in the air, and always caught
   '05': { set: function (s, P) { P.stream = 1; P.water = 1.5; s.kid[0].keep = 1; }, play: function (s, t, D, P) { var L = s.L, c = s.kid[0], T = 4.2, x = (t + T - 1.0) % T / T, up = x > .0 && x < .46 ? s.hop(x, 0, .46) : 0, dip = x > .80 ? s.sin((x - .80) / .20 * s.PI) : x > .46 && x < .60 ? .8 * s.sin((x - .46) / .14 * s.PI) : 0; if (t < .3) { up = 0; dip = 0; }
       var o = s.body('toss'); o.hip[1] += 10 * dip; o.ch[1] += 26 * dip; o.head[1] += 28 * dip; o.arms.forEach(function (m, i) { m.p[1] += 26 * dip; m.p[3] += 62 * dip; m.p[2] += (i ? 1 : -1) * 34 * dip; m.p[5] += 66 * dip - 20 * up; }); L.bodyNow = o;
-      c.j = (s.land ? .52 : .62) * up - 66 * dip * L.o.fig.s / c.h; c.a = [.30 * up - .1 * dip, -.30 * up + .1 * dip]; c.r = .05 * s.sin(t * 1.5) * up; c.f = [0, -.02 * s.sin(t * 9) * up, 0, .02 * s.sin(t * 9) * up]; graze(s, t); } },
+      c.j = (s.land ? .52 : document.documentElement.classList.contains('plain') ? .15 : .62) * up - 66 * dip * L.o.fig.s / c.h; c.a = [.30 * up - .1 * dip, -.30 * up + .1 * dip]; c.r = .05 * s.sin(t * 1.5) * up; c.f = [0, -.02 * s.sin(t * 9) * up, 0, .02 * s.sin(t * 9) * up]; graze(s, t); } },
   // the child lets go and walks off; the arm stays held out
   '06': { play: function (s, t, D, P) { var L = s.L, c = s.kid[0], w = s.J.w; s.along(c, t, .7, 5.0, .475, .6, 5); var o = s.body('reach'), f = s.sm(t, .7, 2), l = s.sm(t, 4, 5.4); s.arm(o, 1, .16 * (1 - f) + .05 * s.sin(t * .9), .05 * s.sin(t * .8)); o.head[0] += 8 * f + 5 * l; o.head[1] += 9 * l; L.bodyNow = o; L.lean = .035 * f; c.head += .07 * s.sm(t, 4.2, 5); } },
   // He comes looking; the one in the bushes holds their breath
@@ -1877,11 +1909,28 @@ var LETTERS = (function () {
   // to be found by tilting. data-top = the highest thing on that page that must always be seen.
   function view(i, W, H) {
     var up = W < H, a = W / H, low = a > 2, z = up ? .90 : low ? 1 : .95, A = up ? .5 : 1.6, kx = a > A ? z : z * a / A, ky = a > A ? z * A / a : z, sl = 1 - ky, y = sl / 2;
-    if (up) { var ch = parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
+    if (up && PLAIN) y = 0;                                       // the words stand in the sky, so all of the sky is shown
+    else if (up) { var ch = parseFloat(document.documentElement.style.getPropertyValue('--cardh')) || 206; y = Math.max(y, Math.min(.705 - (1 - .05 - ch / H) * ky, sl * .86, +(pages[i].dataset.top || 1))); y = Math.min(y, sl); }
     if (low) y = Math.max(0, Math.min(sl, +pages[i].dataset.low + .3225 - ky / 2));                          // a phone held sideways (Dec 30)
     return { kx: kx, ky: ky, y: y, sl: sl, z: z };
   }
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
+  // ── the plain words ──  /newbook?plain (Dec 30, Fred: "the writing is just purple and it does not look good… try the most plain maybe", then "i want to emphasize the art though, so maybe the top left is best?
+  // but how do we make it more legible?"). The painting has the whole screen; the story stands small and white in its top left corner, and the sky behind it goes a little deeper, as evening does. No box, no paper.
+  var PLAIN = /[?&]plain\b/.test(location.search), leaf = [];
+  function plain() {      // one size of letter for the whole book: as large as its longest row allows
+    var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "600 100px 'EB Garamond', Georgia, serif";
+    leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
+    var f = Math.min(W * (up ? .895 : .38) / wide, up ? H * .0262 : H * .056); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', Math.max(11, f * .6).toFixed(2) + 'px');
+  }
+  if (PLAIN) (function () {
+    document.documentElement.classList.add('plain'); pages.forEach(function (p, i) {
+      var l = p.querySelector('.line'), v = p.querySelector('.verse'), b, q, n; if (!l) return; b = document.createElement('div'); b.className = 'say p' + p.dataset.n; q = document.createElement('p'); b.rows = []; said(l).forEach(function (x) { var c = x.length > 33 ? x.indexOf(', ') : -1; if (c > 0) b.rows.push(x.slice(0, c + 1), x.slice(c + 2)); else b.rows.push(x); }); b.rows.forEach(function (x, k) { if (k) q.appendChild(document.createElement('br')); q.appendChild(document.createTextNode(x)); }); b.appendChild(q);
+      if (v) { q = document.createElement('small'); q.textContent = said(v).join(' ').replace(/— /, '—\u00a0').replace(/(\d?) ?(\w+) (\d+:\d+)$/, function (m) { return m.replace(/ /g, '\u00a0'); }); b.appendChild(q); }
+      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); g.strokeStyle = '#fffaf0'; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, .19, 3, 1e4, false, 0); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
+      p.appendChild(b); leaf[i] = b; });
+    plain(); if (document.fonts && document.fonts.load) document.fonts.load("500 20px 'EB Garamond'").then(function () { plain(); frame(); }, function () {});
+  })();
   // ── the stage ──  The page you are on is played on ONE shared canvas (stage.js draws it, scenes.js says what happens). The still picture is the
   // first moment of the scene, so nothing jumps when it begins; the other pages wait as stills. Tilting is as before: the people and the ground
   // they stand on are one solid scene, only what lies behind it slides. The picture itself never drifts.
@@ -1915,7 +1964,7 @@ var LETTERS = (function () {
   }
   // ── the story, painted ──  /newbook?paint (Dec 30, Fred: "what if we do not use a text box, but just paint the story on the scene?… you have to squint your eyes and then you can see"). The rows of the
   // page become a sheet of letters; stage.js gives the paint that lies inside them another pigment. They stand on the still picture already (dry), so a page has its words while it is still sliding in.
-  var PAINT = S.ok && /[?&]paint\b/.test(location.search), Q = new URLSearchParams(location.search);
+  var PAINT = !PLAIN && S.ok && /[?&]paint\b/.test(location.search), Q = new URLSearchParams(location.search);
   if (PAINT) { document.documentElement.classList.add('painted'); pages.forEach(function (p, i) { var l = p.querySelector('.line'), v = p.querySelector('.verse'), e; if (!l) return; e = document.createElement('p'); e.className = 'sr-only'; e.textContent = (said(l).join(' ') + ' ' + (v ? said(v).join(' ') : '')); p.appendChild(e); }); }     // for those who listen
   // the last page keeps its two links, as two small painted signs under the verse; the links themselves lie over them, unseen, as large as a finger
   var nav = PAINT && pages[pages.length - 1].querySelector('.endnav'), home = nav && nav.parentNode, SIGNS = '↺       ⚿', A = nav ? nav.querySelectorAll('a') : [], say = ['Read the story again', 'Privacy'], was0 = [].map.call(A, function (a) { return a.textContent; });
@@ -1962,9 +2011,9 @@ var LETTERS = (function () {
   // a tap on the picture (not on the story card) goes to the picture; newbook.py lets the book's own tap ask here first
   window.TOUCH = function (x, y) { if (!cur || !cv.classList.contains('on') || cur.i !== at()) return false; var r = cv.getBoundingClientRect(); S.touch((x - r.left) / r.width, (y - r.top) / r.height); return true; };
   var T = 0, seen = -1;
-  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); dry(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
+  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); dry(i); if (PLAIN) plain(); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
   book.addEventListener('scroll', turn, { passive: true });
-  var refit = 0, was = shape(); addEventListener('resize', function () { clearTimeout(refit); refit = setTimeout(function () { var i = at(); if (cur && write.n) write(cur.i, innerWidth, book.clientHeight); dry(i); dry(i + 1); dry(i - 1); }, 120); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
+  var refit = 0, was = shape(); addEventListener('resize', function () { if (PLAIN) { plain(); frame(); } clearTimeout(refit); refit = setTimeout(function () { var i = at(); if (cur && write.n) write(cur.i, innerWidth, book.clientHeight); dry(i); dry(i + 1); dry(i - 1); }, 120); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
   document.addEventListener('visibilitychange', function () { cancelAnimationFrame(raf); if (document.hidden) turn.away = performance.now(); else if (cur) { cur.t0 += performance.now() - (turn.away || performance.now()); draw.last = 0; raf = requestAnimationFrame(draw); } });                 // the scene waits for you
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); cv.classList.remove('on'); cur = null; paper(true); });
   cv.addEventListener('webglcontextrestored', function () { S.reboot(); paper(false); turn(); });
