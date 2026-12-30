@@ -13,7 +13,7 @@
   function keep(i) {
     for (var k = 0; k < art.length; k++) {
       if (Math.abs(k - i) <= 1) { var u = url(k); if (art[k].dataset.want !== u) { art[k].dataset.want = u; art[k].fetchPriority = k === i ? 'high' : 'auto'; art[k].src = u; } }
-      else if (art[k].dataset.want) { delete art[k].dataset.want; art[k].removeAttribute('src'); }
+      else if (art[k].dataset.want) { delete art[k].dataset.want; art[k].removeAttribute('src'); delete kept[k]; if (art[k].dry) { art[k].dry.width = 0; art[k].dry.remove(); art[k].dry = null; } }
     }
   }
   // ── what part of the painting shows ──  On a tall screen the picture is slid so that everyone's feet (about .705 down the
@@ -39,7 +39,7 @@
     if (!S.ok || S.lost()) return; var id = ++job, u = url(i); if (cur && cur.u === u) return;
     Promise.all([get(url(i, '.json'), 'json'), pic(url(i, '-sky.webp')), pic(url(i, '-bg.webp')), pic(url(i, '-ob.webp')), get(url(i, '.bin'), 'arrayBuffer'), ready(art[i])]).then(function (R) {
       if (id !== job || at() !== i || S.lost()) return; cancelAnimationFrame(raf); cv.classList.remove('on');
-      S.load(R[0], R[1], R[2], R[3], R[4], pages[i].dataset.n); cur = { i: i, u: u, t0: performance.now() + 460, step: STEP[shape()] }; art[i].after(cv); write(i, innerWidth, book.clientHeight); draw.last = 0; draw(performance.now());
+      S.load(R[0], R[1], R[2], R[3], R[4], pages[i].dataset.n); cur = { i: i, u: u, t0: performance.now() + 460, step: STEP[shape()] }; (art[i].dry || art[i]).after(cv); write(i, innerWidth, book.clientHeight); draw.last = 0; draw(performance.now()); setTimeout(function () { dry(i + 1); setTimeout(function () { dry(i - 1); }, 40); }, 40);
       requestAnimationFrame(function () { cv.classList.add('on'); }); if (i + 1 < pages.length) setTimeout(function () { if (at() === i) ['.json', '-sky.webp', '-bg.webp', '-ob.webp', '.bin'].forEach(function (k) { fetch(url(i + 1, k), { priority: 'low' }).catch(function () {}); }); }, 1500);      // the next scene is fetched while this one plays
     }).catch(function (e) { again = again || 0; if (again > 2) console.warn(e); if (id === job && again === 4) paper(true); if (id === job && again < 4) setTimeout(function () { if (id === job && at() === i) wakeUp(i, again + 1); }, 800 << again); });      // what did not arrive is asked for again, not given up on
   }
@@ -54,42 +54,61 @@
     var d = Math.min(devicePixelRatio || 1, [2, 1.6, 1.3, 1.3][lite]), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return;
     sx += (tx - sx) * .06; sy += (ty - sy) * .06; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
     var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
-    if (write.n) {                                                 // always letters of light (Psalm 119:130), and the brighter the page, the deeper the paint round them
-                                                                   // each row shines as it comes, long enough to be read aloud, and then sinks into the paint, where it can still be found; the verse comes last and stays
-      var sec = (now - cur.t0) / 1000 + (+Q.get('ahead') || 0), K = [], ez = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-      for (var z = 0; z < 9; z++) K.push((z < write.n ? 1 : .84) * ez((sec + .1 - Math.min(z, write.n) * .22) / .34)); S.ink(K, .75); }      // the whole page is there in about a second, and it stays (Dec 30, Fred: "waaay faster… we dont need to make it dimmable")
+    if (write.n) S.ink([1, 1, 1, 1, 1, 1, 1, 1, .84], .75);         // the words are simply there, from the first moment (Dec 30, Fred: "readable asap")
     S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
   }
   // ── the story, painted ──  /newbook?paint (Dec 30, Fred: "what if we do not use a text box, but just paint the story on the scene?… you have to squint your eyes and then you can see"). The rows of the
-  // page become a sheet of letters; stage.js gives the paint that lies inside them another pigment. They come quickly, row by row, and stay.
+  // page become a sheet of letters; stage.js gives the paint that lies inside them another pigment. They stand on the still picture already (dry), so a page has its words while it is still sliding in.
   var PAINT = S.ok && /[?&]paint\b/.test(location.search), Q = new URLSearchParams(location.search);
-  if (PAINT) { document.documentElement.classList.add('painted'); pages.forEach(function (p, i) { var l = p.querySelector('.line'), v = p.querySelector('.verse'), e; if (!l || i === pages.length - 1) return; e = document.createElement('p'); e.className = 'sr-only'; e.textContent = (said(l).join(' ') + ' ' + (v ? said(v).join(' ') : '')); p.appendChild(e); }); }     // for those who listen
-  function paper(on) { if (PAINT) document.documentElement.classList.toggle('painted', !on); }                         // no scene, no painted words: then the story card is there as always
+  if (PAINT) { document.documentElement.classList.add('painted'); pages.forEach(function (p, i) { var l = p.querySelector('.line'), v = p.querySelector('.verse'), e; if (!l) return; e = document.createElement('p'); e.className = 'sr-only'; e.textContent = (said(l).join(' ') + ' ' + (v ? said(v).join(' ') : '')); p.appendChild(e); }); }     // for those who listen
+  // the last page keeps its two links, as two small painted signs under the verse; the links themselves lie over them, unseen, as large as a finger
+  var nav = PAINT && pages[pages.length - 1].querySelector('.endnav'), home = nav && nav.parentNode, SIGNS = '↺       ⚿', A = nav ? nav.querySelectorAll('a') : [], say = ['Read the story again', 'Privacy'], was0 = [].map.call(A, function (a) { return a.textContent; });
+  function signs(on) { if (!nav) return; (on ? home.parentNode : home).appendChild(nav); [].forEach.call(A, function (a, k) { a.textContent = on ? '' : was0[k]; if (on) { a.setAttribute('aria-label', say[k]); a.title = say[k]; } else { a.removeAttribute('aria-label'); a.removeAttribute('title'); } }); }
+  function place(s) { [].forEach.call(A, function (a, k) { a.style.left = s.nav[k][0] + 'px'; a.style.top = s.nav[k][1] + 'px'; }); } signs(true);
+  function paper(on) { if (PAINT && on === document.documentElement.classList.contains('painted')) { document.documentElement.classList.toggle('painted', !on); signs(!on); } }                         // no scene, no painted words: then the story card is there as always
   function said(n) { var o = ['']; (function go(n) { n.childNodes.forEach(function (c) { if (c.nodeType === 3) o[o.length - 1] += c.data; else if (c.nodeName === 'BR') o.push(''); else if (!/sr-only/.test(c.className)) { if (c.nodeName === 'B') o.push(''); go(c); } }); })(n); return o.map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
   // rows no wider than the brush can reach, broken where one would take a breath
   function fold(R, MAX) { var T = []; R.forEach(function f(s) { if (LETTERS.wide(s) <= MAX) { T.push(s); return; } var a = s.split(' '), best = 1, m = 1e9; for (var z = 1; z < a.length; z++) { var q = Math.max(LETTERS.wide(a.slice(0, z).join(' ')), LETTERS.wide(a.slice(z).join(' '))) - (/[,;:—]$/.test(a[z - 1]) ? 6 : 0); if (q < m) { m = q; best = z; } } f(a.slice(0, best).join(' ')); f(a.slice(best).join(' ')); }); return T; }
   // the verse is a footnote (Dec 30, Fred: "it is just so we give accountability… i do not want to discourage non christians from reading"): small, quiet, and on one row with its place if it fits
   function note(R, MAX) { var one = R.join(' '); return LETTERS.wide(one) <= MAX ? [one] : fold(R, MAX); }
-  function write(i, W, H) {
-    var l = pages[i].querySelector('.line'); write.n = 0; if (!PAINT || !l || i === pages.length - 1) { S.words(null); return; }
-    var up = W < H, w = up ? W : W * .46, MAX = 33.3, T = fold(said(l), MAX), VS = .50, v = pages[i].querySelector('.verse'), V = v ? note(said(v), MAX / VS * .97) : [], u = +Q.get('u') || Math.min(w * .925 / MAX, H * .036), lh = u * (T.length > 4 ? 2.8 : 3.05), vh = u * VS * 2.75, tall = (H * (up ? .957 - .685 : .80) - V.length * vh - u * 2.35) / T.length, off = u * 2.2, arc = u * 1.1; lh = Math.max(u * 2.42, Math.min(lh, tall));
-    var d = Math.min(2, devicePixelRatio || 1), top = off + lh * T.length + u * .55, h = top + vh * V.length + arc + u * .4, y = H * (up ? .957 : .945) - h, cw = Math.round(w * d), ch = Math.round(h * d), px = new Uint8Array(cw * ch * 4), c = document.createElement('canvas'), g, OUT = 5000, a, b, e;
+  function write(i, W, H) { var s = sheet(i, W, H); write.n = s ? s.n : 0; if (s && i === pages.length - 1) place(s); if (s) S.words(s.px, s.cw, s.ch, s.box, s.o); else S.words(null); }
+  var kept = {};
+  function sheet(i, W, H) {
+    var l = pages[i] && pages[i].querySelector('.line'), key = W + 'x' + H; if (!PAINT || !l || !i) return null; if (kept[i] && kept[i].key === key) return kept[i];
+    var up = W < H, w = up ? W : W * .46, MAX = 33.3, T = fold(said(l), MAX), VS = .50, v = pages[i].querySelector('.verse'), V = v ? note(said(v), MAX / VS * .97) : [], u = +Q.get('u') || Math.min(w * .925 / MAX, H * .036), lh = u * (T.length > 4 ? 2.8 : 3.05), vh = u * VS * 2.75, end = i === pages.length - 1, SU = u * .78, sh = end ? u * 2.9 : 0, tall = (H * (up ? .957 - .685 : .80) - V.length * vh - sh - u * 2.35) / T.length, off = u * 2.2, arc = u * 1.1; lh = Math.max(u * 2.42, Math.min(lh, tall));
+    var d = Math.min(2, devicePixelRatio || 1), top = off + lh * T.length + u * .55, h = top + vh * V.length + sh + arc + u * .4, y = H * (up ? .957 : .945) - h, cw = Math.round(w * d), ch = Math.round(h * d), px = new Uint8Array(cw * ch * 4), c = document.createElement('canvas'), g, OUT = 5000, a, b, e;
     c.width = cw; c.height = ch; g = c.getContext('2d', { willReadFrequently: true });
-    var all = function (dx, hairs) { T.forEach(function (s, r) { LETTERS.row(g, s, w / 2 - dx, off + r * lh + u * 2, u, +Q.get('b') || .30, i * 7 + r, w / 2, hairs, u); }); V.forEach(function (s, r) { LETTERS.row(g, s, w / 2 - dx, top + r * vh + u * VS * 2, u * VS, .27, i * 7 + r + 40, w / 2, hairs, u); }); };
+    var all = function (dx, hairs) { T.forEach(function (s, r) { LETTERS.row(g, s, w / 2 - dx, off + r * lh + u * 2, u, +Q.get('b') || .30, i * 7 + r, w / 2, hairs, u); }); V.forEach(function (s, r) { LETTERS.row(g, s, w / 2 - dx, top + r * vh + u * VS * 2, u * VS, .27, i * 7 + r + 40, w / 2, hairs, u); }); if (end) LETTERS.row(g, SIGNS, w / 2 - dx, top + vh * V.length + u * 2.2, SU, .22, 5, w / 2, hairs, u); };
     g.setTransform(d, 0, 0, d, 0, 0); g.strokeStyle = 'rgba(255,255,255,.74)'; all(0, true); a = g.getImageData(0, 0, cw, ch).data; for (e = 0; e < px.length; e += 4) px[e] = a[e + 3];
-    // the air round the letters: the finished sheet, blurred a few times (one blur of the whole, not one for every stroke)
-    var c2 = document.createElement('canvas'), g2; c2.width = cw; c2.height = ch; g2 = c2.getContext('2d', { willReadFrequently: true }); g2.shadowColor = '#fff'; g2.shadowOffsetX = OUT; [3.4, 3.4, 1.5, 1.5].forEach(function (b) { g2.shadowBlur = u * b * d; g2.drawImage(c, -OUT, 0); }); b = g2.getImageData(0, 0, cw, ch).data; for (e = 0; e < px.length; e += 4) px[e + 1] = b[e + 3]; c.width = c2.width = 0;
-    var x = up ? 0 : .015 + ({ '07': -.055, '09': -.035 }[pages[i].dataset.n] || 0), L = ground(x, y / H, w / W, h / H, W, H), deep = Math.max(0, Math.min(1, (L - .30) / .30)); write.n = T.length;
-    S.words(px, cw, ch, [x, y / H, w / W, h / H], { g: [1, .66, .24, 1, .97, .80, 1, .82, .60], a: [.62 - .10 * deep, .54 - .08 * deep, .74 - .10 * deep, .70 + .26 * deep], him: pages[i].dataset.n === '04' && !up, j: (+Q.get('j') || .6) / W, l: [off / h, lh / h, top / h, arc / h] });
+    // the air round the letters: a small copy of the sheet, blurred a few times
+    var f = .25, c2 = document.createElement('canvas'), g2; c2.width = Math.ceil(cw * f); c2.height = Math.ceil(ch * f); g2 = c2.getContext('2d'); g2.shadowColor = '#fff'; g2.shadowOffsetX = OUT; [3.4, 3.4, 1.5, 1.5].forEach(function (b) { g2.shadowBlur = u * b * d * f; g2.drawImage(c, -OUT, 0, cw * f, ch * f); });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'copy'; g.drawImage(c2, 0, 0, cw, ch); b = g.getImageData(0, 0, cw, ch).data; for (e = 0; e < px.length; e += 4) px[e + 1] = b[e + 3]; c.width = c2.width = 0;
+    var x = up ? 0 : .015 + ({ '07': -.055, '09': -.035 }[pages[i].dataset.n] || 0), L = +(pages[i].dataset.lit || '.4 .4').split(' ')[up ? 0 : 1], deep = Math.max(0, Math.min(1, (L - .30) / .30));
+    var sx0 = x * W + w / 2, sw = LETTERS.wide(SIGNS) * SU / 2, sy0 = y + top + vh * V.length + u * 2.2 - SU * .8;
+    return kept[i] = { nav: [[sx0 - sw + SU * .75, sy0], [sx0 + sw - SU * .6, sy0]], key: key, n: T.length, px: px, cw: cw, ch: ch, box: [x, y / H, w / W, h / H], o: { g: [1, .66, .24, 1, .97, .80, 1, .82, .60], a: [.62 - .10 * deep, .54 - .08 * deep, .74 - .10 * deep, .70 + .26 * deep], him: pages[i].dataset.n === '04' && !up, j: (+Q.get('j') || .6) / W, l: [off / h, lh / h, top / h, arc / h] } };
   }
-  // how light the painting is where the words will stand
-  function ground(x, y, w, h, W, H) { var im = art[at()], c = document.createElement('canvas'), g; c.width = c.height = 12; g = c.getContext('2d'); try { var q = view(at(), W, H), iw = im.naturalWidth, ih = im.naturalHeight; g.drawImage(im, ((x - .5) * q.kx + .5) * iw, (y * q.ky + q.y) * ih, w * q.kx * iw, h * q.ky * ih, 0, 0, 12, 12); var p = g.getImageData(0, 0, 12, 12).data, l = 0; for (var i = 0; i < 576; i += 4) l += (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 36720; return l; } catch (e) { return .4; } }
+  // the same words on the still picture, worked into its own colours exactly as stage.js `word()` does it, so a page can be read while it is still sliding in and nothing changes when its scene begins
+  function dry(i) {
+    if (!PAINT || !art[i] || !art[i].dataset.want) return; var im = art[i], W = innerWidth, H = book.clientHeight, key = W + 'x' + H; if (im.dry && im.dry.key === key) return;
+    ready(im).then(function () {
+      if (Math.abs(i - at()) > 1 || key !== innerWidth + 'x' + book.clientHeight || im.dry && im.dry.key === key) return; var s = sheet(i, W, H); if (!s) return; if (i === pages.length - 1) place(s); var w = s.cw, h = s.ch, c = im.dry || document.createElement('canvas'), g, B = s.box, q = view(i, W, H), iw = im.naturalWidth, ih = im.naturalHeight; c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(im, ((B[0] - .5) * q.kx + .5) * iw, (B[1] * q.ky + q.y) * ih, B[2] * q.kx * iw, B[3] * q.ky * ih, 0, 0, w, h); var I = g.getImageData(0, 0, w, h), D = I.data, P = s.px, R = s.o.l, A = s.o.a, G = s.o.g, ss = function (a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }, F = []; for (var z = 0; z < 256; z++) F.push(Math.pow(z / 255, 1.55));
+      for (var y = 0, e = 0; y < h; y++) for (var x = 0; x < w; x++, e += 4) {
+        var M = P[e] / 255, m = P[e + 1] / 255; if (M + m < .02 || !x || !y || x === w - 1 || y === h - 1) { D[e + 3] = 0; continue; }
+        var qx = x / w, qy = y / h, t = qx * 2 - 1, ry = qy - t * t * R[3], V = ry > R[2], K = V ? .84 : 1, k = ss(.36, .62, M) * K, a = Math.min(1, m * (1.25 + .65 * ss(R[2] - .10, R[2] + .06, ry))) * K * (1 - k) * ss(0, .14, qy) * ss(1, .93, qy) * ss(0, .05, qx) * ss(1, .95, qx) * .92 * A[3], l = (D[e] * .3 + D[e + 1] * .59 + D[e + 2] * .11) / 255, on = s.o.him && l > .6; if (on) a = 0; if (a > 1) a = 1;
+        var gx = (P[e + 4] - P[e - 4]) / 255, gy = (P[e + w * 4] - P[e - w * 4]) / 255, hr = ss(.52, .98, M), n = ss(-.1, .8, Math.sin(qx * 37 + ry * 19) * .5 + Math.sin(qx * 13 - ry * 23 + 2) * .5) * .65 * (1 - hr * .6), T = Math.max(0, Math.min(1, hr * .95 + .10 + (l - .4) * .35)), S1 = 1 + Math.max(-.34, Math.min(.36, (.45 * gx - .62 * gy) * .95)), U = on ? HIM : G;
+        for (z = 0; z < 3; z++) { var v = D[e + z] / 255; v += (F[D[e + z]] * A[z] - v) * a; if (k > 0) { var p = U[z] + (U[z + 3] - U[z]) * T; p = (p + (U[z + 6] - p) * n) * S1; v += (p - v) * k; } D[e + z] = v * 255; }
+      }
+      g.putImageData(I, 0, 0); c.key = key; c.className = 'dry'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = 'left:' + B[0] * 100 + '%;top:' + B[1] * 100 + '%;width:' + B[2] * 100 + '%;height:' + B[3] * 100 + '%'; if (!im.dry) { im.dry = c; im.after(c); }
+    }, function () {});
+  }
+  var HIM = [.62, .20, .06, .40, .08, .16, .30, .08, .30];
   // a tap on the picture (not on the story card) goes to the picture; newbook.py lets the book's own tap ask here first
   window.TOUCH = function (x, y) { if (!cur || !cv.classList.contains('on') || cur.i !== at()) return false; var r = cv.getBoundingClientRect(); S.touch((x - r.left) / r.width, (y - r.top) / r.height); return true; };
   var T = 0, seen = -1;
-  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
+  function turn() { var i = at(); if (i !== seen) { seen = i; keep(i); dry(i); } frame(); clearTimeout(T); T = setTimeout(function () { wakeUp(at()); }, 140); }
   book.addEventListener('scroll', turn, { passive: true });
-  var was = shape(); addEventListener('resize', function () { if (cur && write.n && shape() === was) write(cur.i, innerWidth, book.clientHeight); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
+  var refit = 0, was = shape(); addEventListener('resize', function () { clearTimeout(refit); refit = setTimeout(function () { var i = at(); if (cur && write.n) write(cur.i, innerWidth, book.clientHeight); dry(i); dry(i + 1); dry(i - 1); }, 120); if (shape() !== was) { was = shape(); cur = null; cv.classList.remove('on'); seen = -1; } turn(); });
   document.addEventListener('visibilitychange', function () { cancelAnimationFrame(raf); if (document.hidden) turn.away = performance.now(); else if (cur) { cur.t0 += performance.now() - (turn.away || performance.now()); draw.last = 0; raf = requestAnimationFrame(draw); } });                 // the scene waits for you
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); cv.classList.remove('on'); cur = null; paper(true); });
   cv.addEventListener('webglcontextrestored', function () { S.reboot(); paper(false); turn(); });

@@ -5,4 +5,8 @@
     .page canvas.free.on { opacity: 1; }
     .cover .scrim { opacity: .75; }
     /* /newbook?paint: the story is in the paint, so the paper stays away */
-    html.painted .page:not(.cover):not(:last-child) .text, html.painted .card-tap { display: none !important; }
+    html.painted .page:not(.cover) .text, html.painted .card-tap { display: none !important; }
+    .page canvas.dry { position: absolute; pointer-events: none; }
+    html:not(.painted) canvas.dry { display: none; }
+    html[data-legible="paper"].painted .page:last-child .endnav { position: static; display: block; margin: 0; padding: 0; }
+    html[data-legible="paper"].painted .page:last-child .endnav a { position: absolute; z-index: 5; width: 48px; height: 44px; margin: -22px 0 0 -24px; padding: 0; border: 0; background: none; border-radius: 14px; }
