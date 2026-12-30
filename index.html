@@ -392,19 +392,17 @@
     /* the words grow with the box on a wide screen, and no word of a verse is left standing alone on its line */
     @media (min-aspect-ratio: 1/1) and (min-height: 501px) {
       html[data-legible="paper"] .page:not(.cover) .line, html[data-legible="paper"] .page:last-child .line { font-size: max(19px, 1.92vw) !important; }
-      html[data-legible="paper"] .page:not(.cover) .line.long { font-size: max(17px, 1.62vw) !important; }
-      html[data-legible="paper"] .page:not(.cover) .verse { font-size: max(13px, 1.08vw) !important; }
+      html[data-legible="paper"] .page:not(.cover) .verse { font-size: max(14px, 1.24vw) !important; }
     }
     html[data-legible="paper"] .page:not(.cover) .verse { text-wrap: balance; }
-    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(16.4px, 5.15vw, 21.5px) !important; } html[data-legible="paper"] .page:not(.cover) .line.long { font-size: clamp(14px, 4.4vw, 18.2px) !important; } }      /* the longest line of the story just fits the narrowest phone */
+    @media (max-width: 440px) { html[data-legible="paper"] .page:not(.cover) .line { font-size: clamp(16.4px, 5.15vw, 21.5px) !important; } html[data-legible="paper"] .page:not(.cover) .verse { font-size: clamp(12.6px, 3.75vw, 15.6px) !important; } }      /* the longest line of the story just fits the narrowest phone */
     /* ⭐ A PHONE HELD SIDEWAYS (Dec 30, Fred: "check for the portrait and landscape on phone so the story can be read in both orientation"). The screen is wide and very low: the card
        takes its size from the words, keeps clear of the camera at the side, and the arrows (which sat on the words) go; a finger turns the page. */
     @media (orientation: landscape) and (max-height: 500px) {
       html[data-legible="paper"] { --cw: max(37vw, 306px); --cl: max(2.6vw, calc(env(safe-area-inset-left) - 6px)); --cb: calc(18px + env(safe-area-inset-bottom) * .5); }
       html[data-legible="paper"] .page:not(.cover) .text { width: var(--cw) !important; left: var(--cl) !important; bottom: var(--cb) !important; padding: 19px 12px 16px 22px !important; }
       html[data-legible="paper"] .page:not(.cover):not(:last-child) .line, html[data-legible="paper"] .page:last-child .line { font-size: clamp(16.6px, 2.12vw, 20.4px); line-height: 1.24; }
-      html[data-legible="paper"] .page:not(.cover):not(:last-child) .line.long { font-size: clamp(14.2px, 1.78vw, 17px); }
-      html[data-legible="paper"] .page:not(.cover):not(:last-child) .verse, html[data-legible="paper"] .page:last-child .verse { font-size: clamp(12px, 1.4vw, 13px); line-height: 1.18; padding-top: .35em; }
+      html[data-legible="paper"] .page:not(.cover):not(:last-child) .verse, html[data-legible="paper"] .page:last-child .verse { font-size: clamp(12.6px, 1.6vw, 14px); line-height: 1.18; padding-top: .35em; }
       html[data-legible="paper"] .card-tab { left: var(--cl); bottom: var(--cb); }
       html[data-legible="paper"] .card-tap { --u: .9px; left: calc(var(--cl) + var(--cw) - 34px); bottom: calc(var(--cb) + 24px); }
       .arrow { display: none; }
@@ -694,7 +692,7 @@
    "@type": "CreativeWork",
    "position": 29,
    "name": "together",
-   "text": "",
+   "text": "Then He told me there’s more work to do — the best work there is, for me and you: to take a friend’s hand, and show the way home.",
    "citation": "“We are labourers together with God.” — 1 Corinthians 3:9",
    "abstract": "A cold deep-blue night, sparkling faintly; far ahead on the horizon a great radiant gold Light glows like a home, ringed with golden light. A bright golden road reaches back from it across the dark, to two small travellers low at the left: the same small child in the blue hood — washed clean, glowing with a soft white aura — has turned back, taken the hand of a darker figure still standing in the shadow, and points the way up the road toward the distant Light. He leads the other home; the Light ahead is the true source he only carries and reflects."
   },
@@ -1041,7 +1039,7 @@
     <picture><img loading="lazy" src="/plates-vg/together.jpg?p=490" srcset="/plates-vg/together.jpg?p=490 1600w" sizes="100vw" alt="A cold deep-blue night, sparkling faintly; far ahead on the horizon a great radiant gold Light glows like a home, ringed with golden light. A bright golden road reaches back from it across the dark, to two small travellers low at the left: the same small child in the blue hood — washed clean, glowing with a soft white aura — has turned back, taken the hand of a darker figure still standing in the shadow, and points the way up the road toward the distant Light. He leads the other home; the Light ahead is the true source he only carries and reflects."></picture>
     <div class="scrim"></div>
     <div class="text">
-      <p class="line long">Then He told me there’s more work to do —<br>the best work there is, for me and for you:<br>to take a friend’s hand,<br>and show the way home.</p>
+      <p class="line">Then He told me<br>there’s more work to do —<br>the best work there is, for me and you:<br>to take a friend’s hand,<br>and show the way home.</p>
       <p class="verse">“We are labourers together with God.” <b>&mdash; 1 Corinthians 3:9</b></p>
     </div>
   </section>
