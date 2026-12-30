@@ -28,6 +28,13 @@
     html.plain .cover h1, html.plain .cover .sub { font-family: 'Hand', 'EB Garamond', Georgia, serif; font-style: normal; letter-spacing: 0; }
     html.plain .cover h1 { color: var(--gold); font-weight: 400; white-space: nowrap; font-size: min(10.9vw, 5.8vh); -webkit-text-stroke-width: .045em; text-shadow: 0 0 .06em var(--soft), 0 0 .18em var(--softer); }
     html.plain .cover .sub { margin-top: .2em; color: var(--gold); font-weight: 400; font-size: min(5vw, 2.5vh); -webkit-text-stroke-width: .10em; text-shadow: 0 0 .13em var(--soft), 0 0 .32em var(--softer); }
+    /* foil (Dec 30, Fred: "can you make the text a bit holographic? now it looks kind of flat"): the same words once more on top, cut out of a pearl whose colours slide as the phone is leaned (--hx, --hy from
+       reader.js); over it a light from above, so each row is bright at its head and deeper at its foot. The border and the soft edge stay on the words below. The verse stays plain. */
+    .foil { position: relative; }
+    .foil::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; white-space: pre; color: transparent; -webkit-text-stroke-width: 0; text-shadow: none; pointer-events: none;
+      --p1: #ffe9a3; --p2: #ffbdd3; --p3: #d6bfff; --p4: #a6e0ff; --p5: #b9f4cd;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.46) 26%, rgba(255,255,255,0) 50%, rgba(255,140,60,.24) 82%), linear-gradient(112deg, var(--p1) 0%, var(--p1) 14%, var(--p2) 28%, var(--p3) 41%, var(--p4) 54%, #fff 60%, var(--p5) 67%, var(--p1) 82%, var(--p1) 100%);
+      background-size: 100% 1.34em, 16em 100%; background-size: 100% 1lh, 16em 100%; background-position: 0 0, calc(var(--hx, 0) * 9em + var(--hy, 0) * 5em) 0; -webkit-background-clip: text; background-clip: text; }
     html.plain .cover .begin { z-index: 5; bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
     @media (orientation: landscape) {      /* held sideways: the foot of the left side, where nobody stands */
       html.plain .say, html.plain .cover .text { right: auto; width: 46vw; padding: 0 8vw calc(8.5vh + env(safe-area-inset-bottom)) calc(1.5vw + env(safe-area-inset-left)); }
