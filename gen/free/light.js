@@ -30,7 +30,7 @@ const POSE={
 // ── the whole book needs Him doing many things: name the joints, and He is built the same way every time (Dec 26)
 function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];   // o and the names (l0 a1 T H) stay with the pose, so that a scene can bend it further (scenes.js)
  // Dec 29, Fred: "both legs are attached to one point": each leg hangs from its own side of the hips and goes straight down, short and sturdy; between them there is air
- for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],84],c:[[l[0],l[1],52,l[2],l[3],47],[l[2],l[3],47,l[4],l[5],39],[l[4],l[5],37,l[6],l[7],28]]});
+ for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],84],c:[[l[0],l[1],52,l[2],l[3],47],[l[2],l[3],47,l[4],l[5],39],[l[4],l[5],37,l[6],l[7],28,l[8]]]});
  // Dec 29, Fred: "the light's hands … look like it's attached to his chest instead of his shoulders": an arm begins at the END of the shoulders, outside the chest,
  // rises a little when it is lifted, and none of its strokes reaches in past the joint (sh, painter.js). The hand stays where the pose put it.
  // Dec 29, Fred: "the light character's arms are too long": the poses say where an arm goes; it goes four fifths of the way there, so that hanging down the hand rests at the hip
