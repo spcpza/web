@@ -56,19 +56,14 @@ def lit(f):
     for e in ('.webp', '-end.webp'):
         im = Image.open(f[:-5] + e).convert('L'); w, h = im.size; px = list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((24, 24), Image.BOX).getdata()); v.append(sum(px) / len(px) / 255)
     return '%.2f' % max(v) + ('n' if v[0] < .72 * max(v) else '')                                     # n = it begins in the dark
-# the corner where the plain words stand (?plain): its own colour, deepened, and how much of it white letters need to be read. A dark sky is hardly touched, a white one goes to evening
-SOFT = {(6, True): .34, (7, False): .30, (19, False): .14}      # He stands close to the words here: the dark stays off Him, the letters' own shadow is enough
+# the corner where the plain words stand: how much of the book's own night has to lie over it for light letters to be read. A dark sky is hardly touched, a white one goes to evening
+SOFT = {(6, True): .34, (7, False): .30, (19, False): .26}      # He stands close to the words here: the dark stays off Him, the letters' own shadow is enough
 def sky(f):
     b = (.05, .06, .86, .24) if 'portrait' in f else (.03, .17, .37, .56); P = []
     for e in ('.webp', '-end.webp'):
         im = Image.open(f[:-5] + e).convert('RGB'); w, h = im.size; P.append(list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((40, 24), Image.BOX).getdata()))
     lu = lambda q: (.2126*q[0] + .7152*q[1] + .0722*q[2]) / 255; top = max(sorted(map(lu, q))[int(len(q)*.93)] for q in P)
-    c = [sum(p[k]*(max(p)-min(p)+12) for q in P for p in q) / sum(max(p)-min(p)+12 for q in P for p in q) / 255 for k in range(3)]; h, l, sa = colorsys.rgb_to_hls(*c)
-    n = int(os.path.basename(f)[:2]); up = 'portrait' in f; h *= 360
-    if n == 19 and up: h = 222                                                                      # white water and white beams: evening blue
-    elif 28 < h < (75 if up else 58): h = 20                                                        # yellow only goes to mud when it darkens; a golden sky goes to amber, as at sunset
-    elif h <= 28 or h > 345: h = 14 if sa > .45 else 285
-    d = colorsys.hls_to_rgb(h / 360, .17 if 15 < h < 200 else .20, .74 if h < 60 else .52 if h < 180 else .66); k = lu([v*255 for v in d]); a = max(.16, min(.74, (top - .41) / max(.05, top - k)))
+    n = int(os.path.basename(f)[:2]); up = 'portrait' in f; d = (.135, .075, .33); k = lu([v*255 for v in d]); a = max(.22, min(.74, (top - .40) / max(.05, top - k)))      # one evening for the whole book (Dec 30, Fred: 'having 2 different types is inconsistent and therefore not beautiful')
     if (n, up) in SOFT: a = SOFT[n, up]
     return 'rgba(%d,%d,%d,%.2f)' % (*[round(v*255) for v in d], a)
 def main():

@@ -15,14 +15,14 @@
     html.painted .cover .begin { bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
     /* /newbook?plain: the painting has the whole screen, and the story stands small and white in its top left corner */
     html.plain .page:not(.cover) .text, html.plain .card-tap, html.plain .card-tab, html.plain .scrim { display: none !important; }
-    .say { position: absolute; z-index: 4; left: 0; top: 0; padding: calc(50px + env(safe-area-inset-top)) 16vw 11vh calc(5.4vw + env(safe-area-inset-left)); text-align: left; color: #fffdf6; pointer-events: none; }
+    .say { position: absolute; z-index: 4; left: 0; top: 0; padding: calc(50px + env(safe-area-inset-top)) 16vw 11vh calc(5.4vw + env(safe-area-inset-left)); text-align: left; color: #fff3d2; pointer-events: none; }
     .say p { margin: 0; font: 600 var(--pf)/1.3 'EB Garamond', Georgia, serif; white-space: nowrap; text-shadow: 0 1px 2px rgba(14,8,40,.55), 0 0 10px rgba(14,8,40,.4); }
     .say small { display: block; margin-top: calc(var(--pf) * .42); max-width: 82vw; font: italic 500 var(--pv)/1.28 'EB Garamond', Georgia, serif; opacity: .9; text-wrap: balance; text-shadow: 0 1px 2px rgba(14,8,40,.6), 0 0 8px rgba(14,8,40,.4); }
     html[data-legible="paper"].plain .page:last-child .endnav { position: static; display: flex; justify-content: flex-start; gap: 10px; margin: 2px 0 0 -10px; padding: 0; border: 0; pointer-events: auto; }
     html[data-legible="paper"].plain .page:last-child .endnav a { display: block; width: 48px; height: 44px; margin: 0; padding: 0; border: 0; background: none; text-align: center; }
     .endnav a canvas { width: 33px; height: 33px; margin-top: 4px; }
     @media (orientation: landscape) { .say { padding: calc(40px + env(safe-area-inset-top)) 9vw 16vh calc(3vw + env(safe-area-inset-left)); } .say small { max-width: 36vw; } }
-    /* the sky behind the words: the corner's own colour (newbook.py, sky()), full under every letter, then fading into the painting on both sides */
+    /* the sky behind the words: the book's one evening, as much of it as each corner needs (newbook.py, sky()), full under every letter, then fading into the painting on both sides */
     html.plain .say::before, html.plain .cover .text::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--su);
       --d: linear-gradient(to bottom, #000 calc(100% - 9.5vh), rgba(0,0,0,.78) calc(100% - 7vh), rgba(0,0,0,.3) calc(100% - 3.4vh), transparent); --r: linear-gradient(to right, #000 calc(100% - 36vw), rgba(0,0,0,.76) calc(100% - 26vw), rgba(0,0,0,.28) calc(100% - 12vw), transparent);
       -webkit-mask: var(--d), var(--r); -webkit-mask-composite: source-in; mask: var(--d), var(--r); mask-composite: intersect; }
@@ -30,8 +30,8 @@
     html.plain .p06 small { margin: 4px 0 0 41vw; max-width: 52vw; }      /* upright, His head is right under the words: the verse stands beside it */
     /* the cover: the title in the same corner */
     html.plain .cover .text { right: auto; width: 128vw; box-sizing: border-box; padding: calc(48px + env(safe-area-inset-top)) 0 12vh calc(5.4vw + env(safe-area-inset-left)); text-align: left; isolation: isolate; }
-    html.plain .cover h1 { font-size: min(12.6vw, 6.4vh); text-shadow: 0 1px 2px rgba(14,8,40,.55), 0 0 14px rgba(14,8,40,.45); }
-    html.plain .cover .sub { margin-top: .2em; color: #fffaf0; font-weight: 600; font-size: min(5vw, 2.5vh); text-shadow: 0 1px 2px rgba(14,8,40,.6), 0 0 10px rgba(14,8,40,.5); }
+    html.plain .cover h1 { color: #fff3d2; font-size: min(12.6vw, 6.4vh); text-shadow: 0 1px 2px rgba(14,8,40,.55), 0 0 14px rgba(14,8,40,.45); }
+    html.plain .cover .sub { margin-top: .2em; color: #fff3d2; font-weight: 600; font-size: min(5vw, 2.5vh); text-shadow: 0 1px 2px rgba(14,8,40,.6), 0 0 10px rgba(14,8,40,.5); }
     @media (orientation: landscape) {
       html.plain .say { width: max-content; padding-right: 20vw; padding-bottom: 17vh; } html.plain .cover .text { width: 60vw; padding-bottom: 17vh; }
       html.plain .say::before, html.plain .cover .text::before { background: var(--sl); --d: linear-gradient(to bottom, #000 calc(100% - 18vh), rgba(0,0,0,.76) calc(100% - 13vh), rgba(0,0,0,.28) calc(100% - 6vh), transparent); --r: linear-gradient(to right, #000 calc(100% - 21vw), rgba(0,0,0,.74) calc(100% - 15vw), rgba(0,0,0,.27) calc(100% - 7vw), transparent); }

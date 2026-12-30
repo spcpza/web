@@ -29,7 +29,7 @@
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
   // ── the plain words ──  /newbook?plain (Dec 30, Fred: "the writing is just purple and it does not look good… try the most plain maybe", then "i want to emphasize the art though, so maybe the top left is best?
   // but how do we make it more legible?"). The painting has the whole screen; the story stands small and white in its top left corner, and the sky behind it goes a little deeper, as evening does. No box, no paper.
-  var PLAIN = /[?&]plain\b/.test(location.search), leaf = [];
+  var PLAIN = /[?&](plain|paint)\b/.test(location.search), leaf = [];
   function plain() {      // one size of letter for the whole book: as large as its longest row allows
     var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "600 100px 'EB Garamond', Georgia, serif";
     leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
@@ -39,7 +39,7 @@
     document.documentElement.classList.add('plain'); pages.forEach(function (p, i) {
       var l = p.querySelector('.line'), v = p.querySelector('.verse'), b, q, n; if (!l) return; b = document.createElement('div'); b.className = 'say p' + p.dataset.n; q = document.createElement('p'); b.rows = []; said(l).forEach(function (x) { var c = x.length > 33 ? x.indexOf(', ') : -1; if (c > 0) b.rows.push(x.slice(0, c + 1), x.slice(c + 2)); else b.rows.push(x); }); b.rows.forEach(function (x, k) { if (k) q.appendChild(document.createElement('br')); q.appendChild(document.createTextNode(x)); }); b.appendChild(q);
       if (v) { q = document.createElement('small'); q.textContent = said(v).join(' ').replace(/— /, '—\u00a0').replace(/(\d?) ?(\w+) (\d+:\d+)$/, function (m) { return m.replace(/ /g, '\u00a0'); }); b.appendChild(q); }
-      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); g.strokeStyle = '#fffaf0'; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, .19, 3, 1e4, false, 0); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
+      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); g.strokeStyle = '#fff3d2'; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, .19, 3, 1e4, false, 0); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
       p.appendChild(b); leaf[i] = b; });
     plain(); if (document.fonts && document.fonts.load) document.fonts.load("500 20px 'EB Garamond'").then(function () { plain(); frame(); }, function () {});
   })();
