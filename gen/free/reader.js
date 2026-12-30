@@ -30,7 +30,7 @@
   // "if the text is on the top, the focus is not on the art. maybe put it below?"). The painting has the whole screen; the story stands at its foot, one kind of light letter on every page, over one evening that rises from the ground.
   var PLAIN = /[?&](plain|paint)\b/.test(location.search), PF = 20, leaf = [];
   function plain() {      // one size of letter for the whole book: as large as its longest row allows.
-    var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "700 100px 'EB Garamond', Georgia, serif"; if ('letterSpacing' in g) g.letterSpacing = '1.4px';
+    var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "600 100px 'EB Garamond', Georgia, serif"; if ('letterSpacing' in g) g.letterSpacing = '1.4px';
     leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
     var f = PF = Math.min(W * (up ? .895 : .36) / wide, up ? H * .0262 : Math.max(Math.min(H * .056, 22), H * .036)), v = Math.max(11, f * .6); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', v.toFixed(2) + 'px');
   }
@@ -39,7 +39,7 @@
     document.documentElement.classList.add('plain'); pages.forEach(function (p, i) {
       var l = p.querySelector('.line'), v = p.querySelector('.verse'), b, q, n; if (!l) return; b = document.createElement('div'); b.className = 'say p' + p.dataset.n; q = document.createElement('p'); b.rows = []; said(l).forEach(function (x) { var c = x.length > 33 ? x.indexOf(', ') : -1; if (c > 0) b.rows.push(x.slice(0, c + 1), x.slice(c + 2)); else b.rows.push(x); }); b.rows.forEach(function (x, k) { if (k) q.appendChild(document.createElement('br')); q.appendChild(document.createTextNode(x)); }); b.appendChild(q);
       if (v) { q = document.createElement('small'); q.textContent = said(v).join(' ').replace(/— /, '—\u00a0').replace(/(\d?) ?(\w+) (\d+:\d+)$/, function (m) { return m.replace(/ /g, '\u00a0'); }); b.appendChild(q); }
-      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); [['#0b1457', .50], ['#ffd95c', .20]].forEach(function (q) { g.strokeStyle = q[0]; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, q[1], 3, 1e4, false, 0); }); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
+      if (n = p.querySelector('.endnav')) { [].forEach.call(n.querySelectorAll('a'), function (a, k) { var c = document.createElement('canvas'), g; c.width = c.height = 66; g = c.getContext('2d'); [['rgba(10,17,80,.40)', .46], ['#0a1150', .29], ['#ffe9a3', .17]].forEach(function (q) { g.strokeStyle = q[0]; LETTERS.row(g, k ? '⚿' : '↺', 33, 50, 21, q[1], 3, 1e4, false, 0); }); a.textContent = ''; a.appendChild(c); a.title = k ? 'Privacy' : 'Read the story again'; a.setAttribute('aria-label', a.title); }); b.appendChild(n); }
       p.appendChild(b); leaf[i] = b; });
     plain(); if (document.fonts && document.fonts.load) document.fonts.load("500 20px 'EB Garamond'").then(function () { plain(); frame(); }, function () {});
   })();

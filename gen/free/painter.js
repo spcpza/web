@@ -21,7 +21,11 @@ window.paint=async function(o){
   const loc=(g,x,y)=>[(x-g.x)/g.s*g.m+g.P.a[0],(y-g.y)/g.s+g.P.a[1]];
   const blur=(a,r)=>{const t=new Float32Array(a.length),b=new Float32Array(a.length),n=2*r+1;for(let y=0;y<gh;y++){let s=0;for(let x=-r;x<gw+r;x++){if(x+r<gw)s+=a[y*gw+x+r];if(x-r-1>=0)s-=a[y*gw+x-r-1];if(x>=0&&x<gw)t[y*gw+x]=s/n;}}for(let x=0;x<gw;x++){let s=0;for(let y=-r;y<gh+r;y++){if(y+r<gh)s+=t[(y+r)*gw+x];if(y-r-1>=0)s-=t[(y-r-1)*gw+x];if(y>=0&&y<gh)b[y*gw+x]=s/n;}}return b;};
   const foc=o.focal*H;           // S: flat stroke records
-  let cm=0;const LIVE=!!o.maps,LV={star:[],water:[],grass:[]};const ST=20;const push=(key,x,y,dx,dy,l,w,bend,c1,c2,dep,cls,op=1,imp=1)=>{S.push([key,x,y,dx,dy,l,w,bend,c1[0],c1[1],c1[2],c2[0],c2[1],c2[2],R()*997,cls,op,imp*cl(w/(11*k),.18,1.55)]),S[S.length-1].m=cm,S[S.length-1].z=dep,bl&&(S[S.length-1].root=bl);return S[S.length-1];};
+  let cm=0;let mute=false;
+  // Dec 30, Fred: "make the text legible enough without taking the focus from the beautiful art": the meadow leaves the words a quiet place. Where they stand no pale flower
+  // opens (daisies, sunflowers, roses) and only a few deep ones; the grass, and every other stroke of the picture, is exactly what it was.
+  const hush=(X,Y,kd)=>{const L=o.shape==='land',x=.5+(X/W-.5)*(o.ov||1),y=Y/H,m=L?ss(.47,.39,x)*ss(.52,.60,y)*ss(1.0,.95,y):ss(.06,.15,x)*ss(.94,.85,x)*ss(.69,.735,y)*ss(.965,.925,y),h=Math.abs(Math.sin(X*12.9898+Y*78.233)*43758.5453)%1;return h<m*(kd===1||kd===3||kd===4?.97:.60);};
+  const LIVE=!!o.maps,LV={star:[],water:[],grass:[]};const ST=20;const push=(key,x,y,dx,dy,l,w,bend,c1,c2,dep,cls,op=1,imp=1)=>{if(mute){R();return{};}S.push([key,x,y,dx,dy,l,w,bend,c1[0],c1[1],c1[2],c2[0],c2[1],c2[2],R()*997,cls,op,imp*cl(w/(11*k),.18,1.55)]),S[S.length-1].m=cm,S[S.length-1].z=dep,bl&&(S[S.length-1].root=bl);return S[S.length-1];};
   const play=(r,g,b,j,acc)=>{let[L,a,bb]=lab(r,g,b);const C=Math.hypot(a,bb);L+=N()*.026*j;a+=N()*.018*j;bb+=N()*.020*j;const q=1+.10*j*N();a*=q;bb*=q;if(R()<.09*j*acc){L+=.05*N();if(L<.5){a+=.045;bb-=.05;}else{a+=.03;bb+=.045;}}{const z=Math.hypot(a,bb),q=C*1.32+.032;if(z>q){a*=q/z;bb*=q/z;}}return rgb(cl(L,0,1),a,bb);};
   const OD={};
   const cls=m=>m>=20&&m<27?1:m===10||m===11?2:(m>=30&&m<37)||(o.skin&&m===42)?3:0;
@@ -97,7 +101,9 @@ window.paint=async function(o){
       let C,C2;if(k0==='edge'){const du=-lightSDF(PO,x,y);if(d<-6||d>5||R()>rt)continue;if(g.fi&&du>6){C=pk(R()<.75?EDGE:RIM);C2=pk(RIM);}else if(du>12){if(R()<.35)continue;C=pk(R()<.6?GOLD:MID);C2=pk(MID);}else{C=pk(R()<.72?[[1,.80,.36],[1,.72,.27]]:RIM);C2=pk(GOLD);}}
       else{if(d<w*.34)continue;const u=cl(d/(q[1]*.92),0,1),up=limb(g,x,y-6)[0]-limb(g,x,y+6)[0];const du=g.fi?mix(-lightSDF(PO,x,y),d,.8*rt):-lightSDF(PO,x,y);let v=.20+.62*ss(2,30,du)+.10*u+cl(up/12,-1,1)*.10+(vn(x/34,y/34)-.5)*.26+N()*.08;v=mix(Math.max(v,.66),v,rt);const row=v<.06?RIM:v<.34?GOLD:v<.66?MID:TOP;C=pk(row);C2=pk(v<.33?GOLD:v<.7?MID:TOP);if(k0==='fine'&&!g.head&&R()<.022){C=C2=hex(R()<.5?0xffb8a0:0xbfe0ff);}}
       let[dx,dy]=dirAt(x,y,q);if(g.sh){const[Sx,Sy,Cx]=g.sh,sg=Sx<Cx?-1:1,room=(x-Sx)*sg+24;if(room<0)continue;const reach=Math.abs(dx)*l*.5;if(reach>room){l*=Math.max(room/reach,.0);if(l<w*1.1){if(k0!=='fill')continue;l=w*1.1;}}}const an=N()*.10,ca=Math.cos(an),sa=Math.sin(an);[dx,dy]=[dx*ca-dy*sa,dx*sa+dy*ca];const f=R()<.5?-1:1;let bend=g.head?.16*f:N()*.05;
-      bone(push(base+z*20+pi*5+R()*4,bx(x),by(y),dx*f*mr,dy*f,l*s,w*s,bend,play(...C,.35,0),play(...C2,.45,0),G1.z,6,k0==='fill'?1:.96,k0==='edge'?.5:.8),x,y,gi);}});z++;});
+      const wv=g.id==='T'?ss(PO.o.hip[1]-190,PO.o.hip[1]+20,y+l*.5)*.86:0;   // Dec 30: where the body meets the legs the strokes are woven, half over and half under; laid all on top they ended in one line, like the hem of a shirt
+      mute=k0==='edge'&&/^l/.test(g.id||'')&&y<g.root[1]+40&&Math.hypot(x-g.root[0],y-g.root[1])<100;   // no edge across the top of a leg
+      bone(push(base+z*20+pi*5+R()*4-(wv>0&&(S.length*.6180339)%1<wv?PO.o.legs?.length*20+2:0),bx(x),by(y),dx*f*mr,dy*f,l*s,w*s,bend,play(...C,.35,0),play(...C2,.45,0),G1.z,6,k0==='fill'?1:.96,k0==='edge'?.5:.8),x,y,gi);mute=false;}});z++;});
    if(PO.wounds&&(G1.pose==='paid'||G1.w))for(const[x,y,r]of PO.wounds)for(let i=0;i<7;i++)bone(push(base+z*20+R()*4,bx(x+N()*r*.35),by(y+N()*r*.4+i*r*(y===176?.55:.12)),.08,1,r*2.2*s,r*1.15*s,0,hex(pk([0xc02a2a,0xa81c28,0xd8402e])),hex(0xd8402e),G1.z,6,.95,.7),x,y,-1);};
   const col=(i,dl,j)=>{const[L,a,b]=lab(c[i*4],c[i*4+1],c[i*4+2]);return rgb(cl(L+dl+N()*.035*j,0,1),a*1.06+N()*.016*j,b*1.06+N()*.02*j);};
   const FL=[[0xe8351f,0xff7a3c,0x2a0a20],[0xfffbea,0xf6e6ff,0xf4b62a],[0x6f5be0,0xa58cff,0xffe07a],[0xffce2e,0xffe98a,0xb85a14],[0xff7fae,0xffc2d6,0xffe07a],[0x3f7cf0,0x9cc8ff,0xfff0a8]];
@@ -111,7 +117,7 @@ window.paint=async function(o){
     if(t<34&&R()<dens*g*g/(k*k)*.34*(t<7?.5:1)){const F=FL[kind],r=cl((.022+.026*R()+.022*R()*R()*R())*u,2.4*k,25*k),st=(.09+.12*R()+.13*R()*R())*u,ky=key(t*.985,1,4)+400,fy=Y-st;
       push(ky-1,X,Y-st*.5,.06,-1,st,cl(.009*u,1.2*k,4*k),N()*.2,col(i,-.05,.6),col(i,.04,.6),t,4,.95);
       const lit=x=>{const[L,a,b]=lab(...x);const s=mix(.62,1.02,ss(.12,.6,v));return rgb(cl(L*s+.02*N(),0,1),a*mix(.8,1,near)+(1-near)*.012,b*mix(.6,1,near)-(1-near)*.045);};
-      window.BLOOM({R,N,lab,rgb,hex,cl},{x:X,y:fy,r,kind:R()<.13?R()*6|0:kind,k,lit:x=>lit(x),put:(e,a,b,d,z,l,w,bd,c1,c2,lf)=>push(ky+e,a,b,d,z,l,w,bd,c1,c2,t,lf?24:4,1,1.2)});}}}
+      let kd=R()<.13?R()*6|0:kind;mute=hush(X,fy,kd);window.BLOOM({R,N,lab,rgb,hex,cl},{x:X,y:fy,r,kind:kd,k,lit:x=>lit(x),put:(e,a,b,d,z,l,w,bd,c1,c2,lf)=>push(ky+e,a,b,d,z,l,w,bd,c1,c2,t,lf?24:4,1,1.2)});mute=false;}}}
   // a bed of the same field, thick with the same flowers, just where a hand has sown (Dec 30, Fred: "the things the character planted does not look like it is painted the same way, also make it grow just around his hand")
   if(o.patch){const[px,py,prx,pry]=o.patch,GP=[0x3f8f34,0x5aaa38,0x86c43e,0xb6da4a,0x2f7a44,0xd2e65e];for(let e=0,n=0,fl=0;e<6000&&n<330;e++){const a=R()*6.2832,q=Math.sqrt(R()),X=(px+Math.cos(a)*q*prx)*W,Y=(py+Math.sin(a)*q*pry)*H,i=at(X,Y);if(c[i*4+3]!==1)continue;bl=[X,Y];n++;const t=f[i*4+2],u=foc/t,fall=1-.45*q;
     const h1=(.13+.24*R())*fall*u,w=cl(.0125*u,1.5*k,6.5*k)*(.7+.6*R()),le=N()*.30+.35*Math.cos(a)*q,C=pk=>hex(GP[R()*GP.length|0]);push(key(t,1,3),X+Math.sin(le)*h1*.5,Y-Math.cos(le)*h1*.5,Math.sin(le),-Math.cos(le),h1,w,-le*.45+(R()-.5)*.35,C(),C(),t,4,.95);
