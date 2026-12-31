@@ -325,6 +325,15 @@
     /* The trigger button — always visible, top-left.
        When TOC opens, it slides with the drawer's right edge so
        it becomes the close handle. */
+    /* the fixed top bar ends at about 36px: the site name starts clear of it */
+    .masthead { padding: 58px 0 22px; }
+    .masthead-sub { margin-top: 6px; }
+    /* on a phone the links stand to the right of the contents button, never under it */
+    #topnav a { white-space: nowrap; }
+    @media (max-width: 480px) {
+      #topnav { padding: 24px 12px 10px 66px !important; justify-content: space-evenly !important; gap: 8px !important; font-size: min(0.82rem, 3.7vw) !important; }
+      .masthead { padding-top: 76px; }
+    }
     .floating-toc-trigger {
       position: fixed;
       left: 14px;
@@ -441,7 +450,7 @@
 
 <header class="masthead">
   <a href="/" class="masthead-title">balthazar.sh</a>
-  <div class="masthead-sub">Alpha and Omega — origin, way, destination · <a href="/">the storybook</a></div>
+  <div class="masthead-sub">Alpha and Omega — origin, way, destination</div>
 </header>
 
 <button class="floating-toc-trigger" id="floating-toc-trigger" aria-label="Toggle contents" aria-controls="floating-toc" aria-expanded="false"><span class="bars" aria-hidden="true">☰</span><span class="close" aria-hidden="true">×</span></button>
