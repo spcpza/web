@@ -545,6 +545,11 @@
     // stop travelling.
     + '@media (prefers-reduced-motion: reduce){.sc-dio img,.page > picture img,.sc-layer{scale:1 !important;}}'
     + '.sc-dio,.sc-dio-front,.sc-layer{transition:none;}'
+    // ART ABOVE THE FRAME (Nov 14): a plane built with a band on top is taller by --ext of the frame. Its box grows by
+    // the same share UPWARD, so the painting keeps its scale and the old frame sits exactly where it was; the band
+    // waits above the top edge until the reader looks up (camApply).
+    + '.page .sc-dio.tall img{top:calc(var(--ext,0) * -100%);bottom:auto;height:calc((1 + var(--ext,0)) * 100%);}'
+    + '.page .sc-dio.tall .dio-spin img{top:0;height:100%;}'   // a spinning shell keeps its host's frame (the covers' shells have no band)
     // ---- ⚠ CLOUDS MOVE SIDEWAYS (Fred: "make the background move as if clouds moving in
     // the sky") ----
     // A cross-faded breath makes a sky shimmer in place; clouds TRAVEL. The swirl sheets
@@ -554,8 +559,12 @@
     // every plane each frame for the tilt, and an animation on the same property wins the
     // cascade and would kill the parallax. `translate` composes with it instead.
     // the sway rides ON TOP of the page-turn travel (.sc-dio img translate/scale) instead of replacing it
-    + '@keyframes dioCloud{0%{translate:calc(var(--sp,0px) * var(--pk,0.5)) 0}50%{translate:calc(var(--sp,0px) * var(--pk,0.5) + var(--cd,26px)) var(--cdy,0px)}100%{translate:calc(var(--sp,0px) * var(--pk,0.5)) 0}}'
+    // ⚠ CENTRED on the rest position (Nov 14): the travel was 0 → +cd, so with the reader tilted to the far left
+    // `lost`'s 66px drift pulled the plane's own left edge into view — a hard box in the sky. ±cd/2 stays inside
+    // the plane's overscale on both sides.
+    + '@keyframes dioCloud{0%{translate:calc(var(--sp,0px) * var(--pk,0.5) - var(--cd,26px) / 2) 0}50%{translate:calc(var(--sp,0px) * var(--pk,0.5) + var(--cd,26px) / 2) var(--cdy,0px)}100%{translate:calc(var(--sp,0px) * var(--pk,0.5) - var(--cd,26px) / 2) 0}}'
     + '.sc-dio img.dio-cloud{animation:dioCloud var(--cs,90s) ease-in-out infinite;scale:calc((1 + var(--spz,0) * var(--pk,0.5)) * var(--cz,1));}'
+    // (the cloud's box no longer needs widening for its drift: every plane's box is now its whole painting — fitPlane)
     // ⚠ THE THREE-HAND SHIMMER — Fred's own design, and it is better than the carousel I
     // kept building: "i want all 3 to be visible... a 50%, b 50%, c 100%; then a 50%, b
     // 100%, c 50%; then a 100%, b 50%, c 50%." A carousel SWAPS one drawing for another and
@@ -787,7 +796,7 @@
     12: [16, 14, 44, 0.32], 13: [255, 238, 205, 0.10], 14: [255, 242, 205, 0.09],
   };
   /* ---- FROZEN TABLEAU pages: no idle motion; every element animates only on tap ---- */
-  var PV = '?p=487';   // plate-asset version — STAMPED from version.json by gen/stamp-index.py (which bumps it when plates-vg/ changes); /plates-vg/* is cached immutable, so never hand-edit one copy
+  var PV = '?p=490';   // plate-asset version — STAMPED from version.json by gen/stamp-index.py (which bumps it when plates-vg/ changes); /plates-vg/* is cached immutable, so never hand-edit one copy
   /* ⭐ AVIF FOR THE COVER (Sep 25, "loads faster without sacrificing quality and beauty"). The cover's
      soft nebula sheets (word-n0..n2 + their frames) are 7.7 MB of every first visit as webp; the same
      pixels as AVIF q60 are 56% lighter with no visible change. Decode support is probed ONCE here with a
@@ -2014,6 +2023,7 @@
     function buildDioramaInner(page, idx, layer) {
       var defs = dioPlanes(page), base = DIO[idx];
       if (!defs || !defs.length || !base) return null;
+      page.__healed = 0;
       var skip = DIO_SKIP[idx] || [];
       defs = defs.filter(function (d) { return skip.indexOf(d.name) === -1; });   // drop planes drawn by a runtime actor
       var dio = document.createElement('div');
@@ -2034,6 +2044,7 @@
         // returning reader kept the old picture forever (and so did the simulator,
         // which is how this was found). Bump PV whenever a plate is rebuilt.
         im.src = '/plates-vg/' + base + '-' + d.name + ext + PV;
+        im.__src0 = im.getAttribute('src');   // healPlanes retries from here, never from a fallback
         im.onerror = function () {
           if (im.src.indexOf('.avif') !== -1) { im.src = im.src.replace('.avif', '.webp'); return; }   // AVIF refused → the webp
           if (di !== 0 && im.src.indexOf('.webp') !== -1) {        // one retry, as PNG
@@ -2284,6 +2295,21 @@
       page.insertBefore(dio, layer);   // below the sprite layer
       if (dioF) page.insertBefore(dioF, page.querySelector('.scrim') || null);   // ABOVE the sprite layer, below the poem/scrim
       page.__dio = planes;
+      // ART ABOVE THE FRAME: the base plane's own shape says whether this page was built with a band on top
+      // (1600x1160 instead of 1600x1000). Every plane of a page is built together, so one tells for all.
+      (function (b0) {
+        if (!b0) return;
+        var seat = function () {
+          var e = b0.naturalWidth ? (b0.naturalHeight / b0.naturalWidth) * 1.6 - 1 : 0;
+          if (!(e > 0.02)) return;
+          page.__ext = e; dio.classList.add('tall'); dio.style.setProperty('--ext', e.toFixed(4));
+          if (dioF) { dioF.classList.add('tall'); dioF.style.setProperty('--ext', e.toFixed(4)); }
+          var org = '50% ' + ((0.5 + e) / (1 + e) * 100).toFixed(2) + '%';   // scale about the OLD frame's centre, not the taller box's
+          planes.forEach(function (q) { q.img.style.transformOrigin = org; });
+          if (pages[currentIdx()] === page) restCenter();   // re-fit the planes to the taller box
+        };
+        if (b0.complete && b0.naturalWidth) seat(); else b0.addEventListener('load', seat, { once: true });
+      })(planes[0] && planes[0].img);
       page.__boilQ = boilQ; page.__boilGo = false; page.__artDone = false;
       if (pages[currentIdx()] === page) setTimeout(function () { loadBoil(page); }, 0);   // built while being read (cold open, resize): start its breath
       seatActors(page, idx);   // ground the figures (actors may already be built)
@@ -4315,8 +4341,14 @@
      ground plane here and the sprites take ITS rate, horizontal and vertical. */
   var SPRITE_GROUND = { 5: 'bg', 9: 'ground', 24: 'bg', 28: 'bg', 25: 'far' };   // 25 prayer: he kneels AT THE BED, so the child and his aura take the bed plane's rate — Fred: "bed and aura should stick to the floor"
   var camGround = 1, camLive = null;   // camLive: the cover's sparkle canvas (canvas.live) — it must pan with the mote shells it lights (Fred, Sep 16: "stars dont move with motion")
-  var camNyT = 0, camCurY = 0;                         // the VERTICAL look (up/down), -1..1 — the 2nd gyro axis, so the phone is a WINDOW you look through
-  var DIO_SCALE = 1.06, DIO_VMAX = 11, DIO_EDGE = 6.5;   // DIO_EDGE mirrors the plane clamp, so camApply can follow the ground                 // planes zoom 6% (overscan headroom) so the up/down depth-parallax never reveals an edge (±11px, safe on short screens too)
+  var camNyT = 0, camCurY = 0, camVel = 0, camVelY = 0, camT0 = 0;                         // the VERTICAL look (up/down), -1..1 — the 2nd gyro axis, so the phone is a WINDOW you look through
+  var DIO_SCALE = 1.06, DIO_VMAX = 11, DIO_EDGE = 6.5;
+  // ⭐ LOOKING UP (Nov 14 — Fred: "add more art on top that is not seen so the reader can tilt it up and down a bit").
+  // A page whose planes carry a band above the frame (page.__ext, a share of the frame's height) lets the up-look
+  // lower the WHOLE scene — every plane and the figures standing in it — by up to that band, so the sky above comes
+  // into view. Rest shows the old frame exactly; only looking UP uses it (there is no band below the ground).
+  var camExt = 0, camH = 0, DIO_EXT_EST = 0.16;
+  function camLift() { return camExt > 0 ? Math.max(0, camCurY) * camExt * camH : 0; }   // DIO_EDGE mirrors the plane clamp, so camApply can follow the ground                 // planes zoom 6% (overscan headroom) so the up/down depth-parallax never reveals an edge (±11px, safe on short screens too)
   function camApply(dx) {                              // pure style writes, zero DOM reads/queries
     if (EP === 1 && camMaxPan <= 0) return;            // no-pan page (the 4K covers): never write object-position — animating it re-runs the CSS filter over 3840×2400 every frame → iOS memory crash
     if (EP === 1) {
@@ -4325,7 +4357,7 @@
       if (camPlanes) {                                 // DIORAMA: parallax as DEVIATION from rest → rest is the pristine aligned painting
         var ov = camOV > 0 ? camOV : 1;
         var base = (dx / ov) * 100;                    // the flat pan (all planes share this)
-        if (camImg) camImg.style.objectPosition = Math.max(0, Math.min(100, 50 - base)).toFixed(2) + '% ' + (CROP_Y * 100) + '%';  // base plate tracks the ground so the plane takeover is seamless
+        if (camImg && !camPicHidden) camImg.style.objectPosition = Math.max(0, Math.min(100, 50 - base)).toFixed(2) + '% ' + (CROP_Y * 100) + '%';  // (a hidden flat plate is not repainted for nothing) base plate tracks the ground so the plane takeover is seamless
         var dev = ((dx - camRest) / ov) * 100;         // how far we've tilted OFF the resting frame
         for (var i = 0; i < camPlanes.length; i++) {
           var pl = camPlanes[i];
@@ -4334,14 +4366,16 @@
           // runs out (the road wasn't painted to the corner). The house sits at ~81%, so
           // this still reveals it; it just stops before the unfinished edge shows.
           var _Pc = Math.max(DIO_EDGE, Math.min(100 - DIO_EDGE, Pp));
-          pl.img.style.objectPosition = _Pc.toFixed(2) + '% ' + (CROP_Y * 100) + '%';
-          /* ⚠ A SPINNING PLANE IGNORES object-position (Sep 17, Fred: "i tilted so that the stars go
-             away from the core"). The cover's mote shells live inside a `.dio-spin` host whose images
-             are object-fit:fill — they exactly fill the host, so there is nothing for object-position
-             to move, and the shells sat dead still while the core panned away from them. The HOST
-             is moved instead, by the same distance a panned image would travel. It rides the
-             `translate` property: the rotation animation owns `transform`, and translate composes
-             ahead of it, so the wheel turns about its moved centre. */
+          /* ⚠⚠ THE TILT MOVES THE BOX, NEVER THE PICTURE INSIDE IT (Nov 14 — Fred: "the more i tilt, it crashes").
+             This used to write object-position on every plane every frame. That moves the picture INSIDE its
+             box, so the phone has to repaint the whole image (and re-run its saturate/contrast filter) each
+             frame — on the covers, 26 full images (the base planes plus every ring drawing, visible or not),
+             60 times a second, while the reader leans. A fitted plane (fitPlane, in camMeasure) has a box
+             exactly the size of its painting, and the tilt is a transform on it: the compositor slides a
+             texture it already has, and nothing repaints. Same offset as before, to the pixel. */
+          var _fx = 0;
+          if (pl.fit) _fx = pl.ov * (50 - _Pc) / 100;
+          else if (!pl.spin) pl.img.style.objectPosition = _Pc.toFixed(2) + '% ' + (CROP_Y * 100) + '%';
           var _hp = pl.img.parentNode;
           if (_hp && _hp.className === 'dio-spin') _hp.style.translate = (ov * (50 - _Pc) / 100 * DIO_SCALE).toFixed(1) + 'px 0';
           // VERTICAL depth (the 2nd window axis): near planes rise/sink MORE than far
@@ -4349,7 +4383,7 @@
           // real 3-D scene behind glass. Rides inside the 6% overscan so no edge shows.
           var Yp = camCurY * (pl.rate - 1) * 24;
           Yp = Yp < -DIO_VMAX ? -DIO_VMAX : Yp > DIO_VMAX ? DIO_VMAX : Yp;
-          pl.img.style.transform = 'scale(' + DIO_SCALE + ') translateY(' + Yp.toFixed(1) + 'px)';
+          pl.img.style.transform = 'scale(' + DIO_SCALE + ') translate(' + _fx.toFixed(1) + 'px,' + (Yp + camLift() / DIO_SCALE).toFixed(1) + 'px)';
         }
       } else if (camImg) {
         var P = camOV > 0 ? 50 - (dx / camOV) * 100 : 50;
@@ -4385,14 +4419,46 @@
         ly = camCurY * (camGround - 1) * 24;
         ly = ly < -DIO_VMAX ? -DIO_VMAX : ly > DIO_VMAX ? DIO_VMAX : ly;
       }
+      ly += camLift();                                   // looking up lowers the whole scene, the figures with it
       camLayer.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px,0)';
       if (camLive) camLive.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px,0)';
     }
+  }
+  /* fitPlane — give a diorama plane a box exactly the size of its painting, placed where object-fit:cover with
+     object-position 50% / CROP_Y would have put it, so camApply can pan it with a transform (see the note there).
+     The scale origin is pinned to the frame's centre, where it always was. A spinning shell keeps its host (the
+     host is already moved by `translate`); a plane whose image has not arrived is fitted when it does. */
+  var camPicHidden = false;
+  function fitPlane(q, page, W, H) {
+    var im = q.img; q.fit = false;
+    if (!im || !W || !H) return;
+    var par = im.parentNode;
+    q.spin = !!(par && par.className === 'dio-spin');
+    if (q.spin) return;
+    var r = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0;
+    if (!r) {
+      if (!im.__fitWait) { im.__fitWait = 1; im.addEventListener('load', function () { im.__fitWait = 0; if (pages[currentIdx()] === page) restCenter(); }, { once: true }); }
+      return;
+    }
+    var e = 1.6 / r - 1;   // the plane's OWN band: 1600×1160 → 0.16, 1600×1000 → 0 (a cover mixes both)
+    if (!(e > 0.02)) e = 0;
+    var by = -e * H, bh = (1 + e) * H, dw, dh;
+    if (W / bh > r) { dw = W; dh = W / r; } else { dh = bh; dw = bh * r; }
+    var L = (W - dw) / 2, T = by + (bh - dh) * CROP_Y;
+    var st = im.style;
+    st.left = L.toFixed(1) + 'px'; st.top = T.toFixed(1) + 'px'; st.right = 'auto'; st.bottom = 'auto';
+    st.width = dw.toFixed(1) + 'px'; st.height = dh.toFixed(1) + 'px';
+    st.objectPosition = '50% 50%';
+    st.transformOrigin = (W / 2 - L).toFixed(1) + 'px ' + (H / 2 - T).toFixed(1) + 'px';
+    q.fit = true; q.ov = dw - W;
   }
   function camMeasure(page, idx) {                     // the ONLY place we touch layout / the DOM tree
     camImg = page.querySelector('picture img'); camLayer = page.__scLayer; camLive = page.querySelector('canvas.live');
     camPlanes = page.__dio || null;                    // diorama pages drive planes instead of the single composite
     camGround = 1;
+    camExt = page.__ext || 0; camH = page.clientHeight || 0;
+    camPicHidden = !!(camImg && camPlanes && camImg.closest && camImg.closest('picture') && camImg.closest('picture').style.opacity === '0');
+    if (camPlanes) for (var ci = 0; ci < camPlanes.length; ci++) fitPlane(camPlanes[ci], page, page.clientWidth, page.clientHeight);
     var _gn = SPRITE_GROUND[idx];
     if (_gn && camPlanes) for (var gi = 0; gi < camPlanes.length; gi++) if (camPlanes[gi].name === _gn) { camGround = camPlanes[gi].rate; break; }
     if (!camImg) { camMaxPan = 0; camRest = 0; camOV = 0; return; }
@@ -4422,8 +4488,13 @@
       ? camRest * (1 - Math.abs(_nx)) - _nx * camMaxPan
       : camRest - _nx * camMaxPan;
     tgt = Math.max(-camMaxPan, Math.min(camMaxPan, tgt));
-    camCur += (tgt - camCur) * 0.22;                  // ONE lerp: smooths gyro jitter AND eases the pan (responsive, not laggy)
-    camCurY += (camNyT - camCurY) * 0.16;             // ease the up/down look too
+    // a MASS ON A SPRING, not a lerp (Nov 14): stiffness K, damping a little under critical, so a lean starts slow,
+    // carries on a touch past where you stop and settles back — weight. Frame-rate independent (dt), and the spring
+    // still filters gyro tremor, which the lerp used to do.
+    var _now = performance.now(), _dt = camT0 ? Math.min(0.034, (_now - camT0) / 1000) : 1 / 60; camT0 = _now;
+    var CAM_K = 20, CAM_C = 2 * 0.78 * Math.sqrt(CAM_K);
+    camVel += ((tgt - camCur) * CAM_K - camVel * CAM_C) * _dt; camCur += camVel * _dt;
+    camVelY += ((camNyT - camCurY) * CAM_K - camVelY * CAM_C) * _dt; camCurY += camVelY * _dt;
     camApply(camCur);
     // ⚠ HYSTERESIS, or the cure becomes the disease. A real gyro never sits still: the
     // camera is always creeping by a fraction, so a bare threshold flips this state many
@@ -4437,7 +4508,7 @@
     // steady also PAUSES every ring, and I end up measuring a page I have just switched
     // off. That is exactly what happened twice: "the light does not shimmer" was my own
     // instrument suppressing it.
-    var _moving = !FORCEPAN && (Math.abs(tgt - camCur) > 0.25 || Math.abs(camNyT - camCurY) > 0.004);
+    var _moving = !FORCEPAN && (Math.abs(tgt - camCur) > 0.25 || Math.abs(camVel) > 2 || Math.abs(camNyT - camCurY) > 0.004 || Math.abs(camVelY) > 0.01);
     if (_moving) { _panQuiet = 0; if (_panTimer) { clearTimeout(_panTimer); _panTimer = 0; } } else _panQuiet++;
     var _wantPan = _moving || _panQuiet < 26;            // ~0.4s of stillness before it lifts
     if (_wantPan !== _wasPanning) {
@@ -4447,7 +4518,7 @@
     }
     if (_moving) camRAF = requestAnimationFrame(camLoop);
     else {
-      camCur = tgt; camCurY = camNyT; camApply(camCur);          // settled → stop the loop, main thread idle
+      camCur = tgt; camCurY = camNyT; camVel = camVelY = 0; camT0 = 0; camApply(camCur);          // settled → stop the loop, main thread idle
       // ⚠ AND RELEASE THE LATCH ON A TIMER, NOT ON THE NEXT FRAME. This loop STOPS when
       // the camera settles — that is the whole point of it, so the phone can idle — so a
       // counter that ticks inside it never finishes counting. The class stayed on for
@@ -4469,7 +4540,12 @@
   // raises a "moving" flag; a settle timer brings the words back once you stop. The CSS
   // transition on .text/.scrim makes the hide/show itself glide.
   var sNx = 0, sNy = 0, lastSNx = 0, lastSNy = 0, lookVel = 0, stillTimer = 0, textHidden = false;
+  /* ⚠ THE CARD STAYS WHEN YOU TILT (Nov 14 — Fred: "now everytime i tilt my phone the text box disappear"). The poem
+     used to fade out while the phone moved. Reading the tilt from gravity made the look respond to every small lean,
+     so the card vanished at every touch of the hand. The story card is the reader's; it hides only when tapped. */
+  var READ_FADE_ON_TILT = false;
   function updateReadFade() {
+    if (!READ_FADE_ON_TILT) return;
     sNx = sNx * 0.86 + camNxT * 0.14; sNy = sNy * 0.86 + camNyT * 0.14;   // smoothed look (tremor filtered out)
     var d = Math.abs(sNx - lastSNx) + Math.abs(sNy - lastSNy);
     lastSNx = sNx; lastSNy = sNy;
@@ -4484,12 +4560,17 @@
     sNx = lastSNx = camNxT; sNy = lastSNy = camNyT; lookVel = 0; textHidden = false;
     clearTimeout(stillTimer); document.documentElement.style.setProperty('--read-fade', '1');
   }
-  function panTo(nx, ny) { camNxT = Math.max(-1, Math.min(1, nx)); if (ny != null) camNyT = Math.max(-1, Math.min(1, ny)); updateReadFade(); camKick(); }   // gyro/pointer: set target only, no DOM read
+  /* ⭐ THE LOOK HAS WEIGHT (Nov 14 — Fred: "parallax is like gravity. make scrolling to the side heavier and more dense").
+     Two things, both physical. DENSE: the further you lean to a side, the less each extra degree buys — the view pushes
+     back like a weight on a spring, and the painting's edge needs a deep lean, not 22°. HEAVY: the camera is a MASS on
+     that spring (camLoop): it starts slow, carries a little momentum, and settles — it no longer snaps after the hand. */
+  function dense(n) { var a = Math.abs(n), v = (1 - Math.exp(-1.8 * a)) / (1 - Math.exp(-2.52)); return (n < 0 ? -1 : 1) * Math.min(1, v); }
+  function panTo(nx, ny) { camNxT = dense(nx); if (ny != null) camNyT = Math.max(-1, Math.min(1, dense(ny))); updateReadFade(); camKick(); }   // gyro/pointer: set target only, no DOM read
   function restCenter() {                             // page change / build / resize: re-measure + snap to focal-centre
     var i = currentIdx(); var p = pages[i]; if (!p) return;
     var changed = (camIdx !== i);
     camIdx = i; camMeasure(p, i);
-    if (changed) { camNxT = 0; camCur = camRest; camNyT = 0; camCurY = 0; resetReadFade(); }   // new page → recentre both axes + show the poem
+    if (changed) { camNxT = 0; camCur = camRest; camNyT = 0; camCurY = 0; camVel = camVelY = 0; camT0 = 0; resetReadFade(); }   // new page → recentre both axes + show the poem
     else camCur = Math.max(-camMaxPan, Math.min(camMaxPan, camCur));   // resize can shrink the range under us
     camApply(camCur);
     camKick();   // rotation/resize re-measures on the SAME page → ease to the new rest instead of sticking
@@ -4670,6 +4751,30 @@
     if (page.__planesIn) return _idle(f);
     (page.__planesWait || (page.__planesWait = [])).push(f);
   }
+  /* ⚠ A PAGE THAT DID NOT LOAD MENDS ITSELF (Nov 14 — Fred: "the last page also have error. sometimes it does not load
+     but no problem when refreshed"). An iPhone short of memory does not throw: it leaves an image undecoded, and the
+     layer paints as nothing. A refresh fixes it because it starts with empty memory. So once a page's planes are in and
+     it is the page being read, each is asked to DECODE — the one call that reports a picture the phone could not hold
+     — and a plane that fails (or never arrived) is fetched again, at most twice per build. A plane that is fine costs
+     nothing: it is on screen, so it is decoded already. */
+  function healPlanes(page, imgs) {
+    imgs.forEach(function (im) {
+      if (!im || !im.getAttribute('src')) return;
+      var ok = im.complete && im.naturalWidth > 0;
+      var pr = ok ? (im.decode ? im.decode() : Promise.resolve()) : Promise.reject();
+      pr.catch(function () {
+        if ((page.__healed || 0) >= 2 || !page.__dio) return;
+        page.__healed = (page.__healed || 0) + 1;
+        if (DIAG) diag('page ' + pages.indexOf(page) + ': re-fetching ' + im.getAttribute('src'));
+        setTimeout(function () {
+          if (!im.getAttribute('src')) return;   // freed meanwhile
+          var src = (im.__src0 || im.getAttribute('src')).replace(/[?&]hl=\d+/, '');
+          im.style.display = '';                 // a plane its error handler hid comes back
+          im.src = src + (src.indexOf('?') !== -1 ? '&' : '?') + 'hl=' + page.__healed;
+        }, 400);
+      });
+    });
+  }
   function loadBoil(page) {
     if (!page || page.__boilGo) return;
     var planes = page.__dio, q = page.__boilQ;
@@ -4680,6 +4785,7 @@
     function planesUp() {
       if (--left > 0 || fired) { if (!fired) armStall(); return; }
       fired = true; clearTimeout(stallT);
+      if (pages[currentIdx()] === page) healPlanes(page, waits);
       page.__planesIn = true;
       (page.__planesWait || []).splice(0).forEach(function (f) { _idle(f); });   // see onPagePlanes
       setTimeout(function () {
@@ -4700,7 +4806,7 @@
         });
         if (_boilLive) stopBoil(_boilLive);
         if (todo.length) pumpBoil(_boilLive = { page: page, q: q, todo: todo, fl: [], t: 0 });
-      }, 120);   // let the planes paint first
+      }, (PHONE && (pages.indexOf(page) === 0 || pages.indexOf(page) === pages.length - 1)) ? 900 : 120);   // let the planes paint first — and on a phone's COVER, let the pages you just left be handed back first (its rings are the heaviest thing in the book)
     }
     // backstop: one STUCK plane must not keep the page still for ever — but a slow one is not stuck
     function armStall() {
@@ -4824,7 +4930,7 @@
     // heavy stretch it quietly holds two. Nothing is dropped that the reader can see, and
     // the ceiling holds no matter how many planes a future page declares — which is the
     // part that matters, because every page I rebuild adds planes.
-    var HOLD_MB = 112, PLANE_MB = 6.1;   // ⚠ 132 -> 112: never even attempt to hold two of the heavy pages
+    var HOLD_MB = 112, PLANE_MB = 6.1 * (1 + DIO_EXT_EST);   // (Nov 14) a plane with a band above the frame is that much taller   // ⚠ 132 -> 112: never even attempt to hold two of the heavy pages
     // ⚠ COUNT THE BOIL, NOT JUST THE LAYER LIST. Fred, after the first budget shipped: "still
     // crashed on my phone on the swipe from road to bridge." The budget was honest about the
     // planes a page DECLARES and blind to the ones the boil creates — and those two pages are
@@ -5012,17 +5118,39 @@
     // interaction is deliberate (tap, tilt, swipe). So the pointer no longer drives the
     // camera; tilt still does on a phone, and a desktop reader sees the scene move by itself.
 
-    var tilting = false, betaN = null;
+    /* ⚠⚠ THE LOOK READS GRAVITY, NOT EULER ANGLES (Nov 14 — Fred: "the panning is a bit weird. sometimes it jumps
+       around"). deviceorientation hands over beta/gamma, and gamma is only defined over ±90°: as the phone comes up
+       toward upright (beta → 90°, exactly where you hold it to look UP into the art above the frame) it flips by up to
+       180° in one reading — the view slammed to the far edge and back. The same three angles also give gravity as the
+       phone feels it, a plain vector that turns smoothly through every pose:
+         g = (cos β·sin γ, −sin β, −cos β·cos γ)   (device frame, W3C Z-X'-Y'' order)
+       It is turned into the SCREEN's frame (landscape swaps the axes), and the look is read off it: side = how far
+       gravity leans across the screen, up/down = the pitch, measured from how you are holding it.
+       Also: iOS can open with an all-zero reading (that used to become "straight ahead" for good), so zeros are
+       skipped; and "straight ahead" now follows your grip slowly (~8s), so sitting up or lying down re-centres the
+       view instead of leaving it stuck looking up. A short low-pass takes the sensor's single-sample spikes out
+       before the spring sees them. */
+    var tilting = false, pitchN = null, tRoll = null, tPitch = null, tT = 0;
+    var D2R = Math.PI / 180;
     function onTilt(e) {
-      if (e.gamma == null) return;
+      if (e.gamma == null || e.beta == null) return;
+      if (!e.alpha && !e.beta && !e.gamma) return;          // iOS's empty first event
       tilting = true;
-      // The phone is a WINDOW you look through. Horizontal = roll (gamma). Vertical =
-      // pitch (beta), measured from the angle you're HOLDING it at (calibrated on the
-      // first reading = "looking straight in"), so tipping the top toward/away peeks
-      // up/down through the glass. Both feed the depth-parallax camera.
-      if (betaN == null && e.beta != null) betaN = e.beta;
-      var ny = (e.beta != null && betaN != null) ? (e.beta - betaN) / 24 : 0;
-      panTo(-e.gamma / 22, ny);   // sign flipped on gamma: tilt LEFT reveals the LEFT edge
+      var b = e.beta * D2R, g = e.gamma * D2R;
+      var gx = Math.cos(b) * Math.sin(g), gy = -Math.sin(b), gz = -Math.cos(b) * Math.cos(g);
+      var so = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+      var a = so * D2R, sx = gx * Math.cos(a) - gy * Math.sin(a), sy = gx * Math.sin(a) + gy * Math.cos(a);
+      var roll = Math.asin(Math.max(-1, Math.min(1, sx))) / D2R;      // + = leaning right
+      var pitch = Math.atan2(-sy, -gz) / D2R;                         // = beta when held straight
+      var now = performance.now(), dt = tT ? Math.min(0.5, (now - tT) / 1000) : 0; tT = now;
+      if (tRoll == null) { tRoll = roll; tPitch = pitch; }
+      var dp = pitch - tPitch; if (dp > 180) dp -= 360; else if (dp < -180) dp += 360;
+      var k = dt ? 1 - Math.exp(-dt / 0.06) : 1;                      // 60 ms low-pass
+      tRoll += (roll - tRoll) * k; tPitch += dp * k;
+      if (pitchN == null) pitchN = tPitch;
+      var dn = tPitch - pitchN; if (dn > 180) dn -= 360; else if (dn < -180) dn += 360;
+      pitchN += dn * (dt ? 1 - Math.exp(-dt / 8) : 0);                // straight-ahead follows your grip, slowly
+      panTo(-tRoll / 30, dn / 24);   // sign: lean LEFT reveals the LEFT edge (÷30 + dense(): the edge still wants a deep lean)
     }
     function startTilt() { addEventListener('deviceorientation', onTilt, true); }
 

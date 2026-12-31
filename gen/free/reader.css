@@ -1,0 +1,44 @@
+    /* ── the new hand (gen/free/): one painting per page, one shared canvas that lets it lean and breathe ── */
+    .page img.art { filter: none; object-position: 50% 50%; transform: scale(1.087); }
+    .page img.art:not([src]) { visibility: hidden; }
+    .page canvas.free { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+    .page canvas.free.on { opacity: 1; }
+    /* no text box (Dec 31, Fred: "keep no box, make it the main version"): the painting has the whole screen and nothing is laid over it; the story stands at its foot in gold, and round every letter runs its opposite, a deep blue (Dec 30, Fred: "can you not darken the bottom?… making the text gold with an inverse border"; then "a bit tacky… the border just thin, i want it elegant", "legible enough without taking the focus from the art": a hairline, and a breath of the same blue close round the letter) */
+    @font-face { font-family: 'Hand'; src: url(HAND_FONT) format('woff2'); font-display: block; }
+    html.plain { --gold: #ffe9a3; --deep: #5a3a1c; --soft: rgba(74,46,20,.72); --softer: rgba(74,46,20,.46); }      /* the border is the gold's own shadow, a warm brown (Fred, of the dark blue: "less dark so it is less intense") */
+    html.plain .page:not(.cover) .text, html.plain .card-tap, html.plain .card-tab, html.plain .scrim { display: none !important; }
+    html.plain .say, html.plain .cover .text { position: absolute; z-index: 4; inset: auto 0 0 0; top: auto; width: auto; box-sizing: border-box; padding: 0 4vw calc(34px + env(safe-area-inset-bottom)); text-align: center; color: var(--gold); pointer-events: none; }
+    html.plain .say, html.plain .cover h1, html.plain .cover .sub { -webkit-text-stroke: 0 var(--deep); paint-order: stroke fill; stroke-linejoin: round; }
+    .say p { margin: 0; font: 400 var(--pf)/1.34 'Hand', 'EB Garamond', Georgia, serif; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke-width: .09em; text-shadow: 0 0 .11em var(--soft), 0 0 .27em var(--softer); }
+    .say small { display: block; margin-top: calc(var(--pf) * .42); font: 400 var(--pv)/1.34 'Hand', 'EB Garamond', Georgia, serif; color: #fff4d6; text-wrap: balance; -webkit-text-stroke-width: .13em; text-shadow: 0 0 .17em var(--soft), 0 0 .42em var(--softer); }
+    html[data-legible="paper"].plain .page:last-child .endnav { position: static; display: flex; flex-direction: row; justify-content: center; gap: 10px; margin: 0 0 -12px; padding: 0; border: 0; pointer-events: auto; }
+    html[data-legible="paper"].plain .page:last-child .endnav :is(a, button) { display: block; width: 48px; height: 44px; margin: 0; padding: 0; border: 0; background: none; text-align: center; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .endnav canvas { width: 33px; height: 33px; margin-top: 4px; }
+    html.plain .cover .text { padding-bottom: calc(11.5vh + env(safe-area-inset-bottom)); }      /* the cover: the title in the grass, the hand under it */
+    html.plain .cover h1, html.plain .cover .sub { font-family: 'Hand', 'EB Garamond', Georgia, serif; font-style: normal; letter-spacing: 0; }
+    html.plain .cover h1 { color: var(--gold); font-weight: 400; white-space: nowrap; font-size: min(10.9vw, 5.8vh); -webkit-text-stroke-width: .045em; text-shadow: 0 0 .06em var(--soft), 0 0 .18em var(--softer); }
+    html.plain .cover .sub { margin-top: .2em; color: var(--gold); font-weight: 400; font-size: min(5vw, 2.5vh); -webkit-text-stroke-width: .10em; text-shadow: 0 0 .13em var(--soft), 0 0 .32em var(--softer); }
+    /* the letters are small mirrors (Dec 30, Fred: "now it looks kind of flat… a mirror would be more suitable"; 2 Cor 3:18, "beholding as in a glass the glory of the Lord"): the same words once more on top, cut out
+       of polished gold, and very quiet ("make it very subtle, and gold-ish"). From the top: a flash of light that crosses them as the phone is leaned (--hx, --hy from reader.js), the bright head and foot and the soft horizon every mirror has, and the
+       painting itself, small and turned over (--mir, reader.js). The border and the soft edge stay on the words below. The verse stays plain. */
+    .foil { position: relative; }
+    .foil::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; white-space: pre; color: transparent; -webkit-text-stroke-width: 0; text-shadow: none; pointer-events: none;
+      --s: calc(var(--hx, 0) * 11em + var(--hy, 0) * 6em); --row: 1.34em;
+      background-image: linear-gradient(112deg, rgba(255,252,236,0) 34%, rgba(255,252,236,.8) 48%, rgba(255,252,236,0) 60%),
+        linear-gradient(180deg, rgba(255,250,226,.55) 22%, rgba(255,250,226,0) 48%, rgba(196,132,40,.20) 58%, rgba(255,240,190,.12) 82%), var(--mir, linear-gradient(#ffe6a0, #ffe6a0));
+      background-size: 18em 100%, 100% var(--row), 130% 100%; background-position: var(--s) 0, 0 0, calc(50% - var(--hx, 0) * 50%) 0; -webkit-background-clip: text; background-clip: text; }
+    @supports (height: 1lh) { .foil::after { --row: 1lh; } }
+    html.plain .cover .begin { z-index: 5; bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
+    @media (orientation: landscape) {      /* held sideways: the foot of the left side, where nobody stands */
+      html.plain .say, html.plain .cover .text { right: auto; width: 46vw; padding: 0 8vw calc(8.5vh + env(safe-area-inset-bottom)) calc(1.5vw + env(safe-area-inset-left)); }
+      html.plain .cover .text { padding-bottom: 14vh; } html.plain .cover h1 { font-size: min(5vw, 12vh); white-space: nowrap; } html.plain .cover .sub { font-size: min(2.2vw, 5vh); }
+    }
+    /* the menu and the arrows are written by the same hand as the story (Dec 31): no bar across the sky, no grey boxes */
+    #topnav { background: none; }
+    #topnav a, #sharenote { font: 400 1.02rem/1.3 'Hand', 'EB Garamond', Georgia, serif; letter-spacing: 0; color: #fff4d6; -webkit-text-stroke: .13em #5a3a1c; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 0 .17em rgba(74,46,20,.72), 0 0 .42em rgba(74,46,20,.46); }
+    #topnav a.on, #topnav a:hover, #sharenote { color: #ffe08a; }
+    #topnav a { white-space: nowrap; }
+    #sharenote { background: none; }
+    @media (max-width: 440px) { #topnav a { font-size: min(.95rem, 4vw); } }
+    .arrow, .arrow:hover { background: none; backdrop-filter: none; }
+    .arrow canvas { display: block; width: 38px; height: 38px; margin: auto; opacity: .85; transition: opacity .2s ease, transform .2s ease; } .arrow:hover canvas { opacity: 1; transform: scale(1.12); }

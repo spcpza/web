@@ -58,3 +58,7 @@
 # hash of their source URL — so they may be cached for a year.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# the paintings of the new hand (Dec 31): every address carries ?v=<hash of all of them>, made by gen/free/newbook.py
+/free-book/*
+  Cache-Control: public, max-age=2592000, immutable
