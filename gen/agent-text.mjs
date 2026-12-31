@@ -69,6 +69,10 @@ function paper() {
 }
 
 const P = pages(), A = paper();
+// Dec 31: the paintings people see are the new hand's; what is painted on each page is told in gen/free/newbook.py (ALT)
+const ALT = [...read('gen/free/newbook.py').split('ALT = [')[1].split('\n]')[0].matchAll(/^ "(.*)",$/gm)].map((m) => m[1]);
+if (ALT.length !== P.length) throw new Error('ALT ' + ALT.length + ' for ' + P.length + ' pages');
+P.forEach((p, i) => { p.alt = ALT[i]; });
 const story = P.filter((p) => p.lines.length || p.verse);
 const verses = story.filter((p) => p.verse).length;
 const SITE = 'https://balthazar.sh';
@@ -81,8 +85,8 @@ const map = `# balthazar.sh — Alpha and Omega
 > tied to a verse quoted exactly from the King James Bible; the argument is set out separately
 > and names out loud everything it assumes: one datum, one axiom, and each premise where it is used.
 
-The story is second-person: you came from the Light, you walked into the dark, and Love came
-down into the dark to carry you home. The Light is Jesus Christ; the book says so plainly at
+The story is told in the first person, as an open confession in simple rhyme: I came from the Light,
+I walked into the dark, and He came down into the dark to carry me home. The Light is Jesus Christ; the book says so plainly at
 its turning point rather than at its start, because it is a story before it is a claim.
 
 ## Read the whole thing as text

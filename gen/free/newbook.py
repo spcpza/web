@@ -50,6 +50,8 @@ def one(f):
     w = [(max(p)-min(p)+20)*(max(p)+30) for p in px]; s = sum(w); c = [sum(p[i]*k for p, k in zip(px, w))/s/255 for i in range(3)]   # colour of its strongest paint
     h, l, sa = colorsys.rgb_to_hls(*c); r = colorsys.hls_to_rgb(h, .40+.45*l, min(1, sa*1.25))
     return avg, '#%02x%02x%02x' % tuple(int(v*255) for v in r), hashlib.md5(open(f, 'rb').read()).hexdigest()
+# the notes in the sources are for us; the page carries only what it plays (names are kept)
+def small(js): return __import__('subprocess').run(['npx', '--yes', 'esbuild', '--minify-whitespace', '--charset=utf8', '--legal-comments=none', '--target=es2017'], input=js.encode(), capture_output=True, check=True, cwd=R).stdout.decode()
 def main():
     JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'flora.js', 'scenes.js', 'stage.js', 'letters.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()
@@ -58,14 +60,12 @@ def main():
     v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-sky.webp', '-bg.webp', '-ob.webp', '.bin', '.json')) + JS.encode()).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
-    s = sub(r'<script type="application/ld\+json">.*?</script>\s*', '', s)
-    s = sub(r'\s*<link rel="canonical"[^>]*>', '', s); s = sub(r'\s*<meta (?:property="og:|name="twitter:)[^>]*>', '', s, 0); s = sub(r'\s*<meta name="description"[^>]*>', '', s)
-    s = sub(r'<title>.*?</title>', '<title>Alpha and Omega — the new hand (preview)</title>\n  <meta name="robots" content="noindex, nofollow">', s)
-    s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en" class="plain"', s)
+    s = sub(r'/og-story\.jpg', '/og-book.jpg', s, 0); s = sub(r'(?<=image:alt" content=")[^"]*', 'The cover of the storybook, painted by hand: a small child in a blue hood stands on a flowering hill at night and holds a thread of light that comes winding out of a great golden light. Alpha and Omega, a story about the Light.', s, 0)      # what people see when the address is sent to them (gen/free/ogbook.mjs)
+    s = sub(r'\s*<link rel="preload" href="/fonts/[^>]*>', '', s, 2)                    # the words are in the hand font, which the page carries itself
+    s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en"', s)
     # a tap wakes the picture (scenes.js, 'the picture answers'); there is no story card to turn (Dec 31)
     a, b = "var p = pages[pageIndex()]; if (p && story.indexOf(p) >= 0) advance(p);", "if (window.TOUCH) TOUCH(e.clientX, e.clientY);"
     assert s.count(a) == 1; s = s.replace(a, b)
-    s = sub(r'<a href="/" class="on">', '<a href="/newbook" class="on">', s)
     s = re.sub(r'<!--.*?-->\s*', '', s[:s.index('<body>')], flags=re.S) + re.sub(r'<!--.*?-->\s*', '', s[s.index('<body>'):], flags=re.S)
     k = [-1]
     def sec(m):
@@ -77,9 +77,10 @@ def main():
     s = sub(r"var PAGE_LIGHT = \[.*?\];", 'var PAGE_LIGHT = ' + json.dumps([c[1] for c in E]) + ';', s)
     i = s.index('<script src="/engine/character.min.js')                       # everything after the book's own script belonged to the old plates
     j = s.rindex('</script>', 0, i); last = s.rindex('<script>', 0, j)         # the live-word canvas
-    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + JS + '</script>\n<script src="/compare-bar.js"></script>\n</body>\n</html>\n'
+    s = s[:last] + '<script>\nvar ART_V = "' + v + '";\n' + small(JS) + '</script>\n</body>\n</html>\n'
     s = sub(r'\n  </style>\s*</head>|\n  </style>(?=.*?</head>)', '\n' + open(R + '/gen/free/reader.css', encoding='utf8').read().replace('HAND_FONT', 'data:font/woff2;base64,' + __import__('base64').b64encode(open(R + '/gen/free/hand.woff2', 'rb').read()).decode()) + '  </style>', s)
     if '</head>' not in s: s = s.replace('<body>', '</head>\n<body>', 1)
+    s = s.replace('</head>', "<script>document.documentElement.className = 'plain';</script>\n</head>", 1)      # where nothing can run, the words of the book stand there as they are written
     open(R + '/newbook.html', 'w', encoding='utf8').write(s)
     # the promise: not one word differs from the book
     tx = lambda t: [re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m)).strip() for m in re.findall(r'<p class="(?:line|verse)".*?</p>|<div class="card-story".*?</div>|<h1>.*?</h1>|<div class="sub">.*?</div>', t, flags=re.S)]

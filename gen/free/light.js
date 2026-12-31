@@ -64,6 +64,8 @@ Object.defineProperty(POSE,'man',{value:man});Object.assign(POSE,{
  ring:man({...S0,arms:[{p:[376,322,266,470,168,600],a:Math.PI-.75,f:-1},{p:mir([376,322,266,470,168,600]),a:.75,f:1}]}),
  // He made me with His own hands (Psalm 119:73): two hands, and the child sitting in them
  cup:{a:[0,0],h:900,g:[{c:[[1100,-330,150,640,20,116],[640,20,110,330,112,78]]},...hand(262,108,Math.PI-.02,2.75,-1,CUPF),{c:[[-1100,-330,150,-640,20,116],[-640,20,110,-330,112,78]]},...hand(-262,108,.02,2.75,1,CUPF)]},
+ // the same on a wide page (Dec 31): His arms come down from above, so the words at the foot of the left side stand on the quiet night and not on Him
+ cupw:{a:[0,0],h:900,g:[{c:[[690,-1040,116,480,-400,100],[480,-400,100,402,-60,92],[402,-60,92,330,112,78]]},...hand(262,108,Math.PI-.02,2.75,-1,CUPF),{c:[[-690,-1040,116,-480,-400,100],[-480,-400,100,-402,-60,92],[-402,-60,92,-330,112,78]]},...hand(-262,108,.02,2.75,1,CUPF)]},
  // kneeling close, an arm round him
  near:{...POSE.came,h:760},
  // only His arm, reaching down out of heaven (John 1:3)

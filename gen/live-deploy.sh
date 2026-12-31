@@ -13,14 +13,19 @@ python3 gen/stamp-index.py | tail -1
 python3 gen/page-colors.py | tail -1
 node gen/agent-text.mjs | tail -1
 node gen/minify.mjs --check | tail -1
+python3 gen/free/newbook.py | tail -1
 SNAP="${LIVE_SNAP:-/tmp/balthazar-live-snap}"
 mkdir -p "$SNAP"
 rsync -a --delete --exclude .git --exclude attic --exclude node_modules --exclude .wrangler ./ "$SNAP/"
+# the pictures of the new-hand book live in attic/ (not in git: gen/free/exportbook.sh paints them) and are added here
+[ "$(ls attic/free-book | wc -l)" -eq 462 ] || { echo "attic/free-book is not complete, not deploying"; exit 1; }
+rsync -a --delete attic/free-book/ "$SNAP/free-book/"
+python3 gen/front.py "$SNAP"
 python3 - "$SNAP" <<'E'
 import sys, os
 from PIL import Image
 bad = []
-for d in ('plates-vg', 'cast'):
+for d in ('plates-vg', 'cast', 'free-book'):
     for f in os.listdir(os.path.join(sys.argv[1], d)):
         if f.lower().endswith(('.jpg', '.webp', '.png', '.avif')):
             try: Image.open(os.path.join(sys.argv[1], d, f)).load()
