@@ -3,17 +3,7 @@
     .page img.art:not([src]) { visibility: hidden; }
     .page canvas.free { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
     .page canvas.free.on { opacity: 1; }
-    .cover .scrim { opacity: .75; }
-    /* /newbook?paint: the story is in the paint, so the paper stays away */
-    html.painted .page:not(.cover) .text, html.painted .card-tap { display: none !important; }
-    .page canvas.dry { position: absolute; pointer-events: none; }
-    html:not(.painted) canvas.dry { display: none; }
-    html[data-legible="paper"].painted .page:last-child .endnav { position: static; display: block; margin: 0; padding: 0; }
-    html[data-legible="paper"].painted .page:last-child .endnav a { position: absolute; z-index: 5; width: 48px; height: 44px; margin: -22px 0 0 -24px; padding: 0; border: 0; background: none; border-radius: 14px; }
-    html.painted .cover .text { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }      /* the title is painted; this one is for those who listen */
-    html.painted .cover .scrim { display: none; }
-    html.painted .cover .begin { bottom: calc(3.6vh + env(safe-area-inset-bottom)); }
-    /* /newbook?plain: the painting has the whole screen and nothing is laid over it; the story stands at its foot in gold, and round every letter runs its opposite, a deep blue (Dec 30, Fred: "can you not darken the bottom?… making the text gold with an inverse border"; then "a bit tacky… the border just thin, i want it elegant", "legible enough without taking the focus from the art": a hairline, and a breath of the same blue close round the letter) */
+    /* no text box (Dec 31, Fred: "keep no box, make it the main version"): the painting has the whole screen and nothing is laid over it; the story stands at its foot in gold, and round every letter runs its opposite, a deep blue (Dec 30, Fred: "can you not darken the bottom?… making the text gold with an inverse border"; then "a bit tacky… the border just thin, i want it elegant", "legible enough without taking the focus from the art": a hairline, and a breath of the same blue close round the letter) */
     @font-face { font-family: 'Hand'; src: url(HAND_FONT) format('woff2'); font-display: block; }
     html.plain { --gold: #ffe9a3; --deep: #5a3a1c; --soft: rgba(74,46,20,.72); --softer: rgba(74,46,20,.46); }      /* the border is the gold's own shadow, a warm brown (Fred, of the dark blue: "less dark so it is less intense") */
     html.plain .page:not(.cover) .text, html.plain .card-tap, html.plain .card-tab, html.plain .scrim { display: none !important; }

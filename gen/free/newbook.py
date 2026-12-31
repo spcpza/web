@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # gen/free/newbook.py — write newbook.html (preview.balthazar.sh/newbook): the whole book in the new hand.
-# The words, verses, story card, cover title, dots and arrows are COPIED from index.html, never retyped;
+# The words, verses, cover title, dots and arrows are COPIED from index.html, never retyped;
 # only the pictures change. Pictures: attic/free-book/ (gen/free/exportbook.sh), added by gen/preview-deploy.sh.
 import re, os, json, hashlib, colorsys, html as H
 from concurrent.futures import ProcessPoolExecutor
@@ -50,33 +50,27 @@ def one(f):
     w = [(max(p)-min(p)+20)*(max(p)+30) for p in px]; s = sum(w); c = [sum(p[i]*k for p, k in zip(px, w))/s/255 for i in range(3)]   # colour of its strongest paint
     h, l, sa = colorsys.rgb_to_hls(*c); r = colorsys.hls_to_rgb(h, .40+.45*l, min(1, sa*1.25))
     return avg, '#%02x%02x%02x' % tuple(int(v*255) for v in r), hashlib.md5(open(f, 'rb').read()).hexdigest()
-# how light the painting is where the words stand, at its lightest: some scenes begin at night and end in the morning, and the words must stand in both
-def lit(f):
-    b = (.04, .72, .96, .96) if 'portrait' in f else (.06, .52, .50, .95); v = []
-    for e in ('.webp', '-end.webp'):
-        im = Image.open(f[:-5] + e).convert('L'); w, h = im.size; px = list(im.crop((int(b[0]*w), int(b[1]*h), int(b[2]*w), int(b[3]*h))).resize((24, 24), Image.BOX).getdata()); v.append(sum(px) / len(px) / 255)
-    return '%.2f' % max(v) + ('n' if v[0] < .72 * max(v) else '')                                     # n = it begins in the dark
 def main():
     JS = '\n'.join(open(R + '/gen/free/' + k, encoding='utf8').read() for k in ('light.js', 'flora.js', 'scenes.js', 'stage.js', 'letters.js', 'reader.js')).replace('const POSE=', 'const POSE=window.POSE=')
     s = open(R + '/index.html', encoding='utf8').read()
     fs = [f'{ART}/{i+1:02d}-{k}.webp' for k in ('portrait', 'land') for i in range(33)]
-    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); INK = list(e.map(lit, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in
+    with ProcessPoolExecutor(6) as e: C = list(e.map(one, fs)); E = list(e.map(one, [f[:-5] + '-end.webp' for f in fs[:33]]))      # the colour of a page is the colour it ends in
     v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-sky.webp', '-bg.webp', '-ob.webp', '.bin', '.json')) + JS.encode()).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
     s = sub(r'<script type="application/ld\+json">.*?</script>\s*', '', s)
     s = sub(r'\s*<link rel="canonical"[^>]*>', '', s); s = sub(r'\s*<meta (?:property="og:|name="twitter:)[^>]*>', '', s, 0); s = sub(r'\s*<meta name="description"[^>]*>', '', s)
     s = sub(r'<title>.*?</title>', '<title>Alpha and Omega — the new hand (preview)</title>\n  <meta name="robots" content="noindex, nofollow">', s)
-    s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en"', s)
-    # Dec 30: a tap on the story card turns the story, as always; a tap on the picture wakes the picture (scenes.js, 'the picture answers')
-    a, b = "var p = pages[pageIndex()]; if (p && story.indexOf(p) >= 0) advance(p);", "var p = pages[pageIndex()], c = p && p.querySelector(p.classList.contains('card-open') ? '.text' : '.card-tab'), r = c && c.getBoundingClientRect(), m = p && p.classList.contains('card-open') ? 6 : 26; var on = r && r.width && e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; if (!on && window.TOUCH && TOUCH(e.clientX, e.clientY)) return; if (p && story.indexOf(p) >= 0) advance(p);"
+    s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en" class="plain"', s)
+    # a tap wakes the picture (scenes.js, 'the picture answers'); there is no story card to turn (Dec 31)
+    a, b = "var p = pages[pageIndex()]; if (p && story.indexOf(p) >= 0) advance(p);", "if (window.TOUCH) TOUCH(e.clientX, e.clientY);"
     assert s.count(a) == 1; s = s.replace(a, b)
     s = sub(r'<a href="/" class="on">', '<a href="/newbook" class="on">', s)
     s = re.sub(r'<!--.*?-->\s*', '', s[:s.index('<body>')], flags=re.S) + re.sub(r'<!--.*?-->\s*', '', s[s.index('<body>'):], flags=re.S)
     k = [-1]
     def sec(m):
         k[0] += 1; i = k[0]; t = m.group(0); a = C[i][0]; top = ' data-top="%s"' % TOP[i+1] if i+1 in TOP else ''
-        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} data-low="{LOW[i+1]}" data-lit="{INK[i]} {INK[i+33]}" style="background:rgb{a}">'.replace(', ', ','), t, count=1)
+        t = re.sub(r'<section class="(page[^"]*)"[^>]*>', lambda q: f'<section class="{q.group(1)}" data-n="{i+1:02d}"{top} data-low="{LOW[i+1]}" style="background:rgb{a}">'.replace(', ', ','), t, count=1)
         t, c1 = re.subn(r'<picture>.*?</picture>', lambda q: f'<img class="art" alt="{H.escape(ALT[i])}">', t, flags=re.S); assert c1 == 1, i
         return re.sub(r'\s*<canvas[^>]*></canvas>', '', t)
     s = re.sub(r'<section class="page.*?</section>', sec, s, flags=re.S); assert k[0] == 32
