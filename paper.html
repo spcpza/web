@@ -329,7 +329,10 @@
     .masthead { padding: 58px 0 22px; }
     .masthead-sub { margin-top: 6px; }
     /* on a phone the links stand to the right of the contents button, never under it */
-    #topnav a { white-space: nowrap; }
+    #topnav a { white-space: nowrap; color: #8a7a4a; text-decoration: none; pointer-events: auto; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+    #topnav a:hover { color: #4a5d33; }
+    /* one page holds both the explanation and the math: the tab you are on is the one that is lit */
+    #topnav a[aria-current] { color: #33451f; border-bottom-color: #8a9a5a; }
     @media (max-width: 480px) {
       #topnav { padding: 24px 12px 10px 66px !important; justify-content: space-evenly !important; gap: 8px !important; font-size: min(0.82rem, 3.7vw) !important; }
       .masthead { padding-top: 76px; }
@@ -442,10 +445,11 @@
 </head>
 <body>
 <nav id="topnav" aria-label="Site sections" style="position:fixed;top:0;left:0;right:0;z-index:99;display:flex;justify-content:center;gap:26px;padding:10px 12px;font-size:0.82rem;letter-spacing:0.06em;background:linear-gradient(to bottom, rgba(251,249,243,0.92), rgba(251,249,243,0));pointer-events:none;">
-  <a href="/" style="color:#8a7a4a;text-decoration:none;pointer-events:auto;">the story</a>
-  <a href="/paper?kids=1" style="color:#8a7a4a;text-decoration:none;pointer-events:auto;">the explanation</a>
-  <a href="/paper" style="color:#4a5d33;text-decoration:none;pointer-events:auto;">the math</a>
+  <a href="/">the story</a>
+  <a href="/paper?kids=1" class="tab-kids">the explanation</a>
+  <a href="/paper" class="tab-math">the math</a>
 </nav>
+<script>document.querySelector(document.documentElement.classList.contains('kids-mode') ? '#topnav .tab-kids' : '#topnav .tab-math').setAttribute('aria-current', 'page');</script>
 
 
 <header class="masthead">
