@@ -60,7 +60,7 @@ def main():
     v = hashlib.md5(''.join(c[2] for c in C).encode() + open(__file__, 'rb').read() + b''.join(open(f[:-5] + k, 'rb').read() for f in fs if os.path.exists(f[:-5] + '.json') for k in ('-sky.webp', '-bg.webp', '-ob.webp', '.bin', '.json')) + JS.encode()).hexdigest()[:8]
     def sub(p, r, t, n=1, fl=re.S):
         t, k = re.subn(p, lambda m: r, t, flags=fl); assert (k == n) if n else k, (p, k); return t
-    s = sub(r'/og-story\.jpg', '/og-book.jpg', s, 0); s = sub(r'(?<=image:alt" content=")[^"]*', 'The cover of the storybook, painted by hand: a small child in a blue hood stands on a flowering hill at night and holds a thread of light that comes winding out of a great golden light. Alpha and Omega, a story about the Light.', s, 0)      # what people see when the address is sent to them (gen/free/ogbook.mjs)
+    s = sub(r'/og-story\.jpg', '/og-cover.jpg', s, 0); s = sub(r'(?<=image:alt" content=")[^"]*', 'The cover of the storybook, painted by hand: a small child in a blue hood stands on a flowering hill at night and holds a thread of light that comes winding out of a great golden light. Alpha and Omega, a story about the Light.', s, 0)      # what people see when the address is sent to them (gen/free/ogbook.mjs)
     s = sub(r'\s*<link rel="preload" href="/fonts/[^>]*>', '', s, 2)                    # the words are in the hand font, which the page carries itself
     s = sub(r'<html lang="en" data-scene data-ep="1"', '<html lang="en"', s)
     # a tap wakes the picture (scenes.js, 'the picture answers'); there is no story card to turn (Dec 31)
