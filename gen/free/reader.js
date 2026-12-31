@@ -28,9 +28,12 @@
   function frame() { for (var i = Math.max(0, at() - 2); i < Math.min(art.length, at() + 3); i++) { var q = view(i, innerWidth, book.clientHeight), p = 100 * (q.sl ? q.y / q.sl : .5); art[i].style.objectPosition = art[i].style.transformOrigin = '50% ' + p + '%'; art[i].style.transform = 'scale(' + 1 / q.z + ')'; } }
   // ── the words ──  No box (Dec 31, Fred: "keep no box, make it the main version"). The painting has the whole screen; the story stands at its foot in one kind of golden letter on every page
   // ("i want to emphasize the art", "we have to decide on one", "if the text is on the top, the focus is not on the art. maybe put it below?").
-  var PF = 20, leaf = [];
+  var PF = 20, leaf = [], low = {}, touch = 'ontouchstart' in window;
+  // The height it is measured by is the screen with all of the browser's bars showing (100svh). On an iPhone the bars come and go while you read, and the letters used to grow and shrink with them (Dec 31, Fred: "uniform in size").
+  var rule = document.createElement('i'); rule.setAttribute('aria-hidden', 'true'); rule.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(rule);
   function plain() {      // one size of letter for the whole book: as large as its longest row allows.
-    var W = innerWidth, H = book.clientHeight, up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "100px 'Hand', 'EB Garamond', Georgia, serif";
+    var W = innerWidth, H = Math.min(book.clientHeight, rule.offsetHeight || 1e9); if (touch) H = low[W] = Math.min(low[W] || 1e9, H);      // …and once small, never bigger again on the same screen
+    var up = W < H, R = document.documentElement, g = document.createElement('canvas').getContext('2d'), wide = 0; g.font = "100px 'Hand', 'EB Garamond', Georgia, serif";
     leaf.forEach(function (b) { if (b) b.rows.forEach(function (x) { wide = Math.max(wide, g.measureText(x).width / 100); }); });
     var f = PF = Math.min(W * (up ? .895 : .36) / wide, up ? H * .0272 : Math.max(Math.min(H * .056, 22), H * .036)), v = Math.max(11, f * .6); R.style.setProperty('--pf', f.toFixed(2) + 'px'); R.style.setProperty('--pv', v.toFixed(2) + 'px');
   }
@@ -56,7 +59,7 @@
   // ── the stage ──  The page you are on is played on ONE shared canvas (stage.js draws it, scenes.js says what happens). The still picture is the
   // first moment of the scene, so nothing jumps when it begins; the other pages wait as stills. Tilting is as before: the people and the ground
   // they stand on are one solid scene, only what lies behind it slides. The picture itself never drifts.
-  var cv = document.createElement('canvas'), cur = null, raf = 0, job = 0, tx = 0, ty = 0, sx = 0, sy = 0, lite = 0, slow = 0; cv.className = 'free'; cv.setAttribute('aria-hidden', 'true');
+  var cv = document.createElement('canvas'), cur = null, raf = 0, job = 0, tx = 0, ty = 0, sx = 0, sy = 0, mx = 0, my = 0, lite = 0, slow = 0; cv.className = 'free'; cv.setAttribute('aria-hidden', 'true');
   var STEP = { portrait: [.095, .028], land: [.055, .015] };       // gen/free/towebp.py checks the same numbers
   var S = calm ? { ok: false } : new Stage(cv); still = S.ok ? '' : '-end';                    // no moving pictures wanted, or possible: then the last moment of each scene is the picture
   function pic(u) { var im = new Image(); im.src = u; return im.decode ? im.decode().then(function () { return im; }, function () { return ready(im); }) : ready(im); }
@@ -72,17 +75,18 @@
   }
   // Dec 29, Fred: "the tilt to explore only works vertically… do a medium one": the whole scene slides sideways too, all of it together, about a fifth of the
   // screen each way. The pictures are painted wider than the page (book.mjs OV); this never shows their edge. With a mouse nothing slides: there is no tilt.
-  var WIDE = { portrait: 1.2, land: 1.12 }, touch = 'ontouchstart' in window, side = function (kx) { return touch ? Math.max(0, Math.min(.17, WIDE[shape()] / 2 - kx / 2 - .012)) : 0; };
+  var WIDE = { portrait: 1.2, land: 1.12 }, side = function (kx) { return touch ? Math.max(0, Math.min(.17, WIDE[shape()] / 2 - kx / 2 - .012)) : 0; };
   var cl = function (x) { return Math.max(-1, Math.min(1, x)); };
+  var begin = function (t) { return t <= 0 ? 0 : t < .8 ? t * t / 1.6 : t - .4; };      // the clock of a scene starts from rest too
   function draw(now) {
     if (!cur || document.hidden) return; raf = requestAnimationFrame(draw); var gap = now - (draw.last || now); if (lite > 2 && draw.last && gap < 30) return;
     // a phone that cannot keep up gets a slightly coarser picture first, and only then fewer pictures a second
-    if (draw.last && gap < 200 && now > cur.t0 + 800) { slow = slow * .97 + gap * .03; if (slow > 23 && lite < 3) { lite++; slow = 16; } } draw.last = now;
+    if (draw.last && gap < 200 && now > cur.t0 + 800) { slow = slow * .97 + gap * .03; if (slow > 23 && lite < 3) { lite++; slow = 16; } } if (draw.last && gap > 50) { cur.t0 += gap - 34; gap = 34; } draw.last = now;      // if the phone holds its breath, the scene waits for it: nobody leaps ahead
     var d = Math.min(devicePixelRatio || 1, [2, 1.6, 1.3, 1.3][lite]), W = Math.round(cv.clientWidth * d), Hh = Math.round(cv.clientHeight * d); if (!W || !Hh) return;
-    sx += (tx - sx) * .06; sy += (ty - sy) * .06; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
+    var kk = 1 - Math.exp(-gap / 135); mx += (tx - mx) * kk; my += (ty - my) * kk; sx += (mx - sx) * kk; sy += (my - sy) * kk; var e = Math.max(0, Math.min(1, (now - cur.t0) / 700)), X = sx * (e = e * e * (3 - 2 * e)), Y = sy * e;      // straight until the canvas has fully covered the still picture, then it eases into the lean: never two pictures at once
     var g = Math.max(0, 1 - (now - cur.t0) / 2600), hx = (X + g * g * g * 1.1).toFixed(3), hy = Y.toFixed(3); if (hx !== cur.hx || hy !== cur.hy) { cur.hx = hx; cur.hy = hy; pages[cur.i].style.setProperty('--hx', hx); pages[cur.i].style.setProperty('--hy', hy); }      // the foil of the letters answers the lean; it glides once as the page opens, then lies still
     var q = view(cur.i, cv.clientWidth, cv.clientHeight), m = .036, y = q.y + (Y < 0 ? Y * Math.min(.16, Math.max(0, q.y - m)) : Y * Math.max(0, q.sl - q.y - m));
-    S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: Math.max(0, (now - cur.t0) / 1000) }, W, Hh);
+    S.draw({ kx: q.kx, ky: q.ky, cx: X * side(q.kx), cy: y - q.sl / 2, tx: X * cur.step[0], ty: Y * cur.step[1], t: begin((now - cur.t0) / 1000) }, W, Hh);
   }
   // the words of the book as rows, just as they are written there
   function said(n) { var o = ['']; (function go(n) { n.childNodes.forEach(function (c) { if (c.nodeType === 3) o[o.length - 1] += c.data; else if (c.nodeName === 'BR') o.push(''); else if (!/sr-only/.test(c.className)) { if (c.nodeName === 'B') o.push(''); go(c); } }); })(n); return o.map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean); }
