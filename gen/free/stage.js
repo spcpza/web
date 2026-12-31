@@ -161,8 +161,8 @@ window.Stage = function (cv) {
     o.ids.forEach(function (id, i) { var a = o.cp[id], b = to && to[id] || a, qa = to && to[id] ? Q.a : P.a, x0 = (a[0] - P.a[0]) * m, y0 = a[1] - P.a[1], x1 = (a[3] - P.a[0]) * m, y1 = a[4] - P.a[1], X0 = (b[0] - qa[0]) * m, Y0 = b[1] - qa[1], X1 = (b[3] - qa[0]) * m, Y1 = b[4] - qa[1];
       var l = Math.hypot(x1 - x0, y1 - y0) || 1, L = Math.hypot(X1 - X0, Y1 - Y0) || 1, k = Math.max(.6, Math.min(1.6, L / l)), ux = (x1 - x0) / l, uy = (y1 - y0) / l, vx = (X1 - X0) / L, vy = (Y1 - Y0) / L;
       // M = v uT k + v_perp u_perpT; b[6]: nearer to us, so a little bigger
-        var z = b[6] || 1; k *= z;
-      var a11 = vx * ux * k + vy * uy * z, a12 = vx * uy * k - vy * ux * z, a21 = vy * ux * k - vx * uy * z, a22 = vy * uy * k + vx * ux * z, cx = (x0 + x1) / 2 * s + G.x, cy = (y0 + y1) / 2 * s + G.y, dx = (X0 + X1) / 2 * s + G.x, dy = (Y0 + Y1) / 2 * s + G.y;
+        var z = b[6] || 1, zw = z * (b[7] || 1); k *= z;      // b[7]: broader or slimmer there, so that a knee that was painted bent has no step in it when it is straight
+      var a11 = vx * ux * k + vy * uy * zw, a12 = vx * uy * k - vy * ux * zw, a21 = vy * ux * k - vx * uy * zw, a22 = vy * uy * k + vx * ux * zw, cx = (x0 + x1) / 2 * s + G.x, cy = (y0 + y1) / 2 * s + G.y, dx = (X0 + X1) / 2 * s + G.x, dy = (Y0 + Y1) / 2 * s + G.y;
       A[i * 4] = a11; A[i * 4 + 1] = a12; A[i * 4 + 2] = a21; A[i * 4 + 3] = a22; B[i * 2] = dx - a11 * cx - a12 * cy; B[i * 2 + 1] = dy - a21 * cx - a22 * cy; });
   }
 

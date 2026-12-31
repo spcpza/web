@@ -1,7 +1,7 @@
 // gen/free/light.js — THE LIGHT, as Fred made Him: a person made only of light. No face, no robe (gen/characters.mjs has the why:
 // 1 John 1:5, John 1:14). His colours are the book's one palette, LIGHT_PAL in gen/engine.mjs. Poses are bones; the painter lays strokes on them.
 // a limb: [x0,y0,r0, x1,y1,r1]. groups go back → front; root = where a limb grows out of the body, so no edge is drawn there.
-const fan=(x,y,a,s=1,f=1,sp=1)=>[[x,y,24*s,x+Math.cos(a)*20*s,y+Math.sin(a)*20*s,24*s],...[-.62,-.22,.17,.55].map((d,i)=>[x+Math.cos(a+d)*24*s,y+Math.sin(a+d)*24*s,11*s,x+Math.cos(a+d*sp)*[60,68,66,56][i]*s,y+Math.sin(a+d*sp)*[60,68,66,56][i]*s,8.5*s]),[x,y,12*s,x+Math.cos(a+f*1.35)*46*s,y+Math.sin(a+f*1.35)*46*s,9*s]];
+const fan=(x,y,a,s=1,f=1,sp=1)=>[[x,y,24*s,x+Math.cos(a)*20*s,y+Math.sin(a)*20*s,24*s],...[-.74,-.25,.24,.70].map((d,i)=>[x+Math.cos(a+d)*20*s,y+Math.sin(a+d)*20*s,12*s,x+Math.cos(a+d*sp)*[53,60,58,49][i]*s,y+Math.sin(a+d*sp)*[53,60,58,49][i]*s,11*s]),[x,y,13*s,x+Math.cos(a+f*1.55)*45*s,y+Math.sin(a+f*1.55)*45*s,11.5*s]];      // Dec 31: a small round hand like the child's, short full fingers
 // the same hand with every finger a thing of its own (Dec 28): palm first, then thumb and fingers, each growing out of the palm
 const hand=(x,y,a,s,f,F)=>{const c=Math.cos(a),n=Math.sin(a),q=(u,v)=>[x+(c*u-n*v*f)*s,y+(n*u+c*v*f)*s],R=[...q(22,0),46*s],L=(p,r)=>{const o=[];for(let i=0;i<p.length-1;i++)o.push([...q(...p[i]),r[i]*s,...q(...p[i+1]),r[i+1]*s]);return{root:R,c:o,fi:1};};return[{c:[[...q(-8,0),25*s,...q(22,0),27*s]]},...F.map(([p,r])=>L(p,r))];};
 const OPENF=[[[[4,-16],[14,-42],[30,-58]],[13,11,8.5]],[[[26,-19],[58,-34],[82,-44]],[10.5,9.5,7.5]],[[[30,-7],[66,-13],[95,-17]],[10.5,9.5,7.5]],[[[30,6],[64,9],[91,10]],[10.5,9.5,7.5]],[[[26,18],[54,28],[76,34]],[10,8.5,7]]];
@@ -16,10 +16,10 @@ const POSE={
   {root:[405,302,78],c:[[402,302,45,276,318,36],[276,318,36,148,238,26],...fan(138,230,-2.52,1.08,1)]}]},
  // kneeling to the child's height, both hands held out (Luke 19:10)
  came:{a:[470,840],head:[392,150,98],g:[
-  {root:[400,318,70],c:[[410,318,42,322,387,34],[322,387,34,228,408,25],...fan(217,411,Math.PI-.02,.96,1)]},
-  {root:[540,600,120],c:[[545,600,70,390,716,58],[390,716,56,470,800,44],[470,800,44,690,806,34],[690,806,30,742,772,20]]},
-  {c:[[410,240,40,428,292,50],[446,340,84,500,470,74],[500,470,74,540,600,88],[540,600,86,360,734,64],[360,734,60,430,798,48],[430,798,46,640,806,38]]},
-  {root:[472,330,80],c:[[474,326,50,412,435,38],[412,435,38,304,465,27],...fan(293,468,Math.PI-.03,1.03,1)]}]},
+  {root:[400,318,70],c:[[410,318,42,322,387,34],[322,387,34,228,408,25],...fan(217,411,Math.PI-.02,1.14,1)]},
+  {root:[540,600,120],c:[[545,600,70,390,716,58],[390,716,56,470,800,44],[470,800,44,690,806,32],[690,804,29,740,778,27]]},
+  {c:[[410,240,40,428,292,50],[446,340,84,500,470,74],[500,470,74,540,600,88],[540,600,86,360,734,64],[360,734,60,430,798,48],[430,798,46,640,806,33],[640,804,29,694,782,27]]},
+  {root:[472,330,80],c:[[474,326,50,412,435,38],[412,435,38,304,465,27],...fan(293,468,Math.PI-.03,1.2,1)]}]},
  // on the cross (1 Cor 15:3); 0,0 is where the beams meet
  paid:{a:[0,0],head:[-26,-78,80],g:[
   {root:[42,330,70],c:[[42,330,50,46,500,41],[46,500,41,18,664,28],[16,664,26,14,716,24]]},
@@ -30,15 +30,15 @@ const POSE={
 // ── the whole book needs Him doing many things: name the joints, and He is built the same way every time (Dec 26)
 function man(o){const{head,ch,hip}=o,g=[],B=[],F=[];   // o and the names (l0 a1 T H) stay with the pose, so that a scene can bend it further (scenes.js)
  // Dec 29, Fred: "both legs are attached to one point": each leg hangs from its own side of the hips and goes straight down, short and sturdy; between them there is air
- for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],84],c:[[l[0],l[1],52,l[2],l[3],47],[l[2],l[3],47,l[4],l[5],39],[l[4],l[5],37,l[6],l[7],28,l[8]]]});
+ for(const[i,l]of(o.legs||[]).entries())g.push({id:'l'+i,root:[l[0],l[1],84],c:[[l[0],l[1],o.hw==null?54:47,l[2],l[3],o.hw==null?46:42],[l[2],l[3],o.hw==null?46:42,l[4],l[5]-6,31],[l[4],l[5]+8,30,l[6]+Math.sign(l[6]-l[4])*9,l[7]-2,31,l[8]]]});      // Dec 31, Fred: "1 feet and 1 stump": the leg grows slender toward the ankle, and below it is a round foot
  // Dec 29, Fred: "the light's hands … look like it's attached to his chest instead of his shoulders": an arm begins at the END of the shoulders, outside the chest,
  // rises a little when it is lifted, and none of its strokes reaches in past the joint (sh, painter.js). The hand stays where the pose put it.
  // Dec 29, Fred: "the light character's arms are too long": the poses say where an arm goes; it goes four fifths of the way there, so that hanging down the hand rests at the hip
  const AR=(o.arms||[]).map(a=>({...a,p:a.p.map((v,q)=>a.p[q%2]+(v-a.p[q%2])*(a.len||.80))})),SW=(o.sw||76)*1.36;for(const[i,a]of AR.entries()){const dx=a.p[0]-ch[0],si=dx<0?-1:1,out=a.out!=null?a.out:Math.abs(dx)<34||(a.p[2]-a.p[0])*si<-20&&o.hw!=null?0:Math.max(0,SW-Math.abs(dx)),up=Math.max(0,Math.min(1,(a.p[1]-a.p[3]+30)/130)),X=a.p[0]+si*out,Y=a.p[1]-30*up,E=a.p[2]+si*out*.55;
-  (a.back?B:F).push({id:'a'+i,over:a.over,root:[X,Y,54],...(out?{sh:[X,Y,ch[0]]}:{}),c:[[X,Y,43,E,a.p[3],35],[E,a.p[3],35,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.0,a.f||1)]});}
+  (a.back?B:F).push({id:'a'+i,over:a.over,root:[X,Y,54],...(out?{sh:[X,Y,ch[0]]}:{}),c:[[X,Y,43,E,a.p[3],35],[E,a.p[3],35,a.p[4],a.p[5],26],...fan(a.p[4]+Math.cos(a.a)*10,a.p[5]+Math.sin(a.a)*10,a.a,1.2,a.f||1)]});}
  const nx=(head[0]+ch[0])/2,wx=(ch[0]*.45+hip[0]*.55),wy=(ch[1]*.45+hip[1]*.55);
- const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+88,38,ch[0],ch[1]-34,48],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,70,hip[0],hip[1]-16,66],...[-1,1].map(e=>[wx+e*(o.hw??44)*.45,wy,54,hip[0]+e*(o.hw??44),hip[1]+34,49])]};
- return{o,a:o.a,h:o.h||885,hands:AR.map(a=>[a.p[4]+Math.cos(a.a)*43,a.p[5]+Math.sin(a.a)*43]),head:[head[0],head[1],94],g:[...B,...g,T,...F,...(o.live?[{id:'H',c:[[head[0],head[1]-9.4,94,head[0]+2.8,head[1]+18.8,81]]}]:[])],wounds:o.wounds};}
+ const T={id:'T',hip:[hip[0],hip[1],92],c:[[nx,head[1]+84,40,ch[0],ch[1]-6,64],[ch[0]-SW*.86,ch[1]-10,38,ch[0]+SW*.86,ch[1]-10,38],[ch[0],ch[1]+30,82,wx,wy,68],[wx,wy,70,hip[0],hip[1]-16,o.hw==null?66:59],...[-1,1].map(e=>[wx+e*(o.hw??44)*.45,wy,54,hip[0]+e*(o.hw??44),hip[1]+(o.hw==null?84:18),o.hw==null?52:43])]};
+ return{o,a:o.a,h:o.h||885,hands:AR.map(a=>[a.p[4]+Math.cos(a.a)*43,a.p[5]+Math.sin(a.a)*43]),head:[head[0],head[1],101],g:[...B,...g,T,...F,...(o.live?[{id:'H',c:[[head[0],head[1]-10,101,head[0]+3,head[1]+18,89]]}]:[])],wounds:o.wounds};}
 // Dec 27: only the feet, for Him as for the child: the body is one shape down to the ground and two small feet come out of it
 const L1=[402,612,398,745,395,858,378,896],L2=[498,612,502,745,505,858,522,896],S0={head:[450,125],ch:[450,318],hip:[450,590],legs:[L1,L2],a:[450,926]};
 const mir=p=>p.map((v,i)=>i%2?v:900-v),HP=Math.PI/2;
@@ -78,5 +78,5 @@ for(const p of Object.values(POSE))if(p.head&&!p.g.some(g=>g.head))p.g.push({id:
 for(const p of Object.values(POSE))p.g.sort((a,b)=>(a.over?1:0)-(b.over?1:0));
 const seg=(b,x,y)=>{const dx=b[3]-b[0],dy=b[4]-b[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-b[0])*dx+(y-b[1])*dy)/L)),r=b[2]+(b[5]-b[2])*t;return[Math.hypot(x-b[0]-dx*t,y-b[1]-dy*t)-r,r,dx/Math.sqrt(L),dy/Math.sqrt(L)];};
 // distance to a group (soft joints), with the way the paint should run and how thick the limb is there
-function limb(g,x,y){let d=1e3,r=30,ux=0,uy=0,W=0,k=16;for(const b of g.c){const[q,rr,a,c]=seg(b,x,y),h=Math.max(0,Math.min(1,.5+.5*(d-q)/k));d=d+(q-d)*h-k*h*(1-h);const w=Math.exp(-Math.max(-60,q)/9);let sg=(ux*a+uy*c)<0?-1:1;ux+=a*w*sg;uy+=c*w*sg;W+=w;r=r+(rr-r)*h;}const n=Math.hypot(ux,uy)||1;return[d,r,ux/n,uy/n];}
+function limb(g,x,y){let d=1e3,r=30,ux=0,uy=0,W=0;for(const b of g.c){const k=b[2]<17&&b[5]<17?5:16;const[q,rr,a,c]=seg(b,x,y),h=Math.max(0,Math.min(1,.5+.5*(d-q)/k));d=d+(q-d)*h-k*h*(1-h);const w=Math.exp(-Math.max(-60,q)/9);let sg=(ux*a+uy*c)<0?-1:1;ux+=a*w*sg;uy+=c*w*sg;W+=w;r=r+(rr-r)*h;}const n=Math.hypot(ux,uy)||1;return[d,r,ux/n,uy/n];}
 const lightSDF=(P,x,y)=>{let d=1e3;for(const g of P.g)d=Math.min(d,limb(g,x,y)[0]);return d;};
