@@ -66,6 +66,10 @@ def main():
     # a tap wakes the picture (scenes.js, 'the picture answers'); there is no story card to turn (Dec 31)
     a, b = "var p = pages[pageIndex()]; if (p && story.indexOf(p) >= 0) advance(p);", "if (window.TOUCH) TOUCH(e.clientX, e.clientY);"
     assert s.count(a) == 1; s = s.replace(a, b)
+    # share is a small sign on the last page, beside privacy, not a word in the menu (Fred, Dec 31); it hands on the START of the book, not the last page
+    s = sub(r'\n  <button type="button" class="share" id="share"[^\n]*', '', s)
+    s = sub(r'(?<=<a href="/privacy" class="quiet">privacy</a>)', '\n        <button type="button" id="share">share</button>', s)
+    s = sub(r'var url = pageLink\(pageIndex\(\)\)', 'var url = pageLink(0)', s)
     s = re.sub(r'<!--.*?-->\s*', '', s[:s.index('<body>')], flags=re.S) + re.sub(r'<!--.*?-->\s*', '', s[s.index('<body>'):], flags=re.S)
     k = [-1]
     def sec(m):

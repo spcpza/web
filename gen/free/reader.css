@@ -12,8 +12,8 @@
     .say p { margin: 0; font: 400 var(--pf)/1.34 'Hand', 'EB Garamond', Georgia, serif; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke-width: .09em; text-shadow: 0 0 .11em var(--soft), 0 0 .27em var(--softer); }
     .say small { display: block; margin-top: calc(var(--pf) * .42); font: 400 var(--pv)/1.34 'Hand', 'EB Garamond', Georgia, serif; color: #fff4d6; text-wrap: balance; -webkit-text-stroke-width: .13em; text-shadow: 0 0 .17em var(--soft), 0 0 .42em var(--softer); }
     html[data-legible="paper"].plain .page:last-child .endnav { position: static; display: flex; flex-direction: row; justify-content: center; gap: 10px; margin: 0 0 -12px; padding: 0; border: 0; pointer-events: auto; }
-    html[data-legible="paper"].plain .page:last-child .endnav a { display: block; width: 48px; height: 44px; margin: 0; padding: 0; border: 0; background: none; text-align: center; }
-    .endnav a canvas { width: 33px; height: 33px; margin-top: 4px; }
+    html[data-legible="paper"].plain .page:last-child .endnav :is(a, button) { display: block; width: 48px; height: 44px; margin: 0; padding: 0; border: 0; background: none; text-align: center; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .endnav canvas { width: 33px; height: 33px; margin-top: 4px; }
     html.plain .cover .text { padding-bottom: calc(11.5vh + env(safe-area-inset-bottom)); }      /* the cover: the title in the grass, the hand under it */
     html.plain .cover h1, html.plain .cover .sub { font-family: 'Hand', 'EB Garamond', Georgia, serif; font-style: normal; letter-spacing: 0; }
     html.plain .cover h1 { color: var(--gold); font-weight: 400; white-space: nowrap; font-size: min(10.9vw, 5.8vh); -webkit-text-stroke-width: .045em; text-shadow: 0 0 .06em var(--soft), 0 0 .18em var(--softer); }
@@ -35,9 +35,10 @@
     }
     /* the menu and the arrows are written by the same hand as the story (Dec 31): no bar across the sky, no grey boxes */
     #topnav { background: none; }
-    #topnav a, #topnav .share { font: 400 1.02rem/1.3 'Hand', 'EB Garamond', Georgia, serif; letter-spacing: 0; color: #fff4d6; -webkit-text-stroke: .13em #5a3a1c; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 0 .17em rgba(74,46,20,.72), 0 0 .42em rgba(74,46,20,.46); }
-    #topnav a.on, #topnav a:hover, #topnav .share:hover { color: #ffe08a; }
-    #topnav a, #topnav .share { white-space: nowrap; }
-    @media (max-width: 440px) { #topnav a, #topnav .share { font-size: min(.95rem, 4vw); } }
+    #topnav a, #sharenote { font: 400 1.02rem/1.3 'Hand', 'EB Garamond', Georgia, serif; letter-spacing: 0; color: #fff4d6; -webkit-text-stroke: .13em #5a3a1c; paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 0 .17em rgba(74,46,20,.72), 0 0 .42em rgba(74,46,20,.46); }
+    #topnav a.on, #topnav a:hover, #sharenote { color: #ffe08a; }
+    #topnav a { white-space: nowrap; }
+    #sharenote { background: none; }
+    @media (max-width: 440px) { #topnav a { font-size: min(.95rem, 4vw); } }
     .arrow, .arrow:hover { background: none; backdrop-filter: none; }
     .arrow canvas { display: block; width: 38px; height: 38px; margin: auto; opacity: .85; transition: opacity .2s ease, transform .2s ease; } .arrow:hover canvas { opacity: 1; transform: scale(1.12); }

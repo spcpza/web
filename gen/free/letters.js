@@ -22,6 +22,7 @@ var LETTERS = (function () {
   };
   // two small signs for the last page: read it again, and privacy
   G['↺'] = [1.5, 'A .75 .75 .70 .70 190 488', 'L .36 1.72 .29 1.28 .74 1.30']; G['⚿'] = [1.2, 'L .06 .88 .06 .02 1.14 .02 1.14 .88 .06 .88', 'A .60 .88 .34 .62 180 0', 'L .60 .52 .60 .38'];
+  G['⚭'] = [1.2, 'A 1.0 1.36 .17 .17 0 360', 'A .18 .76 .17 .17 0 360', 'A 1.0 .16 .17 .17 0 360', 'L .36 .85 .82 1.26', 'L .36 .67 .82 .26'];      // share
   G['‹'] = [.62, 'L .54 1.30 .08 .70 .56 .10']; G['›'] = [.62, 'L .08 1.30 .54 .70 .06 .10'];      // the two arrows beside the page, on a computer
   G["'"] = G['’']; G['"'] = G['”']; G['–'] = G['—'];
   function path(d) { var o = [], t = d.split(/\s+/), i = 0; while (i < t.length) { var k = t[i++], v = []; while (i < t.length && !/[A-Z]/.test(t[i])) v.push(+t[i++]); var j, n;
